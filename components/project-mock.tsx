@@ -72,7 +72,7 @@ function Clinic() {
   return (
     <div className="grid h-full grid-cols-2 gap-4 p-4">
       <div className="flex flex-col justify-center gap-2.5">
-        <span className="text-[0.95rem] leading-6 font-black">لبخند شما،<br />تخصص ما</span>
+        <span className="text-[0.95rem] leading-6 font-black">نوبت آنلاین<br />دندان‌پزشکی</span>
         <Bar w="85%" />
         <Bar w="65%" />
         <span className="mt-1 h-6 w-20 rounded-full bg-accent-bright" />
@@ -107,7 +107,7 @@ function Magazine() {
       <div className="grid flex-1 grid-cols-[1.4fr_1fr] gap-3">
         <div className="flex flex-col gap-2">
           <div className="flex-1 rounded-lg bg-gradient-to-br from-[#2b4f9a] to-[#0d1730]" />
-          <span className="text-[0.7rem] leading-5 font-black">آیندهٔ شهرهای هوشمند</span>
+          <span className="text-[0.7rem] leading-5 font-black">آینده‌ی شهرهای هوشمند</span>
           <Bar w="90%" />
         </div>
         <div className="flex flex-col gap-3">
