@@ -52,3 +52,11 @@ export function useScrollFx<T extends HTMLElement>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
+
+/*
+  With Cache Components, Next.js keeps recently visited pages in the DOM as hidden
+  copies (for instant back and forward). Section lookups must skip those.
+*/
+export const isShown = (el: Element) => el.getClientRects().length > 0;
+export const shownAll = <T extends Element>(selector: string): T[] =>
+  [...document.querySelectorAll<T>(selector)].filter(isShown);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { projectTypes } from "@/lib/content";
+import { useT } from "@/components/i18n";
 
 type Errors = Partial<Record<"name" | "contact" | "message" | "form", string>>;
 
@@ -9,9 +9,11 @@ const emailRe = /^\S+@\S+\.\S+$/;
 const phoneRe = /^[+\d۰-۹\s()-]{8,}$/;
 
 const field =
-  "mt-2 block w-full rounded-2xl bg-black/25 px-4 py-3 text-base text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(255_255_255/0.08)] outline-none transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] placeholder:text-faint focus:bg-black/35 focus:shadow-[inset_0_1px_2px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(91_143_240/0.7),0_0_24px_-8px_rgb(91_143_240)] aria-[invalid=true]:shadow-[inset_0_0_0_1px_rgb(248_113_113)]";
+  "mt-2 block w-full rounded-2xl bg-[color-mix(in_srgb,var(--color-void)_45%,transparent)] px-4 py-3 text-base text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.28),inset_0_0_0_1px_color-mix(in_srgb,var(--color-over)_10%,transparent)] outline-none transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] placeholder:text-faint focus:bg-[color-mix(in_srgb,var(--color-void)_65%,transparent)] focus:shadow-[inset_0_1px_2px_rgb(0_0_0/0.28),inset_0_0_0_1px_rgb(91_143_240/0.7),0_0_24px_-8px_rgb(91_143_240)] aria-[invalid=true]:shadow-[inset_0_0_0_1px_rgb(248_113_113)]";
 
 export function ContactForm() {
+  const t = useT();
+  const f = t.form;
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [errors, setErrors] = useState<Errors>({});
 
@@ -21,10 +23,10 @@ export function ContactForm() {
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
 
     const next: Errors = {};
-    if (!data.name?.trim()) next.name = "نام خود را بنویسید.";
+    if (!data.name?.trim()) next.name = f.errName;
     const contact = (data.contact ?? "").trim();
-    if (!emailRe.test(contact) && !phoneRe.test(contact)) next.contact = "ایمیل یا شماره تماس معتبر وارد کنید.";
-    if ((data.message ?? "").trim().length < 10) next.message = "کمی بیشتر بنویسید.";
+    if (!emailRe.test(contact) && !phoneRe.test(contact)) next.contact = f.errContact;
+    if ((data.message ?? "").trim().length < 10) next.message = f.errMessage;
     setErrors(next);
     if (Object.keys(next).length) {
       form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
@@ -43,7 +45,7 @@ export function ContactForm() {
       form.reset();
     } catch {
       setStatus("idle");
-      setErrors({ form: "ارسال انجام نشد. دوباره تلاش کنید." });
+      setErrors({ form: f.errSend });
     }
   }
 
@@ -51,14 +53,14 @@ export function ContactForm() {
     return (
       <div role="status" className="lg lg-strong flex min-h-[22rem] flex-col items-center justify-center rounded-[var(--radius-stage)] p-8 text-center">
         <span className="pill-accent flex size-12 items-center justify-center rounded-full text-xl text-white">✓</span>
-        <h3 className="mt-5 text-xl font-bold">پیام شما رسید</h3>
-        <p className="mt-2 text-muted">ظرف یک روز کاری پاسخ می‌دهیم.</p>
+        <h3 className="mt-5 text-xl font-bold">{f.sentTitle}</h3>
+        <p className="mt-2 text-muted">{f.sentText}</p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
           className="pill pill-light mt-6"
         >
-          پیام دیگر
+          {f.again}
         </button>
       </div>
     );
@@ -72,7 +74,7 @@ export function ContactForm() {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="text-sm font-medium">نام</span>
+          <span className="text-sm font-medium">{f.name}</span>
           <input
             name="name"
             autoComplete="name"
@@ -84,7 +86,7 @@ export function ContactForm() {
         </label>
 
         <label className="block">
-          <span className="text-sm font-medium">ایمیل یا شماره تماس</span>
+          <span className="text-sm font-medium">{f.contact}</span>
           <input
             name="contact"
             dir="ltr"
@@ -99,13 +101,13 @@ export function ContactForm() {
       </div>
 
       <fieldset className="mt-5">
-        <legend className="text-sm font-medium">نوع پروژه</legend>
+        <legend className="text-sm font-medium">{f.type}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
-          {projectTypes.map((t, i) => (
-            <label key={t} className="cursor-pointer">
-              <input type="radio" name="type" value={t} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="inline-flex h-10 items-center rounded-full bg-white/[0.06] px-4 text-sm text-muted shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] transition-[background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:bg-accent/80 peer-checked:text-white peer-checked:shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_24px_-6px_rgb(91_143_240)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-bright hover:bg-white/10 hover:text-ink">
-                {t}
+          {f.types.map((type, i) => (
+            <label key={type} className="cursor-pointer">
+              <input type="radio" name="type" value={type} defaultChecked={i === 0} className="peer sr-only" />
+              <span className="inline-flex h-10 items-center rounded-full bg-over/[0.06] px-4 text-sm text-muted shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] transition-[background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:bg-accent/80 peer-checked:text-white peer-checked:shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_24px_-6px_rgb(91_143_240)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-bright hover:bg-over/10 hover:text-ink">
+                {type}
               </span>
             </label>
           ))}
@@ -113,7 +115,7 @@ export function ContactForm() {
       </fieldset>
 
       <label className="mt-5 block">
-        <span className="text-sm font-medium">دربارهٔ پروژه</span>
+        <span className="text-sm font-medium">{f.message}</span>
         <textarea
           name="message"
           rows={3}
@@ -136,9 +138,9 @@ export function ContactForm() {
         className="pill pill-accent group mt-6 w-full justify-center disabled:opacity-60 sm:w-auto"
       >
         <span aria-hidden="true" className="pill-arrow">
-          ←
+          {t.arrow}
         </span>
-        <span>{status === "sending" ? "در حال ارسال…" : "ارسال پیام"}</span>
+        <span>{status === "sending" ? f.sending : f.send}</span>
         <span aria-hidden="true" className="pill-dot" />
       </button>
     </form>

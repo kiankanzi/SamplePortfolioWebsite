@@ -2,6 +2,7 @@
 
 import { useRef, type CSSProperties } from "react";
 import { CircuitField } from "@/components/circuit-field";
+import { useT } from "@/components/i18n";
 import { LocalClock } from "@/components/local-clock";
 import { Lines } from "@/components/reveal";
 import { CrossRow, PillLink } from "@/components/ui";
@@ -16,6 +17,7 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
   and fades while the world begins to morph into the next section's shape.
 */
 export function Hero() {
+  const t = useT();
   const section = useRef<HTMLElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const hud = useRef<HTMLDivElement>(null);
@@ -34,7 +36,7 @@ export function Hero() {
     <section
       ref={section}
       data-world="earth"
-      data-label="خانه"
+      data-label={t.nav[0].label}
       aria-labelledby="hero-title"
       className="relative flex min-h-svh flex-col overflow-hidden"
     >
@@ -47,11 +49,11 @@ export function Hero() {
       <div data-field-anchor aria-hidden="true" className="pointer-events-none absolute top-[44%] left-1/2 size-24 -translate-x-1/2 -translate-y-1/2" />
 
       <div ref={hud} className="wrap pointer-events-none relative flex justify-between pt-24 md:pt-28">
-        <p className="tag enter flex flex-col gap-1 text-left text-muted" style={order(3)}>
+        <p className="tag enter flex flex-col gap-1 text-muted" style={{ ...order(3), textAlign: t.dir === "rtl" ? "right" : "left" }}>
           <span className="text-ink">Local time — Tehran</span>
           <LocalClock />
         </p>
-        <p className="tag enter flex flex-col gap-1 text-muted max-sm:hidden" style={order(4)}>
+        <p className="tag enter flex flex-col gap-1 text-muted max-sm:hidden" style={{ ...order(4), textAlign: t.dir === "rtl" ? "left" : "right" }}>
           <span className="text-ink">Studio</span>
           <span>35.69°N 51.39°E</span>
         </p>
@@ -61,27 +63,28 @@ export function Hero() {
         <h1 id="hero-title" className="display-xl glow enter-lines" style={order(4)}>
           <Lines
             lines={[
-              "برند شما را",
+              t.hero.line1,
               <>
-                <span className="text-accent-bright">به دنیا وصل</span> می‌کنیم
+                <span className="text-accent-bright">{t.hero.accent}</span>
+                {t.hero.rest}
               </>,
             ]}
           />
         </h1>
         <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-end md:justify-between">
           <p className="enter statement max-w-md text-muted" style={order(6)}>
-            طراحی و ساخت وب‌سایت، از ایده تا انتشار.
+            {t.hero.statement}
           </p>
           <div className="enter flex gap-2" style={order(7)}>
             <PillLink href="#contact" tone="accent">
-              شروع پروژه
+              {t.ui.startProject}
             </PillLink>
             <PillLink href="#projects" tone="light">
-              نمونه کارها
+              {t.hero.work}
             </PillLink>
           </div>
         </div>
-        <CrossRow className="enter mt-10 max-md:hidden" label="برای دیدن ادامه اسکرول کنید" />
+        <CrossRow className="enter mt-10 max-md:hidden" label={t.ui.scrollHint} />
       </div>
     </section>
   );

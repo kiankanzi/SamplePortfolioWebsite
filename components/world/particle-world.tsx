@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ShapeKey, WorldScene } from "@/components/world/world-scene";
 import { onReady } from "@/lib/ready";
+import { shownAll } from "@/lib/scroll";
 
 /*
   Fixed canvas behind every page. Sections declare the shape they want with
@@ -22,7 +23,7 @@ export function ParticleWorld() {
   useEffect(() => {
     const read = () => {
       const y = window.scrollY;
-      sections.current = [...document.querySelectorAll<HTMLElement>("main [data-world]")].map((el) => {
+      sections.current = shownAll<HTMLElement>("main [data-world]").map((el) => {
         const r = el.getBoundingClientRect();
         return {
           top: r.top + y,
@@ -90,6 +91,7 @@ export function ParticleWorld() {
       const m = pick();
       dim += (m.dim - dim) * 0.08;
       if (scene) {
+        scene.setTheme(document.documentElement.dataset.theme === "light");
         scene.setMorph(m.a, m.b, m.t);
         scene.update(reduced ? 0 : (now - t0) / 1000, pointer.x, pointer.y, vel, dim);
       }
@@ -127,6 +129,8 @@ export function ParticleWorld() {
       pointer.ty = -(e.clientY / window.innerHeight - 0.5) * 2;
     };
     const onVis = () => !document.hidden && kick();
+    const themeObserver = new MutationObserver(kick);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("scroll", kick, { passive: true });
@@ -140,6 +144,7 @@ export function ParticleWorld() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("scroll", kick);
       document.removeEventListener("visibilitychange", onVis);
+      themeObserver.disconnect();
       scene?.dispose();
     };
   }, []);

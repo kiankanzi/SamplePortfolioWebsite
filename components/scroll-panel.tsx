@@ -5,8 +5,8 @@ import { clamp, easeOut, useScrollFx } from "@/lib/scroll";
 
 /* Panels are thin glass sheets over the particle world: a faint tint and a light rim. */
 const tones = {
-  glass: "bg-gradient-to-b from-white/[0.045] to-white/[0.015] shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_0_0_1px_rgb(255_255_255/0.06)]",
-  deep: "bg-void/70 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),inset_0_0_0_1px_rgb(255_255_255/0.05)]",
+  glass: "panel-glass",
+  deep: "bg-void/70",
   clear: "",
 };
 

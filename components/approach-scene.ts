@@ -15,7 +15,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 */
 
 export type ApproachScene = {
-  update: (p: number, t: number, px: number, py: number, enter?: number) => void;
+  update: (p: number, t: number, px: number, py: number, enter?: number, side?: number) => void;
   resize: (w: number, h: number) => void;
   dispose: () => void;
 };
@@ -186,10 +186,11 @@ export function createApproachScene(canvas: HTMLCanvasElement): ApproachScene {
     camera.updateProjectionMatrix();
   };
 
-  const update = (p: number, t: number, px: number, py: number, enter = 1) => {
+  const update = (p: number, t: number, px: number, py: number, enter = 1, side = 1) => {
     const float = Math.sin(t * 0.9) * 0.06;
     // Leave room for the text: to the left on wide screens, up on narrow ones.
-    world.position.set(wide ? -1.6 : 0, wide ? 0 : 1.3, 0);
+    // side: 1 keeps the scene left of right-aligned (Persian) text, -1 mirrors it for English.
+    world.position.set(wide ? -1.6 * side : 0, wide ? 0 : 1.3, 0);
 
     /* Step 1 */
     // The card arrives while the panel expands, so it is in place when the section pins.

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ApproachScene } from "@/components/approach-scene";
 import { Eyebrow } from "@/components/ui";
-import { steps } from "@/lib/content";
+import { useT } from "@/components/i18n";
 import { clamp, easeOut, seg } from "@/lib/scroll";
 
 /*
@@ -16,6 +16,12 @@ const STATUS = (p: number) =>
   p < 0.24 ? "RECEIVING" : p < 0.36 ? "RECEIVED" : p < 0.55 ? "IN REVIEW" : p < 0.68 ? "APPROVED" : p < 0.97 ? `BUILDING ${Math.round(seg(p, 0.68, 0.97) * 100)}%` : "LIVE";
 
 export function Approach() {
+  const t = useT();
+  const steps = t.approach.steps;
+  const dirRef = useRef(t.dir);
+  useEffect(() => {
+    dirRef.current = t.dir;
+  }, [t.dir]);
   const section = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -90,7 +96,7 @@ export function Approach() {
 
       pointer.x += (pointer.tx - pointer.x) * 0.06;
       pointer.y += (pointer.ty - pointer.y) * 0.06;
-      scene?.update(p, (now - t0) / 1000, pointer.x, pointer.y, enter);
+      scene?.update(p, (now - t0) / 1000, pointer.x, pointer.y, enter, dirRef.current === "ltr" ? -1 : 1);
       if (visible) raf = requestAnimationFrame(frame);
     };
 
@@ -130,11 +136,11 @@ export function Approach() {
 
   if (fallback) {
     return (
-      <section data-world="stars" data-world-dim="0.6" data-label="روند کار" aria-labelledby="approach-title" className="py-20 md:py-32">
+      <section data-world="stars" data-world-dim="0.6" data-label={t.approach.nav} aria-labelledby="approach-title" className="py-20 md:py-32">
         <div className="wrap">
-          <Eyebrow index="04" label="Approach" light />
+          <Eyebrow index="04" label="Approach" />
           <h2 id="approach-title" className="display-l mt-5">
-            از درخواست تا انتشار
+            {t.approach.title}
           </h2>
           <ol className="mt-10 grid gap-2 md:grid-cols-3">
             {steps.map((s, i) => (
@@ -153,17 +159,17 @@ export function Approach() {
   }
 
   return (
-    <section ref={section} data-world="stars" data-world-dim="0.3" data-label="روند کار" aria-labelledby="approach-title" className="relative h-[320vh] md:h-[420vh]">
+    <section ref={section} data-world="stars" data-world-dim="0.3" data-label={t.approach.nav} aria-labelledby="approach-title" className="relative h-[320vh] md:h-[420vh]">
       <div className="sticky top-0 h-svh">
-        <div ref={panel} className="absolute inset-0 overflow-hidden bg-gradient-to-b from-void/85 via-[#070a12]/80 to-void/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),inset_0_0_0_1px_rgb(255_255_255/0.06)]">
+        <div ref={panel} className="absolute inset-0 overflow-hidden bg-gradient-to-b from-void/85 via-void/75 to-void/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),inset_0_0_0_1px_rgb(255_255_255/0.06)]">
           <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
 
           <div className="wrap pointer-events-none relative flex h-full flex-col pt-24 pb-20 md:pt-28 md:pb-24">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <Eyebrow index="04" label="Approach" light />
+                <Eyebrow index="04" label="Approach" />
                 <h2 id="approach-title" className="mt-4 text-xl font-medium md:text-2xl">
-                  از درخواست تا انتشار
+                  {t.approach.title}
                 </h2>
               </div>
               <span className="tag lg flex items-center gap-2 rounded-full px-3 py-1.5 text-ink">
@@ -183,7 +189,7 @@ export function Approach() {
                   className="lg lg-strong absolute inset-x-0 bottom-0 max-w-md rounded-[var(--radius-stage)] p-5 md:inset-x-auto md:top-1/2 md:bottom-auto md:-translate-y-1/2 md:p-7 md:[inset-inline-start:0]"
                   style={{ opacity: i === 0 ? 1 : 0 }}
                 >
-                  <p className="tag text-[#7fa6ea]">
+                  <p className="tag text-accent-bright">
                     STEP 0{i + 1} — {s.label}
                   </p>
                   <h3 className="mt-3 text-[clamp(2.2rem,4.4vw,4.75rem)] leading-[1.15] font-medium">{s.title}</h3>
@@ -195,7 +201,7 @@ export function Approach() {
             <div className="mt-6 grid grid-cols-3 gap-2" dir="ltr">
               {steps.map((s, i) => (
                 <div key={s.label}>
-                  <span className="block h-px overflow-hidden bg-white/15">
+                  <span className="block h-px overflow-hidden bg-over/15">
                     <span
                       ref={(el) => {
                         bars.current[i] = el;

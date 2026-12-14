@@ -4,39 +4,42 @@ import { Fluid } from "@/components/fluid";
 import { ProjectCard } from "@/components/project-card";
 import { Lines } from "@/components/reveal";
 import { Eyebrow } from "@/components/ui";
-import { projects } from "@/lib/content";
+import { getHref, getT } from "@/lib/i18n-server";
 
-export const metadata: Metadata = {
-  title: "نمونه کارها",
-  description: "پروژه‌های طراحی و توسعهٔ وب‌سایت استودیو پیوند.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t.meta.projects.title, description: t.meta.projects.description };
+}
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const t = await getT();
+  const href = await getHref();
+  const list = t.work.projects;
   return (
     <>
-      <section data-world="tunnel" data-label="نمونه کارها" className="wrap pt-28 md:pt-40">
+      <section data-world="tunnel" data-label={t.work.nav} className="wrap pt-28 md:pt-40">
         <div className="enter" style={{ "--i": 3 } as CSSProperties}>
           <Eyebrow index="03" label="Selected work" />
         </div>
         <div className="mt-6 flex items-start justify-between gap-6">
           <h1 className="display-xl glow enter-lines" style={{ "--i": 4 } as CSSProperties}>
-            <Lines lines={["نمونه کارها"]} />
+            <Lines lines={[t.work.title]} />
           </h1>
           <div className="enter flex flex-col items-center gap-2 pt-[1vw]" style={{ "--i": 5 } as CSSProperties}>
-            <span className="text-[clamp(1.25rem,2vw,2.25rem)]">{projects.length}</span>
+            <span className="text-[clamp(1.25rem,2vw,2.25rem)]">{list.length}</span>
             <span aria-hidden="true" className="text-[clamp(1.5rem,3vw,3.25rem)] leading-none font-light">
-              ↙
+              {t.dir === "rtl" ? "↙" : "↘"}
             </span>
           </div>
         </div>
       </section>
 
-      <section data-world="mark" data-label="پروژه‌ها" aria-label="فهرست پروژه‌ها" className="wrap pt-12 pb-10 md:pt-16">
+      <section data-world="mark" data-label={t.work.listNav} aria-label={t.work.listLabel} className="wrap pt-12 pb-10 md:pt-16">
         <ul className="grid gap-x-[2vw] gap-y-12 md:grid-cols-2 md:gap-y-16">
-          {projects.map((p, i) => (
+          {list.map((p, i) => (
             <li key={p.slug} id={p.slug} className="scroll-mt-28">
               <Fluid depth={i % 2 ? 1 : 0.7}>
-                <ProjectCard project={p} />
+                <ProjectCard project={p} href={href(`/projects#${p.slug}`)} />
               </Fluid>
             </li>
           ))}

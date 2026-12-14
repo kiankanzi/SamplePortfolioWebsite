@@ -11,8 +11,18 @@ import { onReady } from "@/lib/ready";
 */
 
 // Light ink on the dark page; the accent is the bright tint of #074098.
-const INK = "214,224,245";
-const ACCENT = "91,143,240";
+// Ink and accent follow the page theme (light ink on the dark page, dark ink on light).
+let INK = "214,224,245";
+let ACCENT = "91,143,240";
+let themeLight = false;
+const syncTheme = () => {
+  const light = document.documentElement.dataset.theme === "light";
+  if (light === themeLight) return false;
+  themeLight = light;
+  INK = light ? "11,11,15" : "214,224,245";
+  ACCENT = light ? "7,64,152" : "91,143,240";
+  return true;
+};
 const CW = 9; // cell spacing, CSS px
 const CH = 12;
 
@@ -201,7 +211,7 @@ export function CircuitField({
       ctx.textBaseline = "middle";
       const w = ctx.measureText(text).width / dpr;
       if (boxed) {
-        ctx.fillStyle = "rgba(5,6,10,0.85)";
+        ctx.fillStyle = themeLight ? "rgba(238,240,245,0.9)" : "rgba(5,6,10,0.85)";
         ctx.fillRect((x - 5) * dpr, (y - 9) * dpr, (w + 10) * dpr, 18 * dpr);
         ctx.strokeStyle = `rgba(${INK},${alpha * 0.6})`;
         ctx.lineWidth = dpr;
@@ -217,6 +227,7 @@ export function CircuitField({
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         return;
       }
+      if (syncTheme()) lastBase = -1e9; // theme changed: redraw the resting cells now
       if (!reduced && now - lastBase > 220) {
         drawBase(time);
         lastBase = now;

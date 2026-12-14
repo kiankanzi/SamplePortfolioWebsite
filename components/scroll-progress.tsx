@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n";
+import { shownAll } from "@/lib/scroll";
 
 /*
   Liquid-glass progress capsule, fixed at the bottom of the screen: one segment per
@@ -11,6 +13,8 @@ import { useEffect, useRef, useState } from "react";
 type Item = { label: string; el: HTMLElement };
 
 export function ScrollProgress() {
+  const t = useT();
+  const origin = t.dir === "rtl" ? "origin-right" : "origin-left";
   const pathname = usePathname();
   const [items, setItems] = useState<Item[]>([]);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
@@ -22,10 +26,14 @@ export function ScrollProgress() {
   useEffect(() => {
     const read = () =>
       setItems(
-        [...document.querySelectorAll<HTMLElement>("main [data-label]")].map((el) => ({ label: el.dataset.label ?? "", el })),
+        shownAll<HTMLElement>("main [data-label]").map((el) => ({ label: el.dataset.label ?? "", el })),
       );
-    const t = window.setTimeout(read, 50);
-    return () => clearTimeout(t);
+    const t1 = window.setTimeout(read, 50);
+    const t2 = window.setTimeout(read, 700);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -74,30 +82,30 @@ export function ScrollProgress() {
 
   return (
     <nav
-      aria-label="پیشرفت صفحه"
+      aria-label={t.ui.progress}
       className="lg fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full py-2 ps-4 pe-2 text-xs md:bottom-5 md:gap-4"
     >
       <span ref={name} className="hidden min-w-[5.5rem] font-medium text-ink sm:inline" aria-live="off" />
-      <ol className="flex items-center gap-1" dir="rtl">
+      <ol className="flex items-center gap-1">
         {items.map((it, i) => (
           <li key={it.label + i}>
             <button
               type="button"
               onClick={() => go(it.el)}
-              aria-label={`رفتن به ${it.label}`}
+              aria-label={`${t.ui.goTo} ${it.label}`}
               className="group flex h-6 items-center px-0.5"
             >
               <span
                 ref={(el) => {
                   tracks.current[i] = el;
                 }}
-                className="relative block h-1 w-4 overflow-hidden rounded-full bg-white/10 transition-[width,background-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-white/25 data-[current]:w-9 md:w-6 md:data-[current]:w-14"
+                className="relative block h-1 w-4 overflow-hidden rounded-full bg-over/10 transition-[width,background-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-over/25 data-[current]:w-9 md:w-6 md:data-[current]:w-14"
               >
                 <span
                   ref={(el) => {
                     fills.current[i] = el;
                   }}
-                  className="absolute inset-0 origin-right rounded-full bg-accent-bright shadow-[0_0_10px_rgb(91_143_240)]"
+                  className={`absolute inset-0 ${origin} rounded-full bg-accent-bright shadow-[0_0_10px_var(--color-accent-bright)]`}
                   style={{ transform: "scaleX(0)" }}
                 />
               </span>
@@ -109,7 +117,7 @@ export function ScrollProgress() {
         <span ref={pct}>00%</span>
       </span>
       <span aria-hidden="true" className="absolute inset-x-5 -bottom-px h-px overflow-hidden rounded-full">
-        <span ref={bar} className="block h-full origin-right bg-accent-bright/60" style={{ transform: "scaleX(0)" }} />
+        <span ref={bar} className={`block h-full ${origin} bg-accent-bright/60`} style={{ transform: "scaleX(0)" }} />
       </span>
     </nav>
   );

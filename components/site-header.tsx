@@ -3,15 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { LanguageSwitch, ThemeToggle } from "@/components/display-controls";
+import { useHref, useT } from "@/components/i18n";
 import { Logo } from "@/components/logo";
 import { RollText } from "@/components/ui";
-import { nav, site, socials } from "@/lib/content";
+import { stripLocale } from "@/lib/content";
 
 const card =
   "lg lg-strong rounded-[1rem] transition-[transform,opacity,filter] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform";
 
 export function SiteHeader() {
+  const t = useT();
+  const href = useHref();
   const pathname = usePathname();
+  const page = stripLocale(pathname);
   const [open, setOpen] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
@@ -36,8 +41,8 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const contactHref = pathname === "/" ? "#contact" : "/#contact";
-  const stagger = (i: number) => ({ transitionDelay: open ? `${i * 70}ms` : `${(2 - i) * 50}ms` }) as CSSProperties;
+  const contactHref = page === "/" ? "#contact" : href("/#contact");
+  const stagger = (i: number) => ({ transitionDelay: open ? `${i * 70}ms` : `${(3 - i) * 50}ms` }) as CSSProperties;
   // Closed cards sink, tilt and blur away; opening, they float up into place.
   const closed = "translate-y-[5rem] -rotate-[3deg] scale-95 opacity-0 blur-sm";
 
@@ -50,11 +55,15 @@ export function SiteHeader() {
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
-            <Link href={contactHref} className="pill pill-accent group enter max-sm:hidden" style={{ "--i": 1 } as CSSProperties}>
+            <div className="enter flex items-center gap-2 max-md:hidden" style={{ "--i": 1 } as CSSProperties}>
+              <LanguageSwitch />
+              <ThemeToggle />
+            </div>
+            <Link href={contactHref} className="pill pill-accent group enter max-sm:hidden" style={{ "--i": 2 } as CSSProperties}>
               <span aria-hidden="true" className="pill-arrow">
-                ←
+                {t.arrow}
               </span>
-              <RollText>شروع پروژه</RollText>
+              <RollText>{t.ui.startProject}</RollText>
               <span aria-hidden="true" className="pill-dot" />
             </Link>
             <button
@@ -62,14 +71,18 @@ export function SiteHeader() {
               type="button"
               aria-expanded={open}
               aria-controls="site-menu"
-              aria-label={open ? "بستن منو" : "باز کردن منو"}
+              aria-label={open ? t.ui.closeMenu : t.ui.openMenu}
               onClick={() => setOpen((v) => !v)}
               className="pill pill-light group enter"
-              style={{ "--i": 2 } as CSSProperties}
+              style={{ "--i": 3 } as CSSProperties}
             >
               <span className="inline-grid overflow-hidden leading-[1.5]" aria-hidden="true">
-                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "-translate-y-[105%]" : ""}`}>منو</span>
-                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "" : "translate-y-[105%]"}`}>بستن</span>
+                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "-translate-y-[105%]" : ""}`}>
+                  {t.ui.menu}
+                </span>
+                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "" : "translate-y-[105%]"}`}>
+                  {t.ui.close}
+                </span>
               </span>
               <span
                 aria-hidden="true"
@@ -92,23 +105,23 @@ export function SiteHeader() {
           open ? "" : "pointer-events-none invisible delay-500"
         }`}
       >
-        <nav aria-label="منوی اصلی" className={`${card} p-2 ${open ? "" : closed}`} style={stagger(0)}>
+        <nav aria-label={t.ui.mainMenu} className={`${card} p-2 ${open ? "" : closed}`} style={stagger(0)}>
           <ul>
-            {nav.map((item, i) => {
-              const active = pathname === item.href;
+            {t.nav.map((item, i) => {
+              const active = page === item.href;
               return (
                 <li key={item.href}>
                   <Link
                     ref={i === 0 ? firstLink : undefined}
-                    href={item.href}
+                    href={href(item.href)}
                     aria-current={active ? "page" : undefined}
                     tabIndex={open ? 0 : -1}
-                    className="group flex items-center justify-between rounded-full px-4 py-2.5 transition-colors duration-300 hover:bg-white/10"
+                    className="group flex items-center justify-between rounded-full px-4 py-2.5 transition-colors duration-300 hover:bg-over/10"
                   >
                     <RollText>{item.label}</RollText>
-                    {active ? <span className="size-1.5 rounded-full bg-accent-bright shadow-[0_0_10px_rgb(91_143_240)] group-hover:hidden" /> : null}
+                    {active ? <span className="size-1.5 rounded-full bg-accent-bright shadow-[0_0_10px_var(--color-accent-bright)] group-hover:hidden" /> : null}
                     <span aria-hidden="true" className="hidden text-accent-bright group-hover:inline">
-                      ←
+                      {t.arrow}
                     </span>
                   </Link>
                 </li>
@@ -117,30 +130,35 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className={`${card} p-5 ${open ? "" : closed}`} style={stagger(1)}>
-          <p className="text-2xl leading-snug font-medium">پروژه‌ای در ذهن دارید؟</p>
+        {/* Language and light/dark: always here, and in the header on wider screens. */}
+        <div className={`${card} flex items-center justify-between px-4 py-3 ${open ? "" : closed}`} style={stagger(1)}>
+          <span className="text-sm text-muted">{t.ui.settings}</span>
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <div className={`${card} p-5 ${open ? "" : closed}`} style={stagger(2)}>
+          <p className="text-2xl leading-snug font-medium">{t.ui.projectInMind}</p>
           <a
-            href={`mailto:${site.email}`}
+            href={`mailto:${t.site.email}`}
             dir="ltr"
             tabIndex={open ? 0 : -1}
-            className="mt-3 block text-right text-muted underline decoration-white/20 underline-offset-4 hover:text-ink"
+            className="mt-3 block text-muted underline decoration-over/20 underline-offset-4 hover:text-ink"
+            style={{ textAlign: t.dir === "rtl" ? "right" : "left" }}
           >
-            {site.email}
+            {t.site.email}
           </a>
-          <Link
-            href={contactHref}
-            tabIndex={open ? 0 : -1}
-            onClick={() => setOpen(false)}
-            className="pill pill-accent group mt-4 w-full justify-center"
-          >
-            <RollText>شروع پروژه</RollText>
+          <Link href={contactHref} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="pill pill-accent group mt-4 w-full justify-center">
+            <RollText>{t.ui.startProject}</RollText>
           </Link>
         </div>
 
-        <div className={`${card} flex items-center justify-between px-5 py-4 ${open ? "" : closed}`} style={stagger(2)}>
+        <div className={`${card} flex items-center justify-between px-5 py-4 ${open ? "" : closed}`} style={stagger(3)}>
           <span className="tag text-muted">Social</span>
           <ul className="flex gap-4 text-sm">
-            {socials.map((s) => (
+            {t.socials.map((s) => (
               <li key={s.href}>
                 <a href={s.href} target="_blank" rel="noreferrer" tabIndex={open ? 0 : -1} className="group">
                   <RollText>{s.label}</RollText>

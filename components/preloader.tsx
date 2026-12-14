@@ -65,7 +65,8 @@ export function Preloader() {
           { duration: 750, easing: "cubic-bezier(0.35, 0, 0, 1)", fill: "forwards" },
         );
       }
-      el.animate([{ backgroundColor: "#05060a" }, { backgroundColor: "rgba(5,6,10,0)" }], {
+      const voidColor = getComputedStyle(root).getPropertyValue("--color-void").trim() || "#05060a";
+      el.animate([{ backgroundColor: voidColor }, { backgroundColor: "transparent" }], {
         duration: 650,
         delay: 150,
         easing: "cubic-bezier(0.4, 0, 0.1, 1)",

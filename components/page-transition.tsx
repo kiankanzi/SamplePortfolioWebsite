@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { shownAll } from "@/lib/scroll";
 
 /*
   Slanted black wipe between pages (after lusion.co): the layer sweeps in from the
@@ -17,6 +18,10 @@ const UNCOVER = [
   { clipPath: "polygon(-40% 0%, 0% 0%, -20% 100%, -40% 100%)" },
 ];
 const EASE = "cubic-bezier(0.4, 0, 0.1, 1)";
+
+/* Survives a remount: switching language re-creates the whole client tree mid-transition,
+   so the new layer picks up the pending route, starts covered and uncovers as usual. */
+let handoff: { path: string; hash: string } | null = null;
 
 export function PageTransition() {
   const router = useRouter();
@@ -66,6 +71,7 @@ export function PageTransition() {
       anim.onfinish = () => {
         el.dataset.state = "hold";
         pending.current = { path: url.pathname, hash: url.hash };
+        handoff = pending.current;
         router.push(url.pathname + url.search + url.hash, { scroll: false });
         // If the route never settles, never leave the page covered.
         safety.current = window.setTimeout(uncover, 5000);
@@ -78,12 +84,23 @@ export function PageTransition() {
   // When the new route has rendered, jump to its top (or anchor) and uncover.
   useEffect(() => {
     const el = layer.current;
-    const p = pending.current;
-    if (!el || !p || p.path !== pathname) return;
+    const p = pending.current ?? handoff;
+    if (!el) return;
+    if (!p || p.path !== pathname) {
+      // Nothing pending here: never leave the entrance paused by a stale flag.
+      if (!p && el.dataset.state === "idle") document.documentElement.classList.remove("pt-active");
+      return;
+    }
+    if (!pending.current) {
+      // A fresh layer after a remount: start fully covered, then uncover below.
+      el.dataset.state = "hold";
+      cover.current = el.animate([COVER[1], COVER[1]], { duration: 1, fill: "forwards" });
+    }
     pending.current = null;
+    handoff = null;
     const lenis = window.__lenis;
     lenis?.start();
-    const target = p.hash ? document.querySelector(p.hash) : null;
+    const target = p.hash ? (shownAll<HTMLElement>(p.hash)[0] ?? null) : null;
     if (target && lenis) lenis.scrollTo(target as HTMLElement, { immediate: true, offset: -80 });
     else if (target) target.scrollIntoView();
     else if (lenis) lenis.scrollTo(0, { immediate: true });

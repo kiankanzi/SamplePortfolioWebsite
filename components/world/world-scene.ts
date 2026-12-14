@@ -14,6 +14,8 @@ export type WorldScene = {
   /** Blend from shape a to shape b by t (0..1). */
   setMorph: (a: ShapeKey, b: ShapeKey, t: number) => void;
   update: (time: number, px: number, py: number, velocity: number, dim: number) => void;
+  /** Light pages draw dark particles with normal blending; dark pages draw glowing light ones. */
+  setTheme: (light: boolean) => void;
   resize: (w: number, h: number) => void;
   dispose: () => void;
 };
@@ -200,6 +202,8 @@ const vert = /* glsl */ `
 `;
 const frag = /* glsl */ `
   uniform float uOpacity;
+  uniform vec3 uBase;
+  uniform vec3 uBlue;
   varying float vRand;
   varying float vDepth;
   void main() {
@@ -207,9 +211,7 @@ const frag = /* glsl */ `
     float d = length(c);
     float a = smoothstep(0.5, 0.0, d);
     a *= a;
-    vec3 white = vec3(0.86, 0.9, 1.0);
-    vec3 blue = vec3(0.36, 0.56, 0.94);
-    vec3 col = vRand > 0.84 ? blue : white;
+    vec3 col = vRand > 0.84 ? uBlue : uBase;
     gl_FragColor = vec4(col, a * uOpacity * (1.0 - vDepth * 0.65));
   }
 `;
@@ -249,6 +251,8 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
       uTime: { value: 0 },
       uPixelRatio: { value: dpr },
       uOpacity: { value: 0.9 },
+      uBase: { value: new THREE.Color(0.86, 0.9, 1.0) },
+      uBlue: { value: new THREE.Color(0.36, 0.56, 0.94) },
     },
   });
   const points = new THREE.Points(geo, mat);
@@ -387,5 +391,21 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     renderer.dispose();
   };
 
-  return { setMorph, update, resize, dispose };
+  let light = false;
+  const setTheme = (isLight: boolean) => {
+    if (isLight === light) return;
+    light = isLight;
+    const blend = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    mat.blending = blend;
+    arcMat.blending = blend;
+    pulseMat.blending = blend;
+    mat.uniforms.uBase.value.set(light ? 0x1a1f2c : 0xdbe5ff);
+    mat.uniforms.uBlue.value.set(light ? 0x074098 : 0x5b8ff0);
+    arcMat.color.set(light ? 0x074098 : 0x5b8ff0);
+    pulseMat.color.set(light ? 0x0b4fb8 : 0xbcd2ff);
+    mat.uniforms.uSize.value = light ? 30 : 38;
+    [mat, arcMat, pulseMat].forEach((m) => (m.needsUpdate = true));
+  };
+
+  return { setMorph, update, resize, dispose, setTheme };
 }

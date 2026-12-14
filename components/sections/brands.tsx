@@ -4,6 +4,7 @@ import { ScrollPanel } from "@/components/scroll-panel";
 import { ShowMore } from "@/components/show-more";
 import { Eyebrow, RollText } from "@/components/ui";
 import { brands, type Brand } from "@/lib/content";
+import { getT } from "@/lib/i18n-server";
 
 const styles: Record<Brand["style"], string> = {
   "latin-bold": "font-sans text-xl md:text-2xl font-bold",
@@ -14,9 +15,10 @@ const styles: Record<Brand["style"], string> = {
 };
 
 /* Placeholder wordmarks on glass tiles over the particle lattice. */
-export function Brands() {
+export async function Brands() {
+  const t = await getT();
   return (
-    <ScrollPanel tone="glass" world="lattice" navLabel="برندها" labelledBy="brands-title" className="mt-4 md:mt-6">
+    <ScrollPanel tone="glass" world="lattice" navLabel={t.brandsSection.nav} labelledBy="brands-title" className="mt-4 md:mt-6">
       <div className="wrap py-16 md:py-32">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -24,11 +26,11 @@ export function Brands() {
               <Eyebrow index="02" label="Clients" />
             </Reveal>
             <Reveal as="h2" id="brands-title" variant="lines" className="display-l glow mt-5">
-              <Lines lines={["با ما کار کرده‌اند"]} />
+              <Lines lines={[t.brandsSection.title]} />
             </Reveal>
           </div>
           <Reveal delay={1} className="max-w-xs text-sm leading-7 text-muted">
-            از فروشگاه‌های تازه‌کار تا شرکت‌های فین‌تک.
+            {t.brandsSection.note}
           </Reveal>
         </div>
 

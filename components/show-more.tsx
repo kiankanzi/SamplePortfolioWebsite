@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
+import { useT } from "@/components/i18n";
 
 /*
   A list that shows the first `limit` items on phones and the rest behind a
@@ -11,7 +12,7 @@ export function ShowMore({
   limit,
   className = "",
   itemClassName = "",
-  label = "مشاهدهٔ بیشتر",
+  label,
 }: {
   items: ReactNode[];
   limit: number;
@@ -19,6 +20,7 @@ export function ShowMore({
   itemClassName?: string;
   label?: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const id = useId();
@@ -52,7 +54,7 @@ export function ShowMore({
           }}
           className="pill pill-light mt-8 w-full justify-center md:hidden"
         >
-          {label}
+          {label ?? t.ui.viewMore}
           <span className="text-faint">({new Intl.NumberFormat("en-US").format(hiddenCount)})</span>
           <span aria-hidden="true" className="text-accent">
             ↓

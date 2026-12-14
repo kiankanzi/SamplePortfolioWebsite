@@ -37,23 +37,37 @@ Also: first-visit preloader, slanted page transitions, Lenis smooth scrolling, s
 that expand as glass sheets, text reveals that come and go. Everything respects
 `prefers-reduced-motion`, and content stays visible without JavaScript.
 
+## Languages and themes
+
+- **Persian** (default, right to left) lives at the plain URLs: `/`, `/about`, `/projects`,
+  `/contact`. **English** (left to right) lives under `/en`. Both are prerendered from
+  `app/[lang]`; `next.config.ts` rewrites the plain URLs to `lang=fa` and redirects `/fa/…`.
+- All copy is in `lib/content.ts`, one dictionary per language (`fa`, `en`) with the same
+  shape. Server components read it with `getT()` (`lib/i18n-server.ts`, via
+  `next/root-params`); client components with `useT()` (`components/i18n.tsx`). Link with
+  `localePath()` / `useHref()` so English links keep the `/en` prefix.
+- **Light and dark mode**: `html[data-theme]`, set before first paint from the visitor's last
+  choice (dark by default). The colour tokens, glass, particle world and code field all
+  follow it. The language switch and theme toggle sit in the header and the menu
+  (`components/display-controls.tsx`).
+
 ## Structure
 
-- `app/page.tsx`: homepage (hero, stats, brands, sample projects, contact, footer)
-- `app/about`, `app/projects`, `app/contact`: first versions of the other pages
+- `app/[lang]/page.tsx`: homepage (hero, stats, brands, sample projects, approach, contact)
+- `app/[lang]/about`, `app/[lang]/projects`, `app/[lang]/contact`: the other pages
 - `app/api/contact/route.ts`: receives the contact form (validates and logs; not yet connected to email)
-- `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes in the hero stage
+- `components/world/`: the particle world behind every page
+- `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes in the hero
 - `components/preloader.tsx`, `components/page-transition.tsx`, `components/smooth-scroll.tsx`: load, page-change and scroll motion
-- `components/reveal.tsx`: scroll reveals that come and go (fade-up, tilt-rise, masked lines)
-- `components/scroll-panel.tsx`, `components/parallax.tsx`: expanding section panels and image parallax
+- `components/reveal.tsx`, `components/fluid.tsx`, `components/scroll-panel.tsx`: text reveals, fluid cards, expanding section panels
 - `components/sections/approach.tsx`, `components/approach-scene.ts`: the 3D approach story
-- `app/globals.css`: design tokens, type scale and motion classes
-- `lib/content.ts`: all placeholder copy, figures, brands and projects in one place
+- `app/globals.css`: design tokens (both themes), liquid glass, type scale and motion classes
+- `lib/content.ts`: all copy in Persian and English, placeholder figures, brands and projects
 
 ## Placeholders to replace before launch
 
 - Agency name and logo ("پیوند" is a stand-in)
-- Statistics, client brands and projects in `lib/content.ts`
+- Statistics, client brands and projects in `lib/content.ts` (in both languages)
 - Project thumbnails (CSS mock-ups in `components/project-mock.tsx`)
 - Contact email, phone and address
 - Contact form delivery (connect an email or CRM service in `app/api/contact/route.ts`)

@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useT } from "@/components/i18n";
 import { Scramble } from "@/components/scramble";
 
 /* Label that rolls up on hover of its .group parent; the copy is hidden from screen readers. */
@@ -26,11 +29,12 @@ export function CrossRow({ label, className = "" }: { label?: ReactNode; classNa
 }
 
 /* Small mono index above a heading: "03 —— SELECTED WORK", the label decodes into view. */
-export function Eyebrow({ index, label }: { index: string; label: string; light?: boolean }) {
+export function Eyebrow({ index, label }: { index: string; label: string }) {
+  const t = useT();
   return (
-    <p className="tag flex items-center justify-end gap-2 text-muted" dir="ltr">
+    <p className={`tag flex items-center gap-2 text-muted ${t.dir === "rtl" ? "justify-end" : "justify-start"}`} dir="ltr">
       <span className="text-accent-bright">{index}</span>
-      <span className="h-px w-6 bg-white/20" />
+      <span className="h-px w-6 bg-over/20" />
       <Scramble text={label} />
     </p>
   );
@@ -45,14 +49,15 @@ export function PillLink({
 }: {
   href: string;
   children: string;
-  tone?: "dark" | "light" | "accent" | "paper";
+  tone?: "dark" | "light" | "accent";
   className?: string;
 }) {
+  const t = useT();
   const toneClass = tone === "accent" ? "pill-accent" : tone === "dark" ? "pill-dark" : "pill-light";
   return (
     <Link href={href} className={`pill group ${toneClass} ${className}`}>
       <span aria-hidden="true" className="pill-arrow">
-        ←
+        {t.arrow}
       </span>
       <RollText>{children}</RollText>
       <span aria-hidden="true" className="pill-dot" />
