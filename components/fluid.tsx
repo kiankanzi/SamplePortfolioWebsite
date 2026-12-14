@@ -7,13 +7,32 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
   One shared loop places every registered item from where it sits on screen: it rises,
   sharpens and settles as it reaches the middle, drifts and softens as it leaves, and
   leans a little with the scroll speed, all smoothed so it moves like a liquid.
+  Each frame reads every position first and writes styles after, so it costs one layout.
 */
-type Item = { el: HTMLElement; depth: number; y: number; s: number; o: number; skew: number; fresh: boolean };
+const GLASS = ".lg, .pill-light, .pill-dark, .pill-accent";
+type Item = { el: HTMLElement; depth: number; y: number; s: number; o: number; skew: number; fresh: boolean; fade: HTMLElement[] };
 const items = new Set<Item>();
 let raf = 0;
 let lastY = 0;
 let vel = 0;
 let running = false;
+
+/*
+  What fades. The glass pane itself never does: inside a faded parent it stops blurring
+  the world behind it, and half faded it lets the world show through unblurred. So a
+  glass card keeps its full frost and its content fades in; an item without glass fades
+  whole; text beside the glass only moves.
+*/
+const fadeTargets = (el: HTMLElement): HTMLElement[] => {
+  if (!el.matches(GLASS) && !el.querySelector(GLASS)) return [el];
+  const panes = el.matches(GLASS)
+    ? [el]
+    : [...el.querySelectorAll<HTMLElement>(GLASS)].filter((g) => {
+        const outer = g.parentElement?.closest(GLASS);
+        return !outer || !el.contains(outer);
+      });
+  return panes.flatMap((g) => [...g.children] as HTMLElement[]);
+};
 
 const tick = () => {
   raf = 0;
@@ -22,9 +41,11 @@ const tick = () => {
   vel += (sy - lastY - vel) * 0.15;
   lastY = sy;
   let busy = Math.abs(vel) > 0.05;
-  for (const it of items) {
-    const r = it.el.getBoundingClientRect();
-    if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+  const list = [...items];
+  const rects = list.map((it) => it.el.getBoundingClientRect());
+  list.forEach((it, n) => {
+    const r = rects[n];
+    if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;
     const c = r.top + r.height / 2;
     const d = (c - vh / 2) / (vh / 2 + r.height / 2); // -1 (leaving top) .. 1 (entering bottom)
     const vis = 1 - Math.min(1, Math.max(0, (Math.abs(d) - 0.35) / 0.65));
@@ -40,11 +61,15 @@ const tick = () => {
     it.s += (ts - it.s) * 0.12;
     it.o += (to - it.o) * 0.12;
     it.skew += (tk - it.skew) * 0.1;
-    it.el.style.transform = `translate3d(0, ${it.y.toFixed(2)}px, 0) scale(${it.s.toFixed(4)}) skewY(${it.skew.toFixed(3)}deg)`;
-    // Exactly 1 when settled: any lower opacity would flatten the glass inside the card.
-    it.el.style.opacity = it.o > 0.995 ? "1" : it.o.toFixed(3);
+    // At rest the item carries no transform, so it needs no layer of its own.
+    const still = Math.abs(it.y) < 0.05 && Math.abs(1 - it.s) < 0.0005 && Math.abs(it.skew) < 0.005;
+    it.el.style.transform = still
+      ? ""
+      : `translate3d(0, ${it.y.toFixed(2)}px, 0) scale(${it.s.toFixed(4)}) skewY(${it.skew.toFixed(3)}deg)`;
+    const o = it.o > 0.995 ? "" : it.o.toFixed(3);
+    for (const f of it.fade) f.style.opacity = o;
     if (Math.abs(ty - it.y) > 0.1 || Math.abs(to - it.o) > 0.002 || Math.abs(tk - it.skew) > 0.01) busy = true;
-  }
+  });
   if (busy) raf = requestAnimationFrame(tick);
 };
 const kick = () => {
@@ -74,14 +99,14 @@ export function Fluid({
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const it: Item = { el, depth, y: 0, s: 1, o: 1, skew: 0, fresh: true };
+    const it: Item = { el, depth, y: 0, s: 1, o: 1, skew: 0, fresh: true, fade: fadeTargets(el) };
     items.add(it);
     ensure();
     kick();
     return () => {
       items.delete(it);
       el.style.transform = "";
-      el.style.opacity = "";
+      for (const f of it.fade) f.style.opacity = "";
     };
   }, [depth]);
   return (

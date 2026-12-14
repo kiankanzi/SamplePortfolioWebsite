@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onReady } from "@/lib/ready";
 
-/* Live studio time in Tehran, to the millisecond (a nod to niceunderground.xyz). */
+/*
+  Live studio time in Tehran, to the millisecond (a nod to niceunderground.xyz).
+  It ticks only while it is on screen and the page is ready, so it costs nothing elsewhere.
+*/
 export function LocalClock({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -13,18 +17,38 @@ export function LocalClock({ className = "" }: { className?: string }) {
       second: "2-digit",
       hour12: false,
     });
+    const el = ref.current;
+    if (!el) return;
     let raf = 0;
     let last = 0;
+    let visible = false;
+    let ready = false;
     const tick = (now: number) => {
-      if (now - last > 47 && ref.current) {
+      raf = 0;
+      if (now - last > 47) {
         const d = new Date();
-        ref.current.textContent = `${fmt.format(d)}.${String(d.getMilliseconds()).padStart(3, "0")}`;
+        el.textContent = `${fmt.format(d)}.${String(d.getMilliseconds()).padStart(3, "0")}`;
         last = now;
       }
-      raf = requestAnimationFrame(tick);
+      if (visible && ready) raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const run = () => {
+      if (visible && ready && !raf) raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      run();
+    });
+    io.observe(el);
+    const stopReady = onReady(() => {
+      ready = true;
+      run();
+    });
+    return () => {
+      io.disconnect();
+      stopReady();
+      cancelAnimationFrame(raf);
+    };
   }, []);
   return (
     <span ref={ref} className={`tabular-nums ${className}`} suppressHydrationWarning>

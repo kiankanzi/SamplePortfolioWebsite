@@ -99,6 +99,7 @@ export function SiteHeader() {
       {/* Click-away layer */}
       <div aria-hidden="true" onClick={() => setOpen(false)} className={`fixed inset-0 z-40 ${open ? "" : "pointer-events-none"}`} />
 
+      {/* The closed menu stays in the page for its animation; its links prefetch only once it opens. */}
       <div
         id="site-menu"
         className={`fixed top-[4.75rem] z-50 flex w-[calc(100%-2rem)] flex-col gap-2 [inset-inline-end:1rem] sm:w-[22rem] sm:[inset-inline-end:1.5rem] md:top-[5.25rem] lg:[inset-inline-end:max(5vw,2.5rem)] ${
@@ -114,6 +115,7 @@ export function SiteHeader() {
                   <Link
                     ref={i === 0 ? firstLink : undefined}
                     href={href(item.href)}
+                    prefetch={open ? undefined : false}
                     aria-current={active ? "page" : undefined}
                     tabIndex={open ? 0 : -1}
                     className="group flex items-center justify-between rounded-full px-4 py-2.5 transition-colors duration-300 hover:bg-over/10"
@@ -134,7 +136,7 @@ export function SiteHeader() {
         <div className={`${card} flex items-center justify-between px-4 py-3 ${open ? "" : closed}`} style={stagger(1)}>
           <span className="text-sm text-muted">{t.ui.settings}</span>
           <div className="flex items-center gap-2">
-            <LanguageSwitch />
+            <LanguageSwitch prefetch={open ? undefined : false} />
             <ThemeToggle />
           </div>
         </div>
@@ -150,7 +152,13 @@ export function SiteHeader() {
           >
             {t.site.email}
           </a>
-          <Link href={contactHref} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="pill pill-accent group mt-4 w-full justify-center">
+          <Link
+            href={contactHref}
+            prefetch={open ? undefined : false}
+            tabIndex={open ? 0 : -1}
+            onClick={() => setOpen(false)}
+            className="pill pill-accent group mt-4 w-full justify-center"
+          >
             <RollText>{t.ui.startProject}</RollText>
           </Link>
         </div>

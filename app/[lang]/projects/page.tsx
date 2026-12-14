@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { Fluid } from "@/components/fluid";
 import { ProjectCard } from "@/components/project-card";
 import { Lines } from "@/components/reveal";
 import { Eyebrow } from "@/components/ui";
-import { getHref, getT } from "@/lib/i18n-server";
+import { getHref, getT, alternatesFor } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t.meta.projects.title, description: t.meta.projects.description };
+  return { title: t.meta.projects.title, description: t.meta.projects.description, alternates: await alternatesFor("/projects") };
 }
 
 export default async function ProjectsPage() {
@@ -34,17 +34,20 @@ export default async function ProjectsPage() {
         </div>
       </section>
 
-      <section data-world="mark" data-label={t.work.listNav} aria-label={t.work.listLabel} className="wrap pt-12 pb-10 md:pt-16">
-        <ul className="grid gap-x-[2vw] gap-y-12 md:grid-cols-2 md:gap-y-16">
-          {list.map((p, i) => (
-            <li key={p.slug} id={p.slug} className="scroll-mt-28">
-              <Fluid depth={i % 2 ? 1 : 0.7}>
-                <ProjectCard project={p} href={href(`/projects#${p.slug}`)} />
-              </Fluid>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Below the first screen: hydrated in its own piece (see app/[lang]/page.tsx). */}
+      <Suspense>
+        <section data-world="mark" data-label={t.work.listNav} aria-label={t.work.listLabel} className="wrap pt-12 pb-10 md:pt-16">
+          <ul className="grid gap-x-[2vw] gap-y-12 md:grid-cols-2 md:gap-y-16">
+            {list.map((p, i) => (
+              <li key={p.slug} id={p.slug} className="scroll-mt-28">
+                <Fluid depth={i % 2 ? 1 : 0.7}>
+                  <ProjectCard project={p} href={href(`/projects#${p.slug}`)} level={2} />
+                </Fluid>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Suspense>
     </>
   );
 }

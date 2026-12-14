@@ -40,17 +40,16 @@ export async function Stats({ withIntro = true, world = "rings", navLabel }: { w
 
         <dl className={`grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4 ${withIntro ? "mt-14 md:mt-24" : ""}`}>
           {t.stats.items.map((s, i) => (
-            <Fluid key={s.label} depth={0.6 + (i % 2) * 0.4}>
-              <div className="lg flex h-full flex-col gap-3 rounded-[var(--radius-stage)] p-5 md:p-7">
-                <dt className="order-2 text-sm text-muted">{s.label}</dt>
-                <dd
-                  dir="ltr"
-                  className={`glow order-1 flex items-baseline gap-1 text-[clamp(2.5rem,5vw,5rem)] leading-none font-medium ${t.dir === "rtl" ? "justify-end" : "justify-start"}`}
-                >
-                  <CountUp value={s.value} />
-                  <span className="text-accent-bright">{s.suffix}</span>
-                </dd>
-              </div>
+            // Each card is the <dl>'s own group (div > dt + dd), and the glass itself.
+            <Fluid key={s.label} depth={0.6 + (i % 2) * 0.4} className="lg flex h-full flex-col gap-3 rounded-[var(--radius-stage)] p-5 md:p-7">
+              <dt className="order-2 text-sm text-muted">{s.label}</dt>
+              <dd
+                dir="ltr"
+                className={`glow order-1 flex items-baseline gap-1 text-[clamp(2.5rem,5vw,5rem)] leading-none font-medium ${t.dir === "rtl" ? "justify-end" : "justify-start"}`}
+              >
+                <CountUp value={s.value} />
+                <span className="text-accent-bright">{s.suffix}</span>
+              </dd>
             </Fluid>
           ))}
         </dl>

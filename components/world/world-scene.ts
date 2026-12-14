@@ -5,6 +5,8 @@ import * as THREE from "three";
   shapes as the visitor scrolls from section to section: the dotted Earth with connection
   arcs, orbit rings, a flowing lattice, a gallery tunnel, a starfield and the logo mark.
   Each particle travels with its own delay and a slight swirl, so the morph reads as a fluid.
+  Every shape is uploaded to the GPU once; the morph itself runs in the vertex shader, so
+  scrolling between sections costs the main thread only a few uniforms per frame.
 */
 
 export type ShapeKey = "earth" | "rings" | "lattice" | "tunnel" | "stars" | "mark";
@@ -20,8 +22,12 @@ export type WorldScene = {
   dispose: () => void;
 };
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
+/* Gives the main thread back between setup steps, so no single task runs long. */
+const idle = () =>
+  new Promise<void>((resolve) =>
+    typeof requestIdleCallback === "function" ? requestIdleCallback(() => resolve(), { timeout: 500 }) : setTimeout(resolve, 16),
+  );
 const rand = (seed: number) => {
   let s = seed >>> 0;
   return () => {
@@ -185,14 +191,25 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
 }
 
 const vert = /* glsl */ `
+  attribute vec3 aTarget;
   attribute float aRand;
+  attribute float aDelay;
+  attribute float aPhase;
   uniform float uSize;
   uniform float uTime;
   uniform float uPixelRatio;
+  uniform float uMix;
   varying float vRand;
   varying float vDepth;
   void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    // Each particle leaves on its own schedule and swirls a little on the way.
+    float k = clamp(uMix * 1.6 - aDelay * 0.6, 0.0, 1.0);
+    k = k * k * (3.0 - 2.0 * k);
+    float w = sin(3.14159265 * uMix) * (0.6 + aRand * 0.8);
+    vec3 p = mix(position, aTarget, k);
+    p.x += sin(uTime * 0.6 + aPhase) * 0.25 * w;
+    p.y += cos(uTime * 0.5 + aPhase * 1.3) * 0.25 * w;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float tw = 0.75 + 0.25 * sin(uTime * (1.0 + aRand * 2.0) + aRand * 40.0);
     gl_PointSize = uSize * uPixelRatio * (0.55 + aRand * 0.9) * tw / -mv.z;
@@ -226,19 +243,29 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
   camera.position.set(0, 0, 9);
 
+  await idle();
   const shapes = await buildShapes(count);
+  await idle();
+  // One attribute per shape, uploaded once; a morph only swaps which two are bound.
+  const attrs = Object.fromEntries(SHAPES.map((k) => [k, new THREE.BufferAttribute(shapes[k], 3)])) as Record<
+    ShapeKey,
+    THREE.BufferAttribute
+  >;
   const geo = new THREE.BufferGeometry();
-  const pos = new Float32Array(count * 3);
-  pos.set(shapes.earth);
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
   const rnd = new Float32Array(count);
   const delay = new Float32Array(count);
+  const phase = new Float32Array(count);
   const r = rand(11);
   for (let i = 0; i < count; i++) {
     rnd[i] = r();
     delay[i] = r();
+    phase[i] = i;
   }
+  geo.setAttribute("position", attrs.earth);
+  geo.setAttribute("aTarget", attrs.earth);
   geo.setAttribute("aRand", new THREE.BufferAttribute(rnd, 1));
+  geo.setAttribute("aDelay", new THREE.BufferAttribute(delay, 1));
+  geo.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
 
   const mat = new THREE.ShaderMaterial({
     vertexShader: vert,
@@ -249,6 +276,7 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     uniforms: {
       uSize: { value: 38 },
       uTime: { value: 0 },
+      uMix: { value: 0 },
       uPixelRatio: { value: dpr },
       uOpacity: { value: 0.9 },
       uBase: { value: new THREE.Color(0.86, 0.9, 1.0) },
@@ -256,6 +284,8 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     },
   });
   const points = new THREE.Points(geo, mat);
+  // Positions move in the shader, so the CPU-side bounds are not meaningful.
+  points.frustumCulled = false;
   const body = new THREE.Group();
   body.add(points);
   scene.add(body);
@@ -301,36 +331,18 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
   let from: ShapeKey = "earth";
   let to: ShapeKey = "earth";
   let mix = 0;
-  let dirty = true;
   let spin = 0;
   let earthWeight = 1;
   const offset = new THREE.Vector3(...OFFSET.earth);
   let wide = true;
 
   const setMorph = (a: ShapeKey, b: ShapeKey, t: number) => {
-    if (a !== from || b !== to || Math.abs(t - mix) > 0.0005) dirty = true;
+    if (a !== from) geo.setAttribute("position", attrs[a]);
+    if (b !== to) geo.setAttribute("aTarget", attrs[b]);
     from = a;
     to = b;
     mix = t;
-  };
-
-  const writePositions = (time: number) => {
-    const A = shapes[from];
-    const B = shapes[to];
-    const swirl = Math.sin(Math.PI * mix);
-    for (let i = 0; i < count; i++) {
-      // Each particle leaves on its own schedule: the morph flows rather than snaps.
-      const k = smooth(clamp(mix * 1.6 - delay[i] * 0.6));
-      const i3 = i * 3;
-      const ax = A[i3];
-      const ay = A[i3 + 1];
-      const az = A[i3 + 2];
-      const w = swirl * (0.6 + rnd[i] * 0.8);
-      pos[i3] = ax + (B[i3] - ax) * k + Math.sin(time * 0.6 + i) * 0.25 * w;
-      pos[i3 + 1] = ay + (B[i3 + 1] - ay) * k + Math.cos(time * 0.5 + i * 1.3) * 0.25 * w;
-      pos[i3 + 2] = az + (B[i3 + 2] - az) * k;
-    }
-    geo.attributes.position.needsUpdate = true;
+    mat.uniforms.uMix.value = t;
   };
 
   const resize = (w: number, h: number) => {
@@ -342,11 +354,6 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
   };
 
   const update = (time: number, px: number, py: number, velocity: number, dim: number) => {
-    const moving = Math.sin(Math.PI * mix) > 0.01;
-    if (dirty || moving) {
-      writePositions(time);
-      dirty = false;
-    }
     // Where the cloud sits and how fast it turns blend with the morph.
     const oa = OFFSET[from];
     const ob = OFFSET[to];
@@ -379,6 +386,9 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     mat.uniforms.uOpacity.value = 0.9 * dim;
     renderer.render(scene, camera);
   };
+
+  // Compile the shaders off the main thread where the browser allows it, before the first frame.
+  await renderer.compileAsync(scene, camera).catch(() => undefined);
 
   const dispose = () => {
     geo.dispose();

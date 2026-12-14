@@ -31,12 +31,19 @@ export function Reveal({
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const rect = el.getBoundingClientRect();
-    const hidden = rect.width === 0 && rect.height === 0;
-    if (hidden || rect.top > window.innerHeight * 0.9) el.setAttribute("data-armed", "");
-
+    // The observer's first report says where the element starts, without forcing a
+    // layout while the page hydrates: off screen (or in a hidden page copy) it is armed.
+    let first = true;
     const io = new IntersectionObserver(
       ([entry]) => {
+        const r = entry.boundingClientRect;
+        if (first) {
+          first = false;
+          if (!entry.isIntersecting && !r.width && !r.height) {
+            el.setAttribute("data-armed", "");
+            return;
+          }
+        }
         if (entry.isIntersecting) {
           el.removeAttribute("data-left");
           requestAnimationFrame(() => el.setAttribute("data-revealed", ""));

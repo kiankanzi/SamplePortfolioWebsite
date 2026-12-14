@@ -14,7 +14,23 @@ export const prefersReducedMotion = () =>
 /*
   Calls fx(rect, viewportHeight) on every animation frame in which the page scrolled
   or resized, while the element is near the screen. Skipped under reduced motion.
+  All instances share one frame loop that reads every position first and only then
+  lets each effect write its styles, so a frame costs one layout however many there are.
 */
+type ScrollEntry = { el: HTMLElement; fx: (rect: DOMRect, vh: number, el: HTMLElement) => void; near: boolean };
+const scrollEntries = new Set<ScrollEntry>();
+let scrollRaf = 0;
+const scrollFrame = () => {
+  scrollRaf = 0;
+  const vh = window.innerHeight;
+  const live = [...scrollEntries].filter((e) => e.near);
+  const rects = live.map((e) => e.el.getBoundingClientRect());
+  live.forEach((e, i) => e.fx(rects[i], vh, e.el));
+};
+const queueScrollFrame = () => {
+  if (!scrollRaf) scrollRaf = requestAnimationFrame(scrollFrame);
+};
+
 export function useScrollFx<T extends HTMLElement>(
   ref: RefObject<T | null>,
   fx: (rect: DOMRect, vh: number, el: T) => void,
@@ -23,31 +39,30 @@ export function useScrollFx<T extends HTMLElement>(
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    let raf = 0;
-    let near = true;
-    const run = () => {
-      raf = 0;
-      if (near) fx(el.getBoundingClientRect(), window.innerHeight, el);
-    };
-    const queue = () => {
-      if (!raf) raf = requestAnimationFrame(run);
-    };
+    const entry: ScrollEntry = { el, fx: fx as ScrollEntry["fx"], near: true };
+    if (!scrollEntries.size) {
+      window.addEventListener("scroll", queueScrollFrame, { passive: true });
+      window.addEventListener("resize", queueScrollFrame);
+    }
+    scrollEntries.add(entry);
     const io = new IntersectionObserver(
       ([e]) => {
-        near = e.isIntersecting;
-        if (near) queue();
+        entry.near = e.isIntersecting;
+        if (entry.near) queueScrollFrame();
       },
       { rootMargin: "50% 0px 50% 0px" },
     );
     io.observe(el);
-    run();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
+    queueScrollFrame();
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
+      scrollEntries.delete(entry);
+      if (!scrollEntries.size) {
+        window.removeEventListener("scroll", queueScrollFrame);
+        window.removeEventListener("resize", queueScrollFrame);
+        cancelAnimationFrame(scrollRaf);
+        scrollRaf = 0;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

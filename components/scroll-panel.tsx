@@ -14,6 +14,8 @@ const tones = {
   Section that expands as it scrolls in and tucks back as it scrolls out: its background
   panel grows from an inset, rounded card to the full width, and its content settles from
   a slightly smaller scale. Under reduced motion it is a plain full-width panel.
+  The content is never faded: glass inside a faded parent can no longer blur the world
+  behind it. Once settled, the content drops its transform and its layer.
 */
 export function ScrollPanel({
   children,
@@ -50,10 +52,11 @@ export function ScrollPanel({
     const maxX = w < 768 ? 10 : Math.min(w * 0.035, 56);
     const x = (1 - k) * maxX;
     const y = (1 - k) * Math.min(maxX, 32);
-    if (bg.current) bg.current.style.clipPath = `inset(${y}px ${x}px round ${(1 - k) * 36}px)`;
+    const settled = k > 0.999;
+    if (bg.current) bg.current.style.clipPath = settled ? "" : `inset(${y}px ${x}px round ${(1 - k) * 36}px)`;
     if (inner.current) {
-      inner.current.style.transform = `scale(${0.965 + 0.035 * k})`;
-      inner.current.style.opacity = k > 0.995 ? "1" : String(0.35 + 0.65 * k);
+      inner.current.style.transform = settled ? "" : `scale(${0.965 + 0.035 * k})`;
+      inner.current.style.willChange = settled ? "" : "transform";
     }
   });
 
@@ -68,8 +71,8 @@ export function ScrollPanel({
       aria-labelledby={labelledBy}
       className={`relative isolate ${className}`}
     >
-      <div ref={bg} aria-hidden="true" className={`absolute inset-0 -z-10 will-change-[clip-path] ${tones[tone]}`} />
-      <div ref={inner} className="origin-top will-change-transform">
+      <div ref={bg} aria-hidden="true" className={`absolute inset-0 -z-10 ${tones[tone]}`} />
+      <div ref={inner} className="origin-top">
         {children}
       </div>
     </section>

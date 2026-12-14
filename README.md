@@ -51,6 +51,19 @@ that expand as glass sheets, text reveals that come and go. Everything respects
   follow it. The language switch and theme toggle sit in the header and the menu
   (`components/display-controls.tsx`).
 
+## Glass and performance
+
+- **Liquid glass** (`.lg`, `.pill-*` in `app/globals.css`) blurs only what its nearest
+  faded, filtered, clipped or masked ancestor contains. So motion never fades or filters
+  a parent of glass: reveals that hold glass only move, fluid cards fade their content
+  while the pane keeps its full frost, and entrance animations leave no filter behind.
+- **Loading**: every section is its own Suspense boundary, so React hydrates the page in
+  short pieces. On a first load, sections below the first screen skip layout until the
+  page is ready (`components/render-ahead.tsx`). The particle world and code field start
+  after the loader, in idle time; the world morphs on the GPU.
+- **Canonical and language links** are absolute. They use `SITE_URL` when set (a custom
+  domain, such as `https://example.com`), otherwise Vercel's production URL.
+
 ## Structure
 
 - `app/[lang]/page.tsx`: homepage (hero, stats, brands, sample projects, approach, contact)

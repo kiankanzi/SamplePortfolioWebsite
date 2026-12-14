@@ -101,7 +101,7 @@ export function ParticleWorld() {
       if (!raf) raf = requestAnimationFrame(frame);
     };
 
-    const start = onReady(async () => {
+    const build = async () => {
       try {
         const probe = document.createElement("canvas");
         if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;
@@ -118,6 +118,11 @@ export function ParticleWorld() {
       } catch {
         /* the page works without the world */
       }
+    };
+    // Once the page is ready, wait for a quiet moment so the first screen stays responsive.
+    let idleId = 0;
+    const start = onReady(() => {
+      idleId = typeof requestIdleCallback === "function" ? requestIdleCallback(build, { timeout: 1200 }) : window.setTimeout(build, 200);
     });
 
     const onResize = () => {
@@ -139,6 +144,8 @@ export function ParticleWorld() {
     return () => {
       disposed = true;
       start();
+      if (typeof cancelIdleCallback === "function") cancelIdleCallback(idleId);
+      else clearTimeout(idleId);
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);

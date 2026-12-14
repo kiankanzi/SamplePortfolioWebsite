@@ -71,6 +71,7 @@ export function CircuitField({
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = window.matchMedia("(max-width: 48rem)").matches;
     const mono =
       getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains").trim() ||
       "monospace";
@@ -96,9 +97,10 @@ export function CircuitField({
     const pointer = { x: 0, y: 0, at: -1e9 };
     let raf = 0;
     let visible = true;
-    // The field boots once the page is ready (after the preloader or a page transition).
+    // The field boots once the page is ready (after the preloader or a page transition);
+    // until then it requests no frames at all.
     let t0 = Infinity;
-    const stopReady = onReady(() => (t0 = performance.now()));
+    let ready = false;
 
     const anchor = () => {
       const el = host.querySelector<HTMLElement>("[data-field-anchor]");
@@ -181,7 +183,8 @@ export function CircuitField({
       const rect = host.getBoundingClientRect();
       W = rect.width;
       H = rect.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Small screens draw at a lower density: the field is texture, not text.
+      dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 2);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       base.width = canvas.width;
@@ -364,12 +367,17 @@ export function CircuitField({
       ctx.globalAlpha = 1;
     };
 
+    // Phones redraw the field at 30 fps, which halves its cost and still reads as smooth.
+    let lastDraw = 0;
     const loop = (now: number) => {
-      draw(now);
+      if (!small || now - lastDraw > 30) {
+        draw(now);
+        lastDraw = now;
+      }
       raf = visible ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {
-      if (raf || reduced) return;
+      if (raf || reduced || !ready) return;
       raf = requestAnimationFrame(loop);
     };
 
@@ -420,7 +428,11 @@ export function CircuitField({
     document.addEventListener("visibilitychange", onVis);
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerdown", onDown);
-    start();
+    const stopReady = onReady(() => {
+      t0 = performance.now();
+      ready = true;
+      start();
+    });
 
     return () => {
       stopReady();

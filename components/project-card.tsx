@@ -5,7 +5,8 @@ import { RollText } from "@/components/ui";
 import type { Project } from "@/lib/content";
 
 /* Work card: the site mock-up floats in a liquid-glass frame; the title rolls on hover. */
-export function ProjectCard({ project, href }: { project: Project; href: string }) {
+export function ProjectCard({ project, href, level = 3 }: { project: Project; href: string; level?: 2 | 3 }) {
+  const Title = level === 2 ? "h2" : "h3";
   return (
     <Link href={href} className="group block rounded-[var(--radius-stage)] focus-visible:outline-offset-4">
       <div className="lg relative aspect-[16/11] overflow-hidden rounded-[var(--radius-stage)]">
@@ -16,12 +17,19 @@ export function ProjectCard({ project, href }: { project: Project; href: string 
         </Parallax>
       </div>
       <p className="mt-4 text-xs text-muted">
-        {project.category} <span className="mx-1 text-faint">•</span> {project.year}{" "}
-        <span className="mx-1 text-faint">•</span> <bdi>{project.stack}</bdi>
+        {project.category}{" "}
+        <span aria-hidden="true" className="mx-1 text-faint">
+          •
+        </span>{" "}
+        {project.year}{" "}
+        <span aria-hidden="true" className="mx-1 text-faint">
+          •
+        </span>{" "}
+        <bdi>{project.stack}</bdi>
       </p>
-      <h3 className="mt-1 text-2xl font-medium md:text-[clamp(1.5rem,2vw,2.25rem)]">
+      <Title className="mt-1 text-2xl font-medium md:text-[clamp(1.5rem,2vw,2.25rem)]">
         <RollText>{project.title}</RollText>
-      </h3>
+      </Title>
     </Link>
   );
 }

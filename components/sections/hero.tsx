@@ -14,7 +14,9 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
   First screen: the particle Earth (in the world behind the page) sits behind the main
   headline; the code layer (dot field, tracking boxes, rays to the Earth) frames it, with
   the studio's live time and coordinates in the corners. Scrolling away, the copy rises
-  and fades while the world begins to morph into the next section's shape.
+  and fades while the world begins to morph into the next section's shape. The block
+  only moves; the fade and blur go on the text, and each glass pill fades itself, since
+  glass inside a faded or blurred parent stops blurring the world behind it.
 */
 export function Hero() {
   const t = useT();
@@ -25,9 +27,11 @@ export function Hero() {
   useScrollFx(section, (r, vh) => {
     const p = easeOut(clamp(-r.top / (vh * 0.9)));
     if (copy.current) {
-      copy.current.style.transform = `translateY(${-p * 30}%)`;
-      copy.current.style.opacity = String(1 - p);
-      copy.current.style.filter = p > 0.01 ? `blur(${p * 10}px)` : "";
+      copy.current.style.transform = p > 0 ? `translateY(${-p * 30}%)` : "";
+      copy.current.querySelectorAll<HTMLElement>("[data-hero-fade], .pill").forEach((el) => {
+        el.style.opacity = p > 0 ? String(1 - p) : "";
+        if (el.dataset.heroFade !== undefined) el.style.filter = p > 0.01 ? `blur(${p * 10}px)` : "";
+      });
     }
     if (hud.current) hud.current.style.opacity = String(1 - p * 1.4);
   });
@@ -60,7 +64,7 @@ export function Hero() {
       </div>
 
       <div ref={copy} className="wrap relative mt-auto pb-24 will-change-transform md:pb-28">
-        <h1 id="hero-title" className="display-xl glow enter-lines" style={order(4)}>
+        <h1 id="hero-title" data-hero-fade className="display-xl glow enter-lines" style={order(4)}>
           <Lines
             lines={[
               t.hero.line1,
@@ -73,7 +77,9 @@ export function Hero() {
         </h1>
         <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-end md:justify-between">
           <p className="enter statement max-w-md text-muted" style={order(6)}>
-            {t.hero.statement}
+            <span data-hero-fade className="block">
+              {t.hero.statement}
+            </span>
           </p>
           <div className="enter flex gap-2" style={order(7)}>
             <PillLink href="#contact" tone="accent">
@@ -84,7 +90,9 @@ export function Hero() {
             </PillLink>
           </div>
         </div>
-        <CrossRow className="enter mt-10 max-md:hidden" label={t.ui.scrollHint} />
+        <div data-hero-fade className="mt-10 max-md:hidden">
+          <CrossRow className="enter" label={t.ui.scrollHint} />
+        </div>
       </div>
     </section>
   );

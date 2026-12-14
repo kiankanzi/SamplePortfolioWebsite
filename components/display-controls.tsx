@@ -68,7 +68,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 }
 
 /* Switches to the same page in the other language (Persian ↔ English). */
-export function LanguageSwitch({ className = "" }: { className?: string }) {
+export function LanguageSwitch({ className = "", prefetch }: { className?: string; prefetch?: false }) {
   const t = useT();
   const pathname = usePathname();
   const other = t.locale === "fa" ? "en" : "fa";
@@ -76,6 +76,7 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
   return (
     <Link
       href={href}
+      prefetch={prefetch}
       hrefLang={other}
       lang={other}
       aria-label={`${t.ui.language}: ${t.ui.switchTo}`}

@@ -48,8 +48,9 @@ export function ScrollProgress() {
       if (bar.current) bar.current.style.transform = `scaleX(${p})`;
       const mid = window.scrollY + vh * 0.5;
       let current = 0;
-      items.forEach((it, i) => {
-        const r = it.el.getBoundingClientRect();
+      // Read every position first, then write: one layout per frame.
+      const rects = items.map((it) => it.el.getBoundingClientRect());
+      rects.forEach((r, i) => {
         const top = r.top + window.scrollY;
         const f = Math.min(1, Math.max(0, (mid - top) / Math.max(1, r.height)));
         if (mid >= top) current = i;
@@ -62,7 +63,7 @@ export function ScrollProgress() {
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
