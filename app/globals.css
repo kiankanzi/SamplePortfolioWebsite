@@ -328,6 +328,177 @@ body {
     transform: scale(0);
   }
 
+  /* ---------- Footer: link arrows, availability, back to top, next page ---------- */
+  /* An arrow slides in beside the label, along the reading direction or diagonally out. */
+  .f-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    transition: color 0.35s var(--ease-fluid);
+  }
+  .f-arrow {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    opacity: 0;
+    translate: -0.35em 0;
+    transition:
+      opacity 0.3s var(--ease-fluid),
+      translate 0.45s var(--ease-fluid);
+  }
+  :root[dir="rtl"] .f-arrow {
+    translate: 0.35em 0;
+  }
+  .f-arrow.is-out {
+    translate: -0.25em 0.25em;
+  }
+  :root[dir="rtl"] .f-arrow.is-out {
+    translate: 0.25em 0.25em;
+  }
+  .f-mail bdi {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.45em;
+    transition:
+      text-decoration-color 0.35s var(--ease-fluid),
+      text-underline-offset 0.35s var(--ease-fluid);
+  }
+  .f-link:focus-visible .f-arrow,
+  :root[dir] .f-link:focus-visible .f-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .f-mail:focus-visible bdi {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.25em;
+  }
+  @media (hover: hover) {
+    .f-link:hover .f-arrow,
+    :root[dir] .f-link:hover .f-arrow {
+      opacity: 1;
+      translate: 0 0;
+    }
+    .f-mail:hover bdi {
+      text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  /* Availability: a green dot with a slow, faint halo. */
+  .avail-dot {
+    position: relative;
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgb(34 197 94 / 0.16);
+  }
+  .avail-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: avail-halo 2.8s var(--ease-fluid) infinite;
+  }
+  :root[data-theme="light"] .avail-dot {
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgb(22 163 74 / 0.14);
+  }
+
+  /* Back to top: lifts slightly while its arrow rolls up and a copy rolls in. */
+  .btt {
+    transition:
+      background-color 0.5s var(--ease-fluid),
+      box-shadow 0.5s var(--ease-fluid),
+      transform 0.35s var(--ease-fluid),
+      translate 0.45s var(--ease-fluid);
+  }
+  .btt-icon {
+    display: grid;
+    width: 1rem;
+    height: 1rem;
+    overflow: hidden;
+  }
+  .btt-icon > svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    transition: translate 0.55s var(--ease-fluid);
+  }
+  .btt-icon > svg:last-child {
+    translate: 0 110%;
+  }
+  .btt:focus-visible .btt-icon > svg:first-child {
+    translate: 0 -110%;
+  }
+  .btt:focus-visible .btt-icon > svg:last-child {
+    translate: 0 0;
+  }
+  @media (hover: hover) {
+    .btt:hover {
+      translate: 0 -2px;
+    }
+    .btt:hover .btt-icon > svg:first-child {
+      translate: 0 -110%;
+    }
+    .btt:hover .btt-icon > svg:last-child {
+      translate: 0 0;
+    }
+  }
+
+  /* Next page card: the title and arrow drift in the reading direction, the line fills. */
+  .next-title,
+  .next-arrow {
+    display: inline-block;
+    transition: translate 0.7s var(--ease-fluid);
+  }
+  .next-fill {
+    scale: 0.35 1;
+    transition: scale 0.7s var(--ease-fluid);
+  }
+  .next-track {
+    background-color: color-mix(in srgb, var(--color-over) 15%, transparent);
+    transition: background-color 0.5s var(--ease-fluid);
+  }
+  .next-card:focus-visible .next-title {
+    translate: 0.35em 0;
+  }
+  :root[dir="rtl"] .next-card:focus-visible .next-title {
+    translate: -0.35em 0;
+  }
+  .next-card:focus-visible .next-arrow {
+    translate: 0.3rem 0;
+  }
+  :root[dir="rtl"] .next-card:focus-visible .next-arrow {
+    translate: -0.3rem 0;
+  }
+  .next-card:focus-visible .next-fill {
+    scale: 1 1;
+  }
+  @media (hover: hover) {
+    .next-card:hover .next-title {
+      translate: 0.35em 0;
+    }
+    :root[dir="rtl"] .next-card:hover .next-title {
+      translate: -0.35em 0;
+    }
+    .next-card:hover .next-arrow {
+      translate: 0.3rem 0;
+    }
+    :root[dir="rtl"] .next-card:hover .next-arrow {
+      translate: -0.3rem 0;
+    }
+    .next-card:hover .next-fill {
+      scale: 1 1;
+    }
+    .next-card:hover .next-track {
+      background-color: color-mix(in srgb, var(--color-over) 22%, transparent);
+    }
+  }
+
   /* ---------- Registration marks between sections ---------- */
   .cross-row {
     display: flex;
@@ -664,6 +835,26 @@ body {
   }
 }
 
+@keyframes avail-halo {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* The global focus ring sets a small radius; these keep their own shape when focused. */
+.next-card:focus-visible {
+  border-radius: var(--radius-stage);
+}
+.btt:focus-visible {
+  border-radius: 999px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .enter,
   .enter-lines .ln > span {
@@ -679,6 +870,9 @@ body {
   .grain,
   .cursor-ring {
     display: none;
+  }
+  .avail-dot::after {
+    animation: none;
   }
   *,
   *::before,

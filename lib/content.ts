@@ -98,6 +98,7 @@ const fa = {
     lightMode: "حالت روشن",
     darkMode: "حالت تیره",
     settings: "تنظیمات نمایش",
+    available: "پروژه‌ی تازه می‌پذیریم",
   },
   hero: {
     line1: "برای برندها",
@@ -283,6 +284,7 @@ const en: Content = {
     lightMode: "Light mode",
     darkMode: "Dark mode",
     settings: "Display settings",
+    available: "Available for new projects",
   },
   hero: {
     line1: "We connect brands",
