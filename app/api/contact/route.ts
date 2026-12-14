@@ -6,15 +6,14 @@
 
 type Enquiry = {
   name?: string;
-  email?: string;
-  phone?: string;
-  company?: string;
+  contact?: string; // email or phone number
   type?: string;
-  budget?: string;
   message?: string;
 };
 
 const clean = (v: unknown, max = 2000) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const emailRe = /^\S+@\S+\.\S+$/;
+const phoneRe = /^[+\d۰-۹\s()-]{8,}$/;
 
 export async function POST(request: Request) {
   let body: Enquiry;
@@ -26,17 +25,14 @@ export async function POST(request: Request) {
 
   const enquiry = {
     name: clean(body.name, 120),
-    email: clean(body.email, 200),
-    phone: clean(body.phone, 40),
-    company: clean(body.company, 120),
+    contact: clean(body.contact, 200),
     type: clean(body.type, 60),
-    budget: clean(body.budget, 60),
     message: clean(body.message, 4000),
   };
 
   const errors: string[] = [];
   if (!enquiry.name) errors.push("name");
-  if (!/^\S+@\S+\.\S+$/.test(enquiry.email)) errors.push("email");
+  if (!emailRe.test(enquiry.contact) && !phoneRe.test(enquiry.contact)) errors.push("contact");
   if (enquiry.message.length < 10) errors.push("message");
   if (errors.length) {
     return Response.json({ ok: false, errors }, { status: 422 });

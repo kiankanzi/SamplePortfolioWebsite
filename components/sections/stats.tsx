@@ -1,32 +1,34 @@
 import { CountUp } from "@/components/count-up";
-import { SectionHeading } from "@/components/section-heading";
+import { Reveal } from "@/components/reveal";
 import { stats } from "@/lib/content";
 
 export function Stats() {
   return (
     <section aria-labelledby="stats-title" className="border-t border-line">
-      <div className="wrap py-24 md:py-32">
-        <SectionHeading
-          id="stats-title"
-          index="01"
-          label="Studio in numbers"
-          title={
-            <>
-              از ۱۳۹۳ تا امروز، کنار برندهایی بوده‌ایم که می‌خواستند{" "}
-              <span className="text-muted">آنلاین جدی‌تر دیده شوند.</span>
-            </>
-          }
-        />
+      <div className="wrap py-14 md:py-24">
+        <Reveal>
+          <p className="tag flex items-center justify-end gap-2 text-muted" dir="ltr">
+            <span className="text-accent">01</span>
+            <span className="h-px w-6 bg-line" />
+            <span>Since 2014</span>
+          </p>
+          <h2 id="stats-title" className="sr-only">
+            پیوند در یک نگاه
+          </h2>
+        </Reveal>
 
-        <dl className="mt-16 grid grid-cols-2 gap-px overflow-hidden border-y border-line bg-line md:mt-20 lg:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="flex flex-col gap-3 bg-paper py-8 pe-6 md:py-10 [&:nth-child(even)]:ps-6 lg:[&:not(:first-child)]:ps-8">
-              <dt className="order-2 max-w-[14rem] leading-7 text-muted">{s.label}</dt>
-              <dd dir={s.suffix === "٪" ? "ltr" : undefined} className={`order-1 flex items-baseline gap-1 ${s.suffix === "٪" ? "justify-end" : ""} text-5xl font-black tracking-tight md:text-6xl lg:text-7xl`}>
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 md:mt-12 lg:grid-cols-4">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i} className="flex flex-col gap-2 border-t border-line pt-6">
+              <dt className="order-2 text-sm leading-6 text-muted md:text-base">{s.label}</dt>
+              <dd
+                dir={s.suffix === "٪" ? "ltr" : undefined}
+                className={`order-1 flex items-baseline gap-1 text-4xl font-black tracking-tight md:text-6xl ${s.suffix === "٪" ? "justify-end" : ""}`}
+              >
                 <CountUp value={s.value} />
                 <span className="text-accent">{s.suffix}</span>
               </dd>
-            </div>
+            </Reveal>
           ))}
         </dl>
       </div>

@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 
 /*
-  Light "ink mode" dot-matrix field: drifting regions of cells, purple
+  Light "ink mode" dot-matrix field: drifting regions of cells, blue
   signals running along the rows like current through a circuit, tracking
   boxes with live coordinates and rays to a target. The target follows the
   pointer inside the hero and rests on the element marked [data-field-anchor].
 */
 
 const INK = "11,11,15";
-const ACCENT = "107,59,245";
+const ACCENT = "7,64,152"; // #074098
 const CW = 9; // cell spacing, CSS px
 const CH = 12;
 // The hero runs up behind the sticky header (4.5rem): keep boxes, labels and signals below it.
@@ -273,6 +273,9 @@ export function CircuitField({ className = "" }: { className?: string }) {
         lastFocus = now;
       }
 
+      // Tracking overlay fades in once the boot scan has drawn the field.
+      ctx.globalAlpha = reduced ? 1 : Math.min(1, Math.max(0, (time - 1000) / 600));
+
       // Rays from every point to the target.
       ctx.strokeStyle = `rgba(${INK},0.13)`;
       ctx.lineWidth = dpr;
@@ -331,6 +334,7 @@ export function CircuitField({ className = "" }: { className?: string }) {
       tag(following ? "TRACK" : "LOCK", target.x + ts / 2 + 8, target.y - ts / 2 - 2, 0.75, true);
 
       tag(`TRACKING ${points.length} POINTS`, 24, 100, 0.7, true);
+      ctx.globalAlpha = 1;
     };
 
     const loop = (now: number) => {

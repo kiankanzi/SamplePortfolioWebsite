@@ -1,39 +1,36 @@
 import Link from "next/link";
 import { ProjectCard } from "@/components/project-card";
+import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
+import { ShowMore } from "@/components/show-more";
 import { projects } from "@/lib/content";
 
 export function Projects() {
   return (
     <section id="projects" aria-labelledby="projects-title">
-      <div className="wrap py-24 md:py-32">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <SectionHeading
-            id="projects-title"
-            index="03"
-            label="Selected work"
-            title="نمونه کارها"
-          >
-            چند پروژهٔ اخیر؛ از فروشگاه اینترنتی تا داشبورد یک سرویس پرداخت.
-          </SectionHeading>
+      <div className="wrap py-14 md:py-24">
+        <Reveal className="flex items-end justify-between gap-6">
+          <SectionHeading id="projects-title" index="03" label="Selected work" title="نمونه کارها" />
           <Link
             href="/projects"
-            className="group inline-flex h-12 shrink-0 items-center gap-3 self-start rounded-full border border-line px-6 font-medium transition-[border-color,transform] duration-200 hover:border-ink active:scale-[0.97] md:self-auto"
+            className="group hidden h-11 shrink-0 items-center gap-2 rounded-full border border-line px-5 font-medium transition-[border-color,transform] duration-200 hover:border-ink active:scale-[0.97] md:inline-flex"
           >
-            مشاهدهٔ همهٔ پروژه‌ها
+            همهٔ پروژه‌ها
             <span aria-hidden="true" className="transition-transform duration-300 ease-out-soft group-hover:-translate-x-1">
               ←
             </span>
           </Link>
-        </div>
+        </Reveal>
 
-        <ul className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <li key={p.slug}>
-              <ProjectCard project={p} index={i} />
-            </li>
+        <ShowMore
+          limit={2}
+          className="mt-8 grid gap-x-8 gap-y-10 md:mt-12 md:grid-cols-2 md:gap-y-14"
+          items={projects.map((p, i) => (
+            <Reveal key={p.slug} delay={i % 2}>
+              <ProjectCard project={p} />
+            </Reveal>
           ))}
-        </ul>
+        />
       </div>
     </section>
   );

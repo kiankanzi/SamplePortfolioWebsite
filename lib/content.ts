@@ -28,10 +28,10 @@ export const socials = [
 ];
 
 export const stats = [
-  { value: 12, suffix: "+", label: "سال تجربه در طراحی و توسعهٔ وب" },
-  { value: 180, suffix: "+", label: "وب‌سایت و فروشگاه تحویل‌شده" },
-  { value: 60, suffix: "+", label: "برند که با ما کار کرده‌اند" },
-  { value: 98, suffix: "٪", label: "مشتریانی که دوباره برمی‌گردند" },
+  { value: 12, suffix: "+", label: "سال تجربه" },
+  { value: 180, suffix: "+", label: "پروژهٔ تحویل‌شده" },
+  { value: 60, suffix: "+", label: "برند همکار" },
+  { value: 98, suffix: "٪", label: "رضایت مشتری" },
 ];
 
 export type Brand = {
@@ -103,18 +103,4 @@ export const projects: Project[] = [
   },
 ];
 
-export const projectTypes = [
-  "وب‌سایت شرکتی",
-  "فروشگاه اینترنتی",
-  "لندینگ پیج",
-  "طراحی مجدد سایت",
-  "سایر",
-];
-
-export const budgets = [
-  "کمتر از ۱۰۰ میلیون تومان",
-  "۱۰۰ تا ۳۰۰ میلیون تومان",
-  "۳۰۰ تا ۶۰۰ میلیون تومان",
-  "بیش از ۶۰۰ میلیون تومان",
-  "هنوز مشخص نیست",
-];
+export const projectTypes = ["وب‌سایت شرکتی", "فروشگاه اینترنتی", "لندینگ پیج", "سایر"];

@@ -33,7 +33,7 @@ const CITIES: City[] = [
 const HUB = 0;
 
 const INK = "11,11,15";
-const ACCENT = "107,59,245";
+const ACCENT = "7,64,152"; // #074098
 const ROWS = 110;
 const TILT = 0.36; // radians, how far the north pole leans toward the viewer
 const SPIN = 0.00009; // radians per ms
@@ -383,7 +383,7 @@ export function HeroGlobe({ className = "" }: { className?: string }) {
     <canvas
       ref={canvasRef}
       role="img"
-      aria-label="کرهٔ زمین نقطه‌ای که شهرها را با خطوط بنفش به هم وصل می‌کند"
+      aria-label="کرهٔ زمین نقطه‌ای که شهرها را با خطوط آبی به هم وصل می‌کند"
       className={`aspect-square w-full touch-pan-y cursor-grab select-none ${className}`}
     />
   );

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Palette: white ground, near-black ink, one purple accent.
+  Palette: white ground, near-black ink, one deep-blue accent (#074098).
   Every colour on the site comes from these tokens.
 */
 @theme {
@@ -11,9 +11,9 @@
   --color-ink: #0b0b0f;
   --color-muted: #63636e;
   --color-faint: #9a9aa5;
-  --color-accent: #6b3bf5;
-  --color-accent-strong: #5527e0;
-  --color-accent-soft: #efe9ff;
+  --color-accent: #074098;
+  --color-accent-strong: #052f70;
+  --color-accent-soft: #e6edf7;
 
   --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -75,11 +75,29 @@ body {
   text-align: right; /* Latin labels still hug the RTL page's start edge */
 }
 
-/* Hero entrance: runs once on load. */
-@keyframes enter {
+/*
+  Motion.
+  1. Load: header, hero text and globe enter one after another (.enter, --i sets the order),
+     each dropping a few pixels into place.
+  2. Scroll: [data-reveal] elements below the fold are armed by <Reveal> once JS runs, then
+     fall into place as they reach the viewport (--d staggers siblings). Without JS, or with
+     reduced motion, everything is simply visible.
+*/
+@keyframes drop-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes globe-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-6deg);
   }
   to {
     opacity: 1;
@@ -88,16 +106,38 @@ body {
 }
 
 .enter {
-  animation: enter 0.9s var(--ease-out-soft) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  animation: drop-in 0.8s cubic-bezier(0.2, 1.1, 0.35, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 80ms);
+}
+
+.enter-globe {
+  animation: globe-in 1.4s var(--ease-out-soft) both;
+  animation-delay: 450ms;
+}
+
+[data-reveal] {
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.9s cubic-bezier(0.2, 1.25, 0.35, 1);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+
+[data-reveal][data-armed]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(-36px) scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .enter {
+  .enter,
+  .enter-globe {
     animation: none;
+  }
+  [data-reveal][data-armed]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
   }
   *,
   *::before,

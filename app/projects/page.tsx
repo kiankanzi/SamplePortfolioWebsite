@@ -21,9 +21,9 @@ export default function ProjectsPage() {
         روند کار، تصاویر و نتیجه خواهد داشت.
       </p>
       <ul className="mt-16 grid gap-x-8 gap-y-16 md:grid-cols-2">
-        {projects.map((p, i) => (
+        {projects.map((p) => (
           <li key={p.slug} id={p.slug} className="scroll-mt-28">
-            <ProjectCard project={p} index={i} />
+            <ProjectCard project={p} />
           </li>
         ))}
       </ul>

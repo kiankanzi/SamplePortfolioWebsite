@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Logo } from "@/components/logo";
 import { nav } from "@/lib/content";
 
@@ -41,14 +41,16 @@ export function SiteHeader() {
       }`}
     >
       <div className="wrap flex h-[4.5rem] items-center justify-between gap-6">
-        <Logo />
+        <div className="enter" style={{ "--i": 0 } as CSSProperties}>
+          <Logo />
+        </div>
 
         <nav aria-label="منوی اصلی" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {nav.map((item) => {
+            {nav.map((item, i) => {
               const active = pathname === item.href;
               return (
-                <li key={item.href}>
+                <li key={item.href} className="enter" style={{ "--i": 0.6 + i * 0.4 } as CSSProperties}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
@@ -71,7 +73,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="enter flex items-center gap-2" style={{ "--i": 2.2 } as CSSProperties}>
           <Link
             href="/#contact"
             className="hidden h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-paper transition-[background-color,transform] duration-200 hover:bg-accent active:scale-[0.97] sm:inline-flex"

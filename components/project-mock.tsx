@@ -21,7 +21,7 @@ function Shop() {
         </div>
       </div>
       <div className="grid flex-1 grid-cols-3 gap-2.5">
-        {["#e9e4dc", "#ddd6f8", "#ececef", "#f1ebe2", "#e4e4ea", "#e8e1fb"].map((c, i) => (
+        {["#e9e4dc", "#d6e1f1", "#ececef", "#f1ebe2", "#e4e4ea", "#e3eaf5"].map((c, i) => (
           <div key={i} className="flex flex-col gap-1.5">
             <div className="flex-1 rounded-lg" style={{ background: c }}>
               <div className="mx-auto mt-[22%] aspect-square w-[45%] rounded-full bg-paper/70" />
@@ -87,7 +87,7 @@ function Clinic() {
           ))}
         </div>
       </div>
-      <div className="relative overflow-hidden rounded-2xl bg-[#e7e2fb]">
+      <div className="relative overflow-hidden rounded-2xl bg-[#dfe7f3]">
         <div className="absolute -bottom-6 left-1/2 aspect-square w-[78%] -translate-x-1/2 rounded-full bg-paper/80" />
         <div className="absolute top-[22%] left-1/2 aspect-square w-[34%] -translate-x-1/2 rounded-full bg-paper" />
       </div>
