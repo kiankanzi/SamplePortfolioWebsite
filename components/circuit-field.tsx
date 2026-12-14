@@ -13,6 +13,8 @@ const INK = "11,11,15";
 const ACCENT = "107,59,245";
 const CW = 9; // cell spacing, CSS px
 const CH = 12;
+// The hero runs up behind the sticky header (4.5rem): keep boxes, labels and signals below it.
+const TOP_CLEAR = 96;
 
 // Small deterministic value noise.
 function hash(x: number, y: number, seed: number) {
@@ -133,9 +135,10 @@ export function CircuitField({ className = "" }: { className?: string }) {
     };
 
     const randomOnCell = (tries = 40) => {
+      const firstRow = Math.min(rows - 1, Math.ceil(TOP_CLEAR / CH));
       for (let i = 0; i < tries; i++) {
         const c = Math.floor(Math.random() * cols);
-        const r = Math.floor(Math.random() * rows);
+        const r = firstRow + Math.floor(Math.random() * (rows - firstRow));
         if (isOn(c, r)) return { c, r };
       }
       return null;
@@ -207,7 +210,7 @@ export function CircuitField({ className = "" }: { className?: string }) {
       const a = anchorPos;
       const following = now - pointer.at < 2500;
       const goal = following
-        ? pointer
+        ? { x: pointer.x, y: Math.max(TOP_CLEAR + 16, pointer.y) }
         : {
             x: a.x + (reduced ? 0 : Math.sin(time / 1700) * 18),
             y: a.y + (reduced ? 0 : Math.cos(time / 2300) * 12),
