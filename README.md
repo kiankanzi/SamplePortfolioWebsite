@@ -41,7 +41,7 @@ that expand as glass sheets, text reveals that come and go. Everything respects
 
 - **Persian** (default, right to left) lives at the plain URLs: `/`, `/about`, `/projects`,
   `/contact`. **English** (left to right) lives under `/en`. Both are prerendered from
-  `app/[lang]`; `next.config.ts` rewrites the plain URLs to `lang=fa` and redirects `/fa/…`.
+  `app/[lang]`; `proxy.ts` rewrites the plain URLs to `lang=fa` and redirects `/fa/…`.
 - All copy is in `lib/content.ts`, one dictionary per language (`fa`, `en`) with the same
   shape. Server components read it with `getT()` (`lib/i18n-server.ts`, via
   `next/root-params`); client components with `useT()` (`components/i18n.tsx`). Link with
