@@ -1,60 +1,40 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CircuitField } from "@/components/circuit-field";
 import { HeroGlobe } from "@/components/hero-globe";
+import { CrossRow } from "@/components/ui";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
+/*
+  First screen, after lusion.co: a short statement beside the logo, then the visual
+  in an inset rounded stage that fills the rest of the screen, then registration marks.
+*/
 export function Hero() {
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative isolate -mt-[4.5rem] overflow-hidden pt-[4.5rem]"
-    >
-      {/* Code layer: strong behind the globe, fading out under the text. */}
-      <CircuitField className="-z-10 [mask-image:radial-gradient(130%_60%_at_50%_100%,#000_30%,transparent_80%)] md:[mask-image:linear-gradient(to_right,#000_0%,#000_38%,transparent_72%)]" />
+    <section aria-labelledby="hero-title" className="relative flex min-h-svh flex-col">
+      <div className="wrap flex flex-1 flex-col pt-[4.5rem] pb-4 md:pt-20 md:pb-5">
+        {/* On wide screens the statement sits in the header row, next to the logo. */}
+        <h1
+          id="hero-title"
+          className="enter py-4 text-lg leading-[1.6] text-ink md:absolute md:top-0 md:flex md:h-20 md:max-w-[24rem] md:items-center md:py-0 md:text-[clamp(0.95rem,1.1vw,1.25rem)] md:leading-[1.45] md:[inset-inline-start:calc(max(5vw,2.5rem)+9rem)] lg:max-w-[28rem]"
+          style={order(1)}
+        >
+          پیوند استودیوی طراحی و ساخت وب‌سایت است؛ برندها را با سایت‌هایی سریع و دقیق به دنیا وصل می‌کنیم.
+        </h1>
 
-      <div className="wrap grid items-center gap-6 pt-10 pb-6 md:min-h-[40rem] md:grid-cols-12 md:gap-10 md:py-16 lg:min-h-[calc(100svh-4.5rem)]">
-        <div className="md:col-span-6">
-          <h1
-            id="hero-title"
-            className="enter text-[2.5rem] leading-[1.25] font-black tracking-tight sm:text-5xl md:text-[3.5rem] lg:text-[4.25rem] lg:leading-[1.2]"
-            style={order(3)}
-          >
-            <span className="block">برند شما را</span>
-            <span className="block">
-              <span className="text-accent">به دنیا وصل</span> می‌کنیم
-            </span>
-          </h1>
-
-          <p className="enter mt-5 text-lg leading-8 text-muted md:text-xl" style={order(4)}>
-            طراحی و ساخت وب‌سایت، از ایده تا انتشار.
-          </p>
-
-          <div className="enter mt-8 flex flex-wrap items-center gap-3" style={order(5)}>
-            <Link
-              href="#contact"
-              className="group inline-flex h-12 items-center justify-center gap-3 rounded-full bg-accent px-6 font-medium text-paper shadow-[0_10px_30px_-14px_rgba(7,64,152,0.8)] transition-[background-color,transform] duration-200 hover:bg-accent-strong active:scale-[0.97] md:h-13 md:px-7"
-            >
-              شروع پروژه
-              <span aria-hidden="true" className="transition-transform duration-300 ease-out-soft group-hover:-translate-x-1">
-                ←
-              </span>
-            </Link>
-            <Link
-              href="#projects"
-              className="inline-flex h-12 items-center justify-center rounded-full border border-line bg-paper/80 px-6 font-medium backdrop-blur transition-[border-color,transform] duration-200 hover:border-ink active:scale-[0.97] md:h-13 md:px-7"
-            >
-              نمونه کارها
-            </Link>
+        <div className="enter-stage relative isolate min-h-[24rem] flex-1 overflow-hidden rounded-[var(--radius-stage)] bg-paper md:mt-1">
+          <CircuitField
+            statusY={22}
+            className="[mask-image:radial-gradient(120%_100%_at_50%_50%,#000_45%,transparent_95%)]"
+          />
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+            <div data-field-anchor className="pointer-events-auto flex aspect-square h-[88%] max-h-[44rem] max-w-full items-center justify-center">
+              <HeroGlobe />
+            </div>
           </div>
         </div>
 
-        <div className="md:col-span-6">
-          <div data-field-anchor className="enter-globe mx-auto w-full max-w-[19rem] sm:max-w-[26rem] md:max-w-[36rem]">
-            <HeroGlobe />
-          </div>
-        </div>
+        <CrossRow className="enter mt-4" label="برای دیدن ادامه اسکرول کنید" />
       </div>
     </section>
   );

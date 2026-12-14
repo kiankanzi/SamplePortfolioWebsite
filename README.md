@@ -11,13 +11,26 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Design and motion
+
+The look and motion follow the principles of lusion.co, adapted to a Persian right-to-left site:
+off-white page with white surfaces, black type and one blue accent (#074098); fluid display type;
+a first-visit preloader with a rolling counter; slanted wipes between pages; line-mask heading
+reveals and tilt-rise cards on scroll; Lenis inertia scrolling; text that rolls on hover; a pill
+header with a stacked-card menu; a dark section that grows to full screen; a "next page" band
+under every page. Everything respects `prefers-reduced-motion`, and content stays visible
+without JavaScript.
+
 ## Structure
 
 - `app/page.tsx`: homepage (hero, stats, brands, sample projects, contact, footer)
 - `app/about`, `app/projects`, `app/contact`: first versions of the other pages
 - `app/api/contact/route.ts`: receives the contact form (validates and logs; not yet connected to email)
 - `components/hero-globe.tsx`: dotted canvas globe with connection arcs (drag to turn)
-- `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes behind the hero
+- `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes in the hero stage
+- `components/preloader.tsx`, `components/page-transition.tsx`, `components/smooth-scroll.tsx`: load, page-change and scroll motion
+- `components/reveal.tsx`: scroll reveals (fade-up, tilt-rise, masked lines)
+- `app/globals.css`: design tokens, type scale and motion classes
 - `lib/content.ts`: all placeholder copy, figures, brands and projects in one place
 
 ## Placeholders to replace before launch

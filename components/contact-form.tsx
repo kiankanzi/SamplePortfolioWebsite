@@ -9,7 +9,7 @@ const emailRe = /^\S+@\S+\.\S+$/;
 const phoneRe = /^[+\d۰-۹\s()-]{8,}$/;
 
 const field =
-  "mt-2 block w-full rounded-xl border border-line bg-paper px-4 py-3 text-base outline-none transition-[border-color,box-shadow] placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent-soft aria-[invalid=true]:border-red-500";
+  "mt-2 block w-full rounded-2xl bg-canvas px-4 py-3 text-base outline-none ring-1 ring-transparent transition-[box-shadow,background-color] duration-300 placeholder:text-faint focus:bg-paper focus:ring-accent aria-[invalid=true]:ring-red-500";
 
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -49,7 +49,7 @@ export function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div role="status" className="flex min-h-[22rem] flex-col items-center justify-center rounded-3xl border border-line bg-paper p-8 text-center">
+      <div role="status" className="flex min-h-[22rem] flex-col items-center justify-center rounded-[var(--radius-stage)] bg-paper p-8 text-center">
         <span className="flex size-12 items-center justify-center rounded-full bg-accent text-xl text-paper">✓</span>
         <h3 className="mt-5 text-xl font-bold">پیام شما رسید</h3>
         <p className="mt-2 text-muted">ظرف یک روز کاری پاسخ می‌دهیم.</p>
@@ -68,7 +68,7 @@ export function ContactForm() {
     <form
       noValidate
       onSubmit={onSubmit}
-      className="rounded-3xl border border-line bg-paper p-5 shadow-[0_30px_80px_-50px_rgba(11,11,15,0.35)] md:p-8"
+      className="rounded-[var(--radius-stage)] bg-paper p-5 md:p-8"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
@@ -104,7 +104,7 @@ export function ContactForm() {
           {projectTypes.map((t, i) => (
             <label key={t} className="cursor-pointer">
               <input type="radio" name="type" value={t} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="inline-flex h-10 items-center rounded-full border border-line px-4 text-sm transition-colors peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent hover:border-ink">
+              <span className="inline-flex h-10 items-center rounded-full bg-canvas px-4 text-sm transition-colors duration-300 peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-2 peer-focus-visible:ring-accent hover:bg-surface">
                 {t}
               </span>
             </label>
@@ -133,10 +133,13 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-3 rounded-full bg-accent px-8 font-medium text-paper transition-[background-color,transform] duration-200 hover:bg-accent-strong active:scale-[0.98] disabled:opacity-60 sm:w-auto"
+        className="pill pill-dark group mt-6 w-full justify-center disabled:opacity-60 sm:w-auto"
       >
-        {status === "sending" ? "در حال ارسال…" : "ارسال"}
-        <span aria-hidden="true">←</span>
+        <span aria-hidden="true" className="pill-arrow">
+          ←
+        </span>
+        <span>{status === "sending" ? "در حال ارسال…" : "ارسال پیام"}</span>
+        <span aria-hidden="true" className="pill-dot" />
       </button>
     </form>
   );

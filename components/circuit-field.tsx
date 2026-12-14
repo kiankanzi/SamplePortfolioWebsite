@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onReady } from "@/lib/ready";
 
 /*
   Light "ink mode" dot-matrix field: drifting regions of cells, blue
@@ -13,8 +14,6 @@ const INK = "11,11,15";
 const ACCENT = "7,64,152"; // #074098
 const CW = 9; // cell spacing, CSS px
 const CH = 12;
-// The hero runs up behind the sticky header (4.5rem): keep boxes, labels and signals below it.
-const TOP_CLEAR = 96;
 
 // Small deterministic value noise.
 function hash(x: number, y: number, seed: number) {
@@ -40,7 +39,17 @@ function noise(x: number, y: number, seed: number) {
 type Signal = { col: number; row: number; len: number; born: number; dur: number };
 type Point = { col: number; row: number; born: number };
 
-export function CircuitField({ className = "" }: { className?: string }) {
+export function CircuitField({
+  className = "",
+  topClear = 0,
+  statusY = 24,
+}: {
+  className?: string;
+  /** Keep boxes, labels and signals below this many px (e.g. under a fixed header). */
+  topClear?: number;
+  /** Vertical position of the "TRACKING" status tag. */
+  statusY?: number;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -76,7 +85,9 @@ export function CircuitField({ className = "" }: { className?: string }) {
     const pointer = { x: 0, y: 0, at: -1e9 };
     let raf = 0;
     let visible = true;
-    const t0 = performance.now();
+    // The field boots once the page is ready (after the preloader or a page transition).
+    let t0 = Infinity;
+    const stopReady = onReady(() => (t0 = performance.now()));
 
     const anchor = () => {
       const el = host.querySelector<HTMLElement>("[data-field-anchor]");
@@ -135,7 +146,7 @@ export function CircuitField({ className = "" }: { className?: string }) {
     };
 
     const randomOnCell = (tries = 40) => {
-      const firstRow = Math.min(rows - 1, Math.ceil(TOP_CLEAR / CH));
+      const firstRow = Math.min(rows - 1, Math.ceil(topClear / CH));
       for (let i = 0; i < tries; i++) {
         const c = Math.floor(Math.random() * cols);
         const r = firstRow + Math.floor(Math.random() * (rows - firstRow));
@@ -201,6 +212,10 @@ export function CircuitField({ className = "" }: { className?: string }) {
 
     const draw = (now: number) => {
       const time = now - t0;
+      if (!(time >= 0)) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
       if (!reduced && now - lastBase > 220) {
         drawBase(time);
         lastBase = now;
@@ -210,7 +225,7 @@ export function CircuitField({ className = "" }: { className?: string }) {
       const a = anchorPos;
       const following = now - pointer.at < 2500;
       const goal = following
-        ? { x: pointer.x, y: Math.max(TOP_CLEAR + 16, pointer.y) }
+        ? { x: pointer.x, y: Math.max(topClear + 16, pointer.y) }
         : {
             x: a.x + (reduced ? 0 : Math.sin(time / 1700) * 18),
             y: a.y + (reduced ? 0 : Math.cos(time / 2300) * 12),
@@ -333,7 +348,7 @@ export function CircuitField({ className = "" }: { className?: string }) {
       ctx.fillRect(tx - 1.5 * dpr, ty - 1.5 * dpr, 3 * dpr, 3 * dpr);
       tag(following ? "TRACK" : "LOCK", target.x + ts / 2 + 8, target.y - ts / 2 - 2, 0.75, true);
 
-      tag(`TRACKING ${points.length} POINTS`, 24, 100, 0.7, true);
+      tag(`TRACKING ${points.length} POINTS`, 24, statusY, 0.7, true);
       ctx.globalAlpha = 1;
     };
 
@@ -396,6 +411,7 @@ export function CircuitField({ className = "" }: { className?: string }) {
     start();
 
     return () => {
+      stopReady();
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
@@ -403,7 +419,7 @@ export function CircuitField({ className = "" }: { className?: string }) {
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerdown", onDown);
     };
-  }, []);
+  }, [topClear, statusY]);
 
   return (
     <canvas

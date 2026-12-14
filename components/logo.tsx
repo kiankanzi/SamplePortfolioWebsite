@@ -26,7 +26,7 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link
       href="/"
-      className={`group inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight ${inverted ? "text-paper" : "text-ink"}`}
+      className={`group inline-flex items-center gap-2.5 text-xl font-bold transition-colors duration-500 ${inverted ? "text-paper" : "text-ink"}`}
       aria-label={`${site.name}، صفحهٔ اصلی`}
     >
       <LogoMark className="size-8 transition-transform duration-300 ease-out-soft group-hover:-rotate-12" />

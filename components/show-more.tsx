@@ -50,7 +50,7 @@ export function ShowMore({
               (first?.querySelector<HTMLElement>("a,button") ?? first)?.focus({ preventScroll: true });
             });
           }}
-          className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line font-medium transition-[border-color,transform] duration-200 hover:border-ink active:scale-[0.98] md:hidden"
+          className="pill pill-light mt-8 w-full justify-center md:hidden"
         >
           {label}
           <span className="text-faint">({new Intl.NumberFormat("fa-IR").format(hiddenCount)})</span>

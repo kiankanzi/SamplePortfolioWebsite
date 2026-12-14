@@ -1,40 +1,51 @@
+import type { CSSProperties } from "react";
 import { ContactForm } from "@/components/contact-form";
-import { Reveal } from "@/components/reveal";
+import { Lines, Reveal } from "@/components/reveal";
+import { Eyebrow } from "@/components/ui";
 import { site } from "@/lib/content";
 
 export function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
+  const isPage = headingLevel === "h1";
   const Heading = headingLevel;
   return (
-    <section id="contact" aria-labelledby="contact-title" className="bg-surface">
-      <div className="wrap grid gap-8 py-14 md:py-24 lg:grid-cols-12 lg:gap-16">
-        <Reveal className="lg:col-span-5">
-          <p className="tag flex items-center justify-end gap-2 text-muted" dir="ltr">
-            <span className="text-accent">04</span>
-            <span className="h-px w-6 bg-line" />
-            <span>Work with us</span>
-          </p>
-          <Heading
-            id="contact-title"
-            className="mt-4 text-3xl leading-[1.3] font-extrabold tracking-tight md:text-[2.75rem]"
-          >
-            بیایید با هم بسازیم
-          </Heading>
-          <p className="mt-4 text-lg leading-8 text-muted">
+    <section
+      id="contact"
+      aria-labelledby="contact-title"
+      className={`wrap grid gap-8 pb-14 md:pb-32 lg:grid-cols-12 lg:gap-[2vw] ${isPage ? "pt-28 md:pt-40" : "pt-14 md:pt-36"}`}
+    >
+      <div className="lg:col-span-6">
+        {isPage ? (
+          <>
+            <div className="enter" style={{ "--i": 3 } as CSSProperties}>
+              <Eyebrow index="05" label="Work with us" />
+            </div>
+            <Heading id="contact-title" className="display-xl enter-lines mt-6" style={{ "--i": 4 } as CSSProperties}>
+              <Lines lines={["بیایید", "با هم بسازیم"]} />
+            </Heading>
+          </>
+        ) : (
+          <>
+            <Reveal>
+              <Eyebrow index="05" label="Work with us" />
+            </Reveal>
+            <Reveal as={Heading} id="contact-title" variant="lines" className="display-xl mt-6">
+              <Lines lines={["بیایید", "با هم بسازیم"]} />
+            </Reveal>
+          </>
+        )}
+        <Reveal delay={1} className="mt-8 max-w-md">
+          <p className="statement text-muted">
             ظرف یک روز کاری پاسخ می‌دهیم. یا مستقیم بنویسید به{" "}
-            <a
-              href={`mailto:${site.email}`}
-              dir="ltr"
-              className="font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-accent"
-            >
+            <a href={`mailto:${site.email}`} dir="ltr" className="text-ink underline decoration-line underline-offset-4 hover:decoration-accent">
               {site.email}
             </a>
           </p>
         </Reveal>
-
-        <Reveal delay={1} className="lg:col-span-7">
-          <ContactForm />
-        </Reveal>
       </div>
+
+      <Reveal variant="tilt" delay={1} className="lg:col-span-6 lg:self-end">
+        <ContactForm />
+      </Reveal>
     </section>
   );
 }

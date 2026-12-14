@@ -1,37 +1,50 @@
-import Link from "next/link";
 import { ProjectCard } from "@/components/project-card";
-import { Reveal } from "@/components/reveal";
-import { SectionHeading } from "@/components/section-heading";
+import { Lines, Reveal } from "@/components/reveal";
 import { ShowMore } from "@/components/show-more";
+import { Eyebrow, PillLink } from "@/components/ui";
 import { projects } from "@/lib/content";
+
+const fa = new Intl.NumberFormat("fa-IR");
 
 export function Projects() {
   return (
-    <section id="projects" aria-labelledby="projects-title">
-      <div className="wrap py-14 md:py-24">
-        <Reveal className="flex items-end justify-between gap-6">
-          <SectionHeading id="projects-title" index="03" label="Selected work" title="نمونه کارها" />
-          <Link
-            href="/projects"
-            className="group hidden h-11 shrink-0 items-center gap-2 rounded-full border border-line px-5 font-medium transition-[border-color,transform] duration-200 hover:border-ink active:scale-[0.97] md:inline-flex"
-          >
-            همهٔ پروژه‌ها
-            <span aria-hidden="true" className="transition-transform duration-300 ease-out-soft group-hover:-translate-x-1">
-              ←
-            </span>
-          </Link>
+    <section id="projects" aria-labelledby="projects-title" className="wrap pb-14 md:pb-36">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <Reveal>
+            <Eyebrow index="03" label="Selected work" />
+          </Reveal>
+          <Reveal as="h2" id="projects-title" variant="lines" className="display-xl mt-5">
+            <Lines
+              lines={[
+                <span key="t" className="inline-flex items-start gap-3">
+                  نمونه کارها
+                  <sup className="mt-[0.2em] text-[0.22em] font-normal text-muted">{fa.format(projects.length)}</sup>
+                </span>,
+              ]}
+            />
+          </Reveal>
+        </div>
+        <Reveal delay={1} className="max-w-xs text-sm leading-7 text-muted">
+          چند پروژهٔ اخیر؛ از فروشگاه اینترنتی تا داشبورد یک سرویس پرداخت.
         </Reveal>
-
-        <ShowMore
-          limit={2}
-          className="mt-8 grid gap-x-8 gap-y-10 md:mt-12 md:grid-cols-2 md:gap-y-14"
-          items={projects.map((p, i) => (
-            <Reveal key={p.slug} delay={i % 2}>
-              <ProjectCard project={p} />
-            </Reveal>
-          ))}
-        />
       </div>
+
+      <ShowMore
+        limit={2}
+        className="mt-8 grid gap-x-[2vw] gap-y-10 md:mt-14 md:grid-cols-2 md:gap-y-16"
+        items={projects.map((p, i) => (
+          <Reveal key={p.slug} variant="tilt" delay={i % 2}>
+            <ProjectCard project={p} />
+          </Reveal>
+        ))}
+      />
+
+      <Reveal className="mt-10 flex justify-center md:mt-16">
+        <PillLink href="/projects" tone="paper">
+          همهٔ پروژه‌ها
+        </PillLink>
+      </Reveal>
     </section>
   );
 }

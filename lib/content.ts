@@ -14,6 +14,14 @@ export const site = {
   address: "تهران، خیابان ولیعصر",
 };
 
+/* Each page leads on to the next one in its footer band. */
+export const nextPage: Record<string, { href: string; label: string }> = {
+  "/": { href: "/about", label: "درباره ما" },
+  "/about": { href: "/projects", label: "نمونه کارها" },
+  "/projects": { href: "/contact", label: "تماس با ما" },
+  "/contact": { href: "/", label: "خانه" },
+};
+
 export const nav = [
   { href: "/", label: "خانه" },
   { href: "/about", label: "درباره ما" },
@@ -104,3 +112,12 @@ export const projects: Project[] = [
 ];
 
 export const projectTypes = ["وب‌سایت شرکتی", "فروشگاه اینترنتی", "لندینگ پیج", "سایر"];
+
+export const process = [
+  { title: "کشف", text: "کسب‌وکار، مخاطب و هدف سایت را با هم روشن می‌کنیم." },
+  { title: "طراحی", text: "ساختار، ظاهر و حرکت هر صفحه را طراحی می‌کنیم." },
+  { title: "ساخت", text: "سایت را سریع، دقیق و آمادهٔ رشد کدنویسی و منتشر می‌کنیم." },
+];
+
+export const manifesto =
+  "ما وب‌سایت را مثل یک محصول می‌سازیم؛ سریع، دقیق و آمادهٔ رشد. هر خط کد در خدمت برند شماست.";

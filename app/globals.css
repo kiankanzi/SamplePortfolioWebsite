@@ -1,24 +1,31 @@
 @import "tailwindcss";
 
 /*
-  Palette: white ground, near-black ink, one deep-blue accent (#074098).
-  Every colour on the site comes from these tokens.
+  Design system, after the principles of lusion.co adapted to a Persian RTL site:
+  a cool off-white page with white surfaces, black type, one deep-blue accent (#074098),
+  20px radius, fluid type and spacing tied to the viewport, and two strong ease-out curves.
 */
 @theme {
-  --color-paper: #ffffff;
-  --color-surface: #f5f5f7;
-  --color-line: #e6e6ea;
+  --color-canvas: #f1f2f6; /* page */
+  --color-paper: #ffffff; /* cards, pills, stage */
+  --color-surface: #e7e9f0; /* quiet panels, hover pills */
+  --color-line: #dcdfe7;
   --color-ink: #0b0b0f;
-  --color-muted: #63636e;
-  --color-faint: #9a9aa5;
+  --color-graphite: #22252e; /* dark pills */
+  --color-muted: #5d606d;
+  --color-faint: #9b9eab;
   --color-accent: #074098;
   --color-accent-strong: #052f70;
-  --color-accent-soft: #e6edf7;
+  --color-accent-soft: #e2e9f4;
 
   --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.35, 0, 0, 1);
+  --ease-lusion: cubic-bezier(0.35, 0, 0, 1);
+  --ease-lusion-io: cubic-bezier(0.4, 0, 0.1, 1);
+
+  --radius-stage: 1.25rem;
 }
 
 :root {
@@ -26,15 +33,14 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+  background: var(--color-canvas);
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01";
+  font-size: clamp(0.95rem, 0.35vw + 0.85rem, 1.15rem);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -50,94 +56,350 @@ body {
   border-radius: 6px;
 }
 
-/* Shared page width: the same edges on both sides of every section. */
+/* Page gutter: the same edges everywhere, growing with the viewport. */
 @utility wrap {
   width: 100%;
-  max-width: 80rem;
   margin-inline: auto;
-  padding-inline: 1.25rem;
-  @media (width >= 48rem) {
-    padding-inline: 2.5rem;
+  max-width: 120rem;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
   }
-  @media (width >= 80rem) {
-    padding-inline: 3rem;
+  @media (width >= 64rem) {
+    padding-inline: max(5vw, 2.5rem);
   }
 }
 
-/* Small monospace label used for the "code" layer of the design. */
+/* Fluid display type. Persian is set at a regular weight with no letter-spacing
+   (tracking breaks the joins of Arabic script). */
+@utility display-xl {
+  font-size: clamp(2.75rem, 7.6vw, 9.5rem);
+  line-height: 1.12;
+  font-weight: 500;
+}
+@utility display-l {
+  font-size: clamp(2.1rem, 4.6vw, 5.5rem);
+  line-height: 1.18;
+  font-weight: 500;
+}
+@utility statement {
+  font-size: clamp(1.15rem, 1.55vw, 1.9rem);
+  line-height: 1.55;
+}
+
+/* Small monospace labels: the "code" layer. */
 @utility tag {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: clamp(0.66rem, 0.7vw, 0.8rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   direction: ltr;
   unicode-bidi: isolate;
-  text-align: right; /* Latin labels still hug the RTL page's start edge */
+  text-align: right;
 }
 
-/*
-  Motion.
-  1. Load: header, hero text and globe enter one after another (.enter, --i sets the order),
-     each dropping a few pixels into place.
-  2. Scroll: [data-reveal] elements below the fold are armed by <Reveal> once JS runs, then
-     fall into place as they reach the viewport (--d staggers siblings). Without JS, or with
-     reduced motion, everything is simply visible.
-*/
-@keyframes drop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-18px);
+/* Component classes live in the components layer so Tailwind utilities (md:hidden, w-full…) can override them. */
+@layer components {
+  /* ---------- Text roll: label slides up, its copy slides in (links, pills, menu). ---------- */
+  .roll {
+    display: inline-grid;
+    overflow: hidden;
+    vertical-align: top;
+    line-height: 1.5;
   }
-  to {
+  .roll > span {
+    grid-area: 1 / 1;
+    transition: transform 0.5s var(--ease-lusion-io);
+  }
+  .roll > span:last-child {
+    transform: translateY(105%);
+  }
+  .group:hover .roll > span:first-child,
+  .group:focus-visible .roll > span:first-child {
+    transform: translateY(-105%);
+  }
+  .group:hover .roll > span:last-child,
+  .group:focus-visible .roll > span:last-child {
+    transform: none;
+  }
+
+  /* ---------- Pills ---------- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    height: 2.75rem;
+    padding-inline: 1.15rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition:
+      background-color 0.4s var(--ease-lusion-io),
+      color 0.4s var(--ease-lusion-io),
+      transform 0.2s ease;
+  }
+  .pill:active {
+    transform: scale(0.97);
+  }
+  .pill-dark {
+    background: var(--color-graphite);
+    color: #fff;
+  }
+  .pill-dark:hover {
+    background: var(--color-accent);
+  }
+  .pill-light {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .pill-light:hover {
+    background: var(--color-paper);
+  }
+  .pill-accent {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .pill-accent:hover {
+    background: var(--color-accent-strong);
+  }
+  /* Arrow slides in at the start side while the dot at the end side shrinks away. */
+  .pill .pill-arrow {
+    display: inline-block;
+    width: 0;
+    opacity: 0;
+    transform: translateX(0.6em);
+    transition:
+      width 0.4s var(--ease-lusion-io),
+      opacity 0.3s,
+      transform 0.4s var(--ease-lusion-io);
+  }
+  .pill:hover .pill-arrow {
+    width: 1em;
     opacity: 1;
     transform: none;
   }
-}
-
-@keyframes globe-in {
-  from {
-    opacity: 0;
-    transform: scale(0.9) rotate(-6deg);
+  .pill .pill-dot {
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 999px;
+    background: currentColor;
+    transition: transform 0.4s var(--ease-lusion-io);
   }
-  to {
-    opacity: 1;
-    transform: none;
+  .pill:hover .pill-dot {
+    transform: scale(0);
+  }
+
+  /* ---------- Registration marks between sections ---------- */
+  .cross-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1;
+    color: var(--color-ink);
+    user-select: none;
+  }
+
+  /* ---------- First-screen entrance (load and page transitions) ---------- */
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes line-in {
+    from {
+      transform: translateY(110%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes stage-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+      border-radius: 3rem;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .enter {
+    animation: rise-in 0.9s var(--ease-lusion) both;
+    animation-delay: calc(60ms + var(--i, 0) * 90ms);
+  }
+  .enter-lines .ln > span {
+    animation: line-in 1.1s var(--ease-lusion) both;
+    animation-delay: calc(60ms + var(--i, 0) * 90ms + var(--l, 0) * 90ms);
+  }
+  .enter-stage {
+    animation: stage-in 1.3s var(--ease-lusion) both;
+    animation-delay: 180ms;
+  }
+  /* The entrance waits, paused on its first frame, until the page is ready: after the
+     preloader on a first visit, or once a page transition starts to uncover. The head
+     script adds .js, so without scripts nothing waits. */
+  :root.js:not(.is-ready) :is(.enter, .enter-lines .ln > span, .enter-stage),
+  :root.pt-active :is(.enter, .enter-lines .ln > span, .enter-stage) {
+    animation-play-state: paused;
+  }
+
+  /* Masked lines: each line slides up from behind its own edge. Padding keeps
+     Persian dots and descenders from being clipped. */
+  .ln {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.06em 0.16em;
+    margin-block: -0.06em -0.16em;
+  }
+  .ln > span {
+    display: block;
   }
 }
 
-.enter {
-  animation: drop-in 0.8s cubic-bezier(0.2, 1.1, 0.35, 1) both;
-  animation-delay: calc(var(--i, 0) * 110ms + 80ms);
-}
-
-.enter-globe {
-  animation: globe-in 1.4s var(--ease-out-soft) both;
-  animation-delay: 450ms;
-}
-
+/* ---------- Scroll reveals (armed by <Reveal> only below the fold) ---------- */
 [data-reveal] {
+  --t: calc(var(--d, 0) * 90ms);
+}
+[data-reveal="up"] {
   transition:
-    opacity 0.6s ease-out,
-    transform 0.9s cubic-bezier(0.2, 1.25, 0.35, 1);
-  transition-delay: calc(var(--d, 0) * 90ms);
+    opacity 0.8s var(--ease-lusion) var(--t),
+    transform 1s var(--ease-lusion) var(--t);
+}
+[data-reveal="up"][data-armed]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(2.5rem);
+}
+[data-reveal="tilt"] {
+  transform-origin: 0% 100%;
+  transition:
+    opacity 0.7s var(--ease-lusion-io) var(--t),
+    transform 1.1s var(--ease-lusion) var(--t);
+}
+[data-reveal="tilt"][data-armed]:not([data-revealed]) {
+  opacity: 0;
+  transform: translate3d(0, 6rem, 0) rotate(3.5deg);
+}
+[data-reveal="lines"] .ln > span {
+  transition: transform 1.1s var(--ease-lusion) calc(var(--t) + var(--l, 0) * 90ms);
+}
+[data-reveal="lines"][data-armed]:not([data-revealed]) .ln > span {
+  transform: translateY(110%);
 }
 
-[data-reveal][data-armed]:not([data-revealed]) {
+/* ---------- Preloader ---------- */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  color: #fff;
+  /* Fallback: disappears on its own even if scripts never run. */
+  animation: pv-fallback 0s linear 4s forwards;
+}
+:root.pv-seen #preloader {
+  display: none;
+}
+@keyframes pv-fallback {
+  to {
+    visibility: hidden;
+  }
+}
+.pv-bar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4.5rem;
+  height: 0.5rem;
+  translate: -50% -50%;
+  background: #3a3a3f;
+  overflow: hidden;
+  transition: opacity 0.3s;
+}
+.pv-bar > span {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: 100% 50%; /* fills from the right: reading direction */
+  transform: scaleX(var(--p, 0));
+}
+.pv-count {
+  position: absolute;
+  bottom: 1.25rem;
+  right: 1.5rem;
+  display: flex;
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  line-height: 1;
+  font-weight: 400;
+  direction: ltr;
+}
+.pv-digit {
+  height: 1em;
+  overflow: hidden;
+}
+.pv-digit > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.45s var(--ease-lusion-io);
+  transform: translateY(calc(var(--v, 0) * -1em));
+}
+.pv-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4.5rem;
+  translate: -50% -50%;
   opacity: 0;
-  transform: translateY(-36px) scale(0.98);
+  transform: scale(0.6) rotate(-20deg);
+  transition:
+    opacity 0.3s,
+    transform 0.6s var(--ease-lusion);
+}
+#preloader.is-mark .pv-mark {
+  opacity: 1;
+  transform: none;
+}
+#preloader.is-mark .pv-bar {
+  opacity: 0;
+}
+
+/* ---------- Page transition layer ---------- */
+#pt-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #000;
+  color: #fff;
+  pointer-events: none;
+  clip-path: polygon(140% 0%, 140% 0%, 140% 100%, 120% 100%);
+  display: grid;
+  place-items: center;
+}
+#pt-layer[data-state="cover"],
+#pt-layer[data-state="hold"] {
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .enter,
-  .enter-globe {
+  .enter-lines .ln > span,
+  .enter-stage {
     animation: none;
   }
-  [data-reveal][data-armed]:not([data-revealed]) {
+  [data-reveal][data-armed]:not([data-revealed]),
+  [data-reveal][data-armed]:not([data-revealed]) .ln > span {
     opacity: 1;
     transform: none;
+  }
+  #preloader {
+    display: none;
   }
   *,
   *::before,

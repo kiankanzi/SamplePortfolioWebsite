@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
+import { PageTransition } from "@/components/page-transition";
+import { Preloader } from "@/components/preloader";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/lib/content";
+import { headScript } from "@/lib/ready";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -32,23 +36,26 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f1f2f6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="fa"
-      dir="rtl"
-      className={`${vazirmatn.variable} ${jetbrains.variable} h-full`}
-    >
-      <body className="flex min-h-full flex-col">
+    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Before first paint: marks JS, skips the preloader on repeat visits. */}
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
+      </head>
+      <body className="flex min-h-svh flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[110] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
         >
           رفتن به محتوای اصلی
         </a>
+        <Preloader />
+        <SmoothScroll />
+        <PageTransition />
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}

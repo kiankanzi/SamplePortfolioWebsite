@@ -1,22 +1,31 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
 
 /*
-  Drops its content into place the first time it scrolls into view.
-  Only elements that start below the fold (or hidden, e.g. behind "view more")
-  are armed, so nothing that is already on screen blinks out on hydration.
+  Scroll reveal, after lusion.co:
+  - "up":    fades and rises into place (paragraphs, small blocks)
+  - "tilt":  rises from below with a slight tilt that straightens (cards)
+  - "lines": each masked line (<Lines>) slides up from behind its edge (headings)
+  Only elements that start below the fold, or hidden behind "view more", are armed,
+  so nothing already on screen blinks out when scripts load.
 */
 export function Reveal({
   children,
+  variant = "up",
   delay = 0,
   className = "",
+  as: Tag = "div",
+  id,
 }: {
   children: ReactNode;
+  variant?: "up" | "tilt" | "lines";
   delay?: number;
   className?: string;
+  as?: ElementType;
+  id?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -25,25 +34,37 @@ export function Reveal({
 
     const rect = el.getBoundingClientRect();
     const hidden = rect.width === 0 && rect.height === 0;
-    if (!hidden && rect.top < window.innerHeight * 0.92) return; // already on screen
+    if (!hidden && rect.top < window.innerHeight * 0.9) return; // already on screen
 
     el.setAttribute("data-armed", "");
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        // Next frame, so a just-displayed element starts from its armed state.
         requestAnimationFrame(() => el.setAttribute("data-revealed", ""));
         io.disconnect();
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.1 },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={ref} data-reveal="" className={className} style={{ "--d": delay } as CSSProperties}>
+    <Tag ref={ref} id={id} data-reveal={variant} className={className} style={{ "--d": delay } as CSSProperties}>
       {children}
-    </div>
+    </Tag>
+  );
+}
+
+/* Masked lines for headings: pass the lines as authored, each slides up in turn. */
+export function Lines({ lines }: { lines: ReactNode[] }) {
+  return (
+    <>
+      {lines.map((line, i) => (
+        <span key={i} className="ln" style={{ "--l": i } as CSSProperties}>
+          <span>{line}</span>
+        </span>
+      ))}
+    </>
   );
 }
