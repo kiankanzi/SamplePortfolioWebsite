@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Scramble } from "@/components/scramble";
 
 /* Label that rolls up on hover of its .group parent; the copy is hidden from screen readers. */
 export function RollText({ children }: { children: string }) {
@@ -24,22 +25,22 @@ export function CrossRow({ label, className = "" }: { label?: ReactNode; classNa
   );
 }
 
-/* Small mono index above a heading: "03 —— SELECTED WORK". */
-export function Eyebrow({ index, label, light = false }: { index: string; label: string; light?: boolean }) {
+/* Small mono index above a heading: "03 —— SELECTED WORK", the label decodes into view. */
+export function Eyebrow({ index, label }: { index: string; label: string; light?: boolean }) {
   return (
-    <p className={`tag flex items-center justify-end gap-2 ${light ? "text-paper/60" : "text-muted"}`} dir="ltr">
-      <span className={light ? "text-paper" : "text-accent"}>{index}</span>
-      <span className={`h-px w-6 ${light ? "bg-paper/25" : "bg-line"}`} />
-      <span>{label}</span>
+    <p className="tag flex items-center justify-end gap-2 text-muted" dir="ltr">
+      <span className="text-accent-bright">{index}</span>
+      <span className="h-px w-6 bg-white/20" />
+      <Scramble text={label} />
     </p>
   );
 }
 
-/* Pill link: dark, light or accent; the arrow slides in and the dot shrinks on hover. */
+/* Liquid-glass pill link; the arrow slides in and the dot shrinks on hover. */
 export function PillLink({
   href,
   children,
-  tone = "dark",
+  tone = "light",
   className = "",
 }: {
   href: string;
@@ -47,8 +48,7 @@ export function PillLink({
   tone?: "dark" | "light" | "accent" | "paper";
   className?: string;
 }) {
-  const toneClass =
-    tone === "dark" ? "pill-dark" : tone === "light" ? "pill-light" : tone === "accent" ? "pill-accent" : "bg-paper hover:bg-surface";
+  const toneClass = tone === "accent" ? "pill-accent" : tone === "dark" ? "pill-dark" : "pill-light";
   return (
     <Link href={href} className={`pill group ${toneClass} ${className}`}>
       <span aria-hidden="true" className="pill-arrow">

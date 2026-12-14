@@ -3,10 +3,11 @@
 import { useRef, type ReactNode } from "react";
 import { clamp, easeOut, useScrollFx } from "@/lib/scroll";
 
+/* Panels are thin glass sheets over the particle world: a faint tint and a light rim. */
 const tones = {
-  paper: "bg-paper",
-  ink: "bg-ink",
-  canvas: "bg-canvas",
+  glass: "bg-gradient-to-b from-white/[0.045] to-white/[0.015] shadow-[inset_0_1px_0_rgb(255_255_255/0.14),inset_0_0_0_1px_rgb(255_255_255/0.06)]",
+  deep: "bg-void/70 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),inset_0_0_0_1px_rgb(255_255_255/0.05)]",
+  clear: "",
 };
 
 /*
@@ -16,20 +17,26 @@ const tones = {
 */
 export function ScrollPanel({
   children,
-  tone = "paper",
+  tone = "glass",
   className = "",
   id,
-  dark = false,
   label,
   labelledBy,
+  world,
+  dim,
+  navLabel,
 }: {
   children: ReactNode;
   tone?: keyof typeof tones;
   className?: string;
   id?: string;
-  dark?: boolean;
   label?: string;
   labelledBy?: string;
+  /** Shape the particle world takes behind this section. */
+  world?: string;
+  dim?: number;
+  /** Name shown in the progress bar. */
+  navLabel?: string;
 }) {
   const outer = useRef<HTMLElement>(null);
   const bg = useRef<HTMLDivElement>(null);
@@ -46,7 +53,7 @@ export function ScrollPanel({
     if (bg.current) bg.current.style.clipPath = `inset(${y}px ${x}px round ${(1 - k) * 36}px)`;
     if (inner.current) {
       inner.current.style.transform = `scale(${0.965 + 0.035 * k})`;
-      inner.current.style.opacity = String(0.35 + 0.65 * k);
+      inner.current.style.opacity = k > 0.995 ? "1" : String(0.35 + 0.65 * k);
     }
   });
 
@@ -54,10 +61,12 @@ export function ScrollPanel({
     <section
       ref={outer}
       id={id}
-      data-theme={dark ? "dark" : undefined}
+      data-world={world}
+      data-world-dim={dim}
+      data-label={navLabel}
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={`relative isolate ${dark ? "text-paper" : ""} ${className}`}
+      className={`relative isolate ${className}`}
     >
       <div ref={bg} aria-hidden="true" className={`absolute inset-0 -z-10 will-change-[clip-path] ${tones[tone]}`} />
       <div ref={inner} className="origin-top will-change-transform">

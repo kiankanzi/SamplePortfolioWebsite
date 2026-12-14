@@ -9,7 +9,7 @@ const emailRe = /^\S+@\S+\.\S+$/;
 const phoneRe = /^[+\d۰-۹\s()-]{8,}$/;
 
 const field =
-  "mt-2 block w-full rounded-2xl bg-paper px-4 py-3 text-base outline-none ring-1 ring-transparent transition-[box-shadow,background-color] duration-300 placeholder:text-faint focus:ring-accent aria-[invalid=true]:ring-red-500";
+  "mt-2 block w-full rounded-2xl bg-black/25 px-4 py-3 text-base text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(255_255_255/0.08)] outline-none transition-[box-shadow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] placeholder:text-faint focus:bg-black/35 focus:shadow-[inset_0_1px_2px_rgb(0_0_0/0.4),inset_0_0_0_1px_rgb(91_143_240/0.7),0_0_24px_-8px_rgb(91_143_240)] aria-[invalid=true]:shadow-[inset_0_0_0_1px_rgb(248_113_113)]";
 
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -49,14 +49,14 @@ export function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div role="status" className="flex min-h-[22rem] flex-col items-center justify-center rounded-[var(--radius-stage)] bg-canvas p-8 text-center">
-        <span className="flex size-12 items-center justify-center rounded-full bg-accent text-xl text-paper">✓</span>
+      <div role="status" className="lg lg-strong flex min-h-[22rem] flex-col items-center justify-center rounded-[var(--radius-stage)] p-8 text-center">
+        <span className="pill-accent flex size-12 items-center justify-center rounded-full text-xl text-white">✓</span>
         <h3 className="mt-5 text-xl font-bold">پیام شما رسید</h3>
         <p className="mt-2 text-muted">ظرف یک روز کاری پاسخ می‌دهیم.</p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-6 rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-ink"
+          className="pill pill-light mt-6"
         >
           پیام دیگر
         </button>
@@ -68,7 +68,7 @@ export function ContactForm() {
     <form
       noValidate
       onSubmit={onSubmit}
-      className="rounded-[var(--radius-stage)] bg-canvas p-5 md:p-8"
+      className="lg lg-strong rounded-[var(--radius-stage)] p-5 md:p-8"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
@@ -80,7 +80,7 @@ export function ContactForm() {
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? "err-name" : undefined}
           />
-          {errors.name && <span id="err-name" className="mt-1.5 block text-sm text-red-600">{errors.name}</span>}
+          {errors.name && <span id="err-name" className="mt-1.5 block text-sm text-red-300">{errors.name}</span>}
         </label>
 
         <label className="block">
@@ -94,7 +94,7 @@ export function ContactForm() {
             aria-invalid={!!errors.contact}
             aria-describedby={errors.contact ? "err-contact" : undefined}
           />
-          {errors.contact && <span id="err-contact" className="mt-1.5 block text-sm text-red-600">{errors.contact}</span>}
+          {errors.contact && <span id="err-contact" className="mt-1.5 block text-sm text-red-300">{errors.contact}</span>}
         </label>
       </div>
 
@@ -104,7 +104,7 @@ export function ContactForm() {
           {projectTypes.map((t, i) => (
             <label key={t} className="cursor-pointer">
               <input type="radio" name="type" value={t} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="inline-flex h-10 items-center rounded-full bg-paper px-4 text-sm transition-colors duration-300 peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-2 peer-focus-visible:ring-accent hover:bg-surface">
+              <span className="inline-flex h-10 items-center rounded-full bg-white/[0.06] px-4 text-sm text-muted shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] transition-[background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:bg-accent/80 peer-checked:text-white peer-checked:shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_24px_-6px_rgb(91_143_240)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-bright hover:bg-white/10 hover:text-ink">
                 {t}
               </span>
             </label>
@@ -121,11 +121,11 @@ export function ContactForm() {
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "err-message" : undefined}
         />
-        {errors.message && <span id="err-message" className="mt-1.5 block text-sm text-red-600">{errors.message}</span>}
+        {errors.message && <span id="err-message" className="mt-1.5 block text-sm text-red-300">{errors.message}</span>}
       </label>
 
       {errors.form && (
-        <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="mt-4 rounded-xl bg-red-500/15 px-4 py-3 text-sm text-red-300">
           {errors.form}
         </p>
       )}
@@ -133,7 +133,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="pill pill-dark group mt-6 w-full justify-center disabled:opacity-60 sm:w-auto"
+        className="pill pill-accent group mt-6 w-full justify-center disabled:opacity-60 sm:w-auto"
       >
         <span aria-hidden="true" className="pill-arrow">
           ←

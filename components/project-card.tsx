@@ -4,13 +4,13 @@ import { ProjectMock } from "@/components/project-mock";
 import { RollText } from "@/components/ui";
 import type { Project } from "@/lib/content";
 
-/* Work card after lusion.co: rounded media, a line of small tags, the title rolls on hover. */
+/* Work card: the site mock-up floats in a liquid-glass frame; the title rolls on hover. */
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link href={`/projects#${project.slug}`} className="group block rounded-[var(--radius-stage)] focus-visible:outline-offset-4">
-      <div className="relative aspect-[16/11] overflow-hidden rounded-[var(--radius-stage)] bg-surface">
+      <div className="lg relative aspect-[16/11] overflow-hidden rounded-[var(--radius-stage)]">
         <Parallax amount={8} className="absolute inset-0">
-          <div className="h-full p-5 transition-transform duration-700 ease-[cubic-bezier(0.35,0,0,1)] group-hover:scale-[1.04] md:p-[6%]">
+          <div className="h-full p-5 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] md:p-[6%]">
             <ProjectMock project={project} />
           </div>
         </Parallax>

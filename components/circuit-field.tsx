@@ -10,8 +10,9 @@ import { onReady } from "@/lib/ready";
   pointer inside the hero and rests on the element marked [data-field-anchor].
 */
 
-const INK = "11,11,15";
-const ACCENT = "7,64,152"; // #074098
+// Light ink on the dark page; the accent is the bright tint of #074098.
+const INK = "214,224,245";
+const ACCENT = "91,143,240";
 const CW = 9; // cell spacing, CSS px
 const CH = 12;
 
@@ -200,7 +201,7 @@ export function CircuitField({
       ctx.textBaseline = "middle";
       const w = ctx.measureText(text).width / dpr;
       if (boxed) {
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fillStyle = "rgba(5,6,10,0.85)";
         ctx.fillRect((x - 5) * dpr, (y - 9) * dpr, (w + 10) * dpr, 18 * dpr);
         ctx.strokeStyle = `rgba(${INK},${alpha * 0.6})`;
         ctx.lineWidth = dpr;

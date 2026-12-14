@@ -13,7 +13,7 @@ export function LogoMark({ className = "", headerLogo = false }: { className?: s
       data-header-logo={headerLogo ? "" : undefined}
     >
       <circle cx="9" cy="22" r="5" fill="currentColor" />
-      <circle cx="23" cy="10" r="5" className="fill-accent" />
+      <circle cx="23" cy="10" r="5" className="fill-accent-bright" />
       <path
         d="M12.5 18.5 19.5 13.5"
         stroke="currentColor"
@@ -28,7 +28,7 @@ export function Logo({ inverted = false, header = false }: { inverted?: boolean;
   return (
     <Link
       href="/"
-      className={`group inline-flex items-center gap-2.5 text-xl font-bold transition-colors duration-500 ${inverted ? "text-paper" : "text-ink"}`}
+      className={`group inline-flex items-center gap-2.5 text-xl font-bold transition-colors duration-500 text-ink ${inverted ? "opacity-100" : ""}`}
       aria-label={`${site.name}، صفحهٔ اصلی`}
     >
       <LogoMark headerLogo={header} className="size-8 transition-transform duration-300 ease-out-soft group-hover:-rotate-12" />

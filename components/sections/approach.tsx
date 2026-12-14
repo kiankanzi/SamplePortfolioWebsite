@@ -130,7 +130,7 @@ export function Approach() {
 
   if (fallback) {
     return (
-      <section data-theme="dark" aria-labelledby="approach-title" className="bg-ink py-20 text-paper md:py-32">
+      <section data-world="stars" data-world-dim="0.6" data-label="روند کار" aria-labelledby="approach-title" className="py-20 md:py-32">
         <div className="wrap">
           <Eyebrow index="04" label="Approach" light />
           <h2 id="approach-title" className="display-l mt-5">
@@ -138,12 +138,12 @@ export function Approach() {
           </h2>
           <ol className="mt-10 grid gap-2 md:grid-cols-3">
             {steps.map((s, i) => (
-              <li key={s.label} className="rounded-[var(--radius-stage)] bg-graphite p-6 md:p-8">
-                <span className="tag text-paper/50">
+              <li key={s.label} className="lg rounded-[var(--radius-stage)] p-6 md:p-8">
+                <span className="tag text-muted">
                   0{i + 1} — {s.label}
                 </span>
                 <h3 className="mt-10 text-3xl font-medium">{s.title}</h3>
-                <p className="mt-3 leading-7 text-paper/65">{s.text}</p>
+                <p className="mt-3 leading-7 text-muted">{s.text}</p>
               </li>
             ))}
           </ol>
@@ -153,12 +153,12 @@ export function Approach() {
   }
 
   return (
-    <section ref={section} data-theme="dark" aria-labelledby="approach-title" className="relative h-[320vh] md:h-[420vh]">
+    <section ref={section} data-world="stars" data-world-dim="0.3" data-label="روند کار" aria-labelledby="approach-title" className="relative h-[320vh] md:h-[420vh]">
       <div className="sticky top-0 h-svh">
-        <div ref={panel} className="absolute inset-0 overflow-hidden bg-ink text-paper">
+        <div ref={panel} className="absolute inset-0 overflow-hidden bg-gradient-to-b from-void/85 via-[#070a12]/80 to-void/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),inset_0_0_0_1px_rgb(255_255_255/0.06)]">
           <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
 
-          <div className="wrap pointer-events-none relative flex h-full flex-col pt-24 pb-6 md:pt-28 md:pb-8">
+          <div className="wrap pointer-events-none relative flex h-full flex-col pt-24 pb-20 md:pt-28 md:pb-24">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <Eyebrow index="04" label="Approach" light />
@@ -166,7 +166,7 @@ export function Approach() {
                   از درخواست تا انتشار
                 </h2>
               </div>
-              <span className="tag flex items-center gap-2 rounded-full border border-paper/20 px-3 py-1.5 text-paper/80">
+              <span className="tag lg flex items-center gap-2 rounded-full px-3 py-1.5 text-ink">
                 <span className="size-1.5 animate-pulse rounded-full bg-[#3d7be0]" />
                 <span ref={status}>RECEIVING</span>
               </span>
@@ -180,14 +180,14 @@ export function Approach() {
                   ref={(el) => {
                     texts.current[i] = el;
                   }}
-                  className="absolute inset-x-0 bottom-0 max-w-md md:inset-x-auto md:top-1/2 md:bottom-auto md:-translate-y-1/2 md:[inset-inline-start:0]"
+                  className="lg lg-strong absolute inset-x-0 bottom-0 max-w-md rounded-[var(--radius-stage)] p-5 md:inset-x-auto md:top-1/2 md:bottom-auto md:-translate-y-1/2 md:p-7 md:[inset-inline-start:0]"
                   style={{ opacity: i === 0 ? 1 : 0 }}
                 >
                   <p className="tag text-[#7fa6ea]">
                     STEP 0{i + 1} — {s.label}
                   </p>
                   <h3 className="mt-3 text-[clamp(2.2rem,4.4vw,4.75rem)] leading-[1.15] font-medium">{s.title}</h3>
-                  <p className="mt-4 max-w-sm leading-7 text-paper/65 md:text-lg md:leading-8">{s.text}</p>
+                  <p className="mt-4 max-w-sm leading-7 text-muted md:text-lg md:leading-8">{s.text}</p>
                 </div>
               ))}
             </div>
@@ -195,15 +195,16 @@ export function Approach() {
             <div className="mt-6 grid grid-cols-3 gap-2" dir="ltr">
               {steps.map((s, i) => (
                 <div key={s.label}>
-                  <span className="block h-px overflow-hidden bg-paper/15">
+                  <span className="block h-px overflow-hidden bg-white/15">
                     <span
                       ref={(el) => {
                         bars.current[i] = el;
                       }}
-                      className="block h-full origin-left scale-x-0 bg-paper"
+                      className="block h-full origin-left bg-gradient-to-r from-white to-accent-bright"
+                      style={{ transform: "scaleX(0)" }}
                     />
                   </span>
-                  <span className="tag mt-2 block text-left text-paper/45">
+                  <span className="tag mt-2 block text-left text-muted">
                     0{i + 1} <span className="max-sm:hidden">{s.label}</span>
                   </span>
                 </div>

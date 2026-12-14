@@ -13,26 +13,35 @@ Open http://localhost:3000.
 
 ## Design and motion
 
-The look and motion follow the principles of lusion.co, adapted to a Persian right-to-left site:
-off-white page with white surfaces, black type and one blue accent (#074098); fluid display type;
-a first-visit preloader with a rolling counter; slanted wipes between pages; line-mask heading
-reveals and tilt-rise cards on scroll; Lenis inertia scrolling; text that rolls on hover; a pill
-header with a stacked-card menu; a dark section that grows to full screen; a "next page" band
-under every page. Each section sits on a panel that expands as it scrolls in and tucks back
-as it leaves, and reveals play in both directions. Everything respects `prefers-reduced-motion`,
-and content stays visible without JavaScript.
+A dark, immersive site (after ennisz.com and niceunderground.xyz): a particle world lives
+behind every page and the interface floats above it in liquid glass.
 
-The 04 Approach section is a pinned, scroll-scrubbed Three.js scene
-(`components/approach-scene.ts`) telling the three project steps: submission, first-draft
-approval and final build. All 3D objects are generated in code, and Three.js only loads when
-the section is near. Without WebGL, or with reduced motion, it shows three step cards.
+- **Particle world** (`components/world/`): one Three.js point cloud fixed behind the page.
+  Each section names the shape it wants with `data-world` (earth, rings, lattice, tunnel,
+  stars, mark); the cloud holds a shape while its section is on screen and morphs into the
+  next across the boundary. The Earth carries connection arcs from Tehran.
+- **Liquid glass** (`.lg`, `.pill-*` in `app/globals.css`): blur and saturation, a lit rim,
+  a highlight that follows the pointer, and on desktop Chromium real refraction through an
+  SVG displacement filter (`components/fx-layer.tsx`). Solid surfaces under
+  `prefers-reduced-transparency`.
+- **Modifiers**: progressive blur at the screen edges, film grain, glowing headlines,
+  labels that decode from random characters, a glass ring that trails the pointer.
+- **Progress bar** (`components/scroll-progress.tsx`): a glass capsule with one segment per
+  section (`data-label`), the percentage to the end and the current section; click to jump.
+- **Fluid cards** (`components/fluid.tsx`): cards move with the scroll, settling at the
+  middle of the screen and leaning with scroll speed, instead of playing an entrance.
+- **Approach** (`components/sections/approach.tsx`): a pinned 3D story of the three
+  project steps, scrubbed by scroll.
+
+Also: first-visit preloader, slanted page transitions, Lenis smooth scrolling, sections
+that expand as glass sheets, text reveals that come and go. Everything respects
+`prefers-reduced-motion`, and content stays visible without JavaScript.
 
 ## Structure
 
 - `app/page.tsx`: homepage (hero, stats, brands, sample projects, contact, footer)
 - `app/about`, `app/projects`, `app/contact`: first versions of the other pages
 - `app/api/contact/route.ts`: receives the contact form (validates and logs; not yet connected to email)
-- `components/hero-globe.tsx`: dotted canvas globe with connection arcs (drag to turn)
 - `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes in the hero stage
 - `components/preloader.tsx`, `components/page-transition.tsx`, `components/smooth-scroll.tsx`: load, page-change and scroll motion
 - `components/reveal.tsx`: scroll reveals that come and go (fade-up, tilt-rise, masked lines)

@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
 /*
-  Design system, after the principles of lusion.co adapted to a Persian RTL site:
-  a cool off-white page with white surfaces, black type, one deep-blue accent (#074098),
-  20px radius, fluid type and spacing tied to the viewport, and two strong ease-out curves.
+  Design system: a dark, immersive site (after ennisz.com and niceunderground.xyz) where
+  a particle world lives behind every page and the interface floats above it in liquid
+  glass. Black void, cool light type, the brand blue #074098 (with a brighter tint for
+  text and glow on dark), 20px radius, fluid type tied to the viewport, strong ease-out.
 */
 @theme {
-  --color-canvas: #f1f2f6; /* page */
-  --color-paper: #ffffff; /* cards, pills, stage */
-  --color-surface: #e7e9f0; /* quiet panels, hover pills */
-  --color-line: #dcdfe7;
-  --color-ink: #0b0b0f;
-  --color-graphite: #22252e; /* dark pills */
-  --color-muted: #5d606d;
-  --color-faint: #9b9eab;
-  --color-accent: #074098;
-  --color-accent-strong: #052f70;
-  --color-accent-soft: #e2e9f4;
+  --color-void: #05060a; /* page */
+  --color-canvas: #05060a;
+  --color-paper: #0d0f15; /* solid raised surface */
+  --color-surface: #161a23;
+  --color-graphite: #1b1f29;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-ink: #edf0f7; /* primary text */
+  --color-muted: #9298a8;
+  --color-faint: #5e6474;
+  --color-accent: #074098; /* brand */
+  --color-accent-strong: #0a55c8;
+  --color-accent-bright: #5b8ff0; /* text and glow on dark */
+  --color-accent-soft: rgb(91 143 240 / 0.16);
 
   --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -24,20 +27,23 @@
   --ease-out-soft: cubic-bezier(0.35, 0, 0, 1);
   --ease-lusion: cubic-bezier(0.35, 0, 0, 1);
   --ease-lusion-io: cubic-bezier(0.4, 0, 0.1, 1);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius-stage: 1.25rem;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html {
-  background: var(--color-canvas);
+  background: var(--color-void);
 }
 
+/* Only the root paints the void, so the particle world (a fixed layer below the
+   content) shows through the body. */
 body {
-  background: var(--color-canvas);
+  background: transparent;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: clamp(0.95rem, 0.35vw + 0.85rem, 1.15rem);
@@ -46,12 +52,12 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent);
+  background: var(--color-accent-strong);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-bright);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -98,8 +104,93 @@ body {
   text-align: right;
 }
 
-/* Component classes live in the components layer so Tailwind utilities (md:hidden, w-full…) can override them. */
+/* Soft light around large type, as if lit by the particles behind it. */
+@utility glow {
+  text-shadow:
+    0 0 1px rgb(255 255 255 / 0.35),
+    0 0 28px rgb(140 175 255 / 0.28),
+    0 0 80px rgb(91 143 240 / 0.18);
+}
+
 @layer components {
+  /* ---------- Liquid glass ----------
+     Translucent body (blur, saturation, a faint tint), a light rim that is brighter where
+     light hits it, an inner shine, and a specular highlight that follows the pointer
+     (--mx/--my, set by <FxLayer>). On Chromium the backdrop is also refracted through
+     an SVG displacement filter (html.lg-refract). */
+  .lg,
+  .pill-light,
+  .pill-dark,
+  .pill-accent {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.035) 55%, rgb(255 255 255 / 0.07));
+    -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) saturate(170%) brightness(1.06);
+    backdrop-filter: blur(var(--lg-blur, 16px)) saturate(170%) brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -1px 0 rgb(255 255 255 / 0.05),
+      inset 0 0 22px rgb(255 255 255 / 0.04),
+      0 18px 40px -18px rgb(0 0 0 / 0.7);
+  }
+  :root.lg-refract :is(.lg, .pill-light, .pill-dark, .pill-accent) {
+    -webkit-backdrop-filter: blur(var(--lg-blur, 16px)) saturate(170%) brightness(1.06);
+    backdrop-filter: url(#lg-refract) blur(var(--lg-blur, 16px)) saturate(170%) brightness(1.06);
+  }
+  .lg::before,
+  .pill-light::before,
+  .pill-dark::before,
+  .pill-accent::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      150deg,
+      rgb(255 255 255 / 0.55),
+      rgb(255 255 255 / 0.08) 30%,
+      rgb(255 255 255 / 0.03) 60%,
+      rgb(255 255 255 / 0.3)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .lg::after,
+  .pill-light::after,
+  .pill-dark::after,
+  .pill-accent::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      var(--lg-spot, 140px) circle at var(--mx, 30%) var(--my, -20%),
+      rgb(255 255 255 / 0.2),
+      transparent 70%
+    );
+    opacity: var(--lg-sheen, 0.55);
+    transition: opacity 0.5s var(--ease-fluid);
+    pointer-events: none;
+  }
+  .lg:hover::after,
+  .pill-light:hover::after,
+  .pill-dark:hover::after,
+  .pill-accent:hover::after {
+    opacity: 1;
+  }
+  /* Denser glass for text-heavy panels and the form. */
+  .lg-strong {
+    background: linear-gradient(135deg, rgb(20 24 34 / 0.62), rgb(10 12 18 / 0.5));
+    --lg-blur: 22px;
+  }
+
   /* ---------- Text roll: label slides up, its copy slides in (links, pills, menu). ---------- */
   .roll {
     display: inline-grid;
@@ -109,7 +200,7 @@ body {
   }
   .roll > span {
     grid-area: 1 / 1;
-    transition: transform 0.5s var(--ease-lusion-io);
+    transition: transform 0.55s var(--ease-fluid);
   }
   .roll > span:last-child {
     transform: translateY(105%);
@@ -123,7 +214,7 @@ body {
     transform: none;
   }
 
-  /* ---------- Pills ---------- */
+  /* ---------- Pills (glass) ---------- */
   .pill {
     display: inline-flex;
     align-items: center;
@@ -133,34 +224,28 @@ body {
     border-radius: 999px;
     font-size: 0.9rem;
     font-weight: 500;
+    color: var(--color-ink);
     transition:
-      background-color 0.4s var(--ease-lusion-io),
-      color 0.4s var(--ease-lusion-io),
-      transform 0.2s ease;
+      background-color 0.5s var(--ease-fluid),
+      box-shadow 0.5s var(--ease-fluid),
+      transform 0.35s var(--ease-fluid);
   }
   .pill:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
   .pill-dark {
-    background: var(--color-graphite);
-    color: #fff;
-  }
-  .pill-dark:hover {
-    background: var(--color-accent);
-  }
-  .pill-light {
-    background: var(--color-surface);
-    color: var(--color-ink);
-  }
-  .pill-light:hover {
-    background: var(--color-paper);
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
   }
   .pill-accent {
-    background: var(--color-accent);
+    background: linear-gradient(135deg, rgb(30 95 215 / 0.75), rgb(7 64 152 / 0.6));
     color: #fff;
   }
-  .pill-accent:hover {
-    background: var(--color-accent-strong);
+  .pill-accent:hover,
+  .pill-dark:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 0 0 1px rgb(91 143 240 / 0.35),
+      0 10px 40px -10px rgb(91 143 240 / 0.6);
   }
   /* Arrow slides in at the start side while the dot at the end side shrinks away. */
   .pill .pill-arrow {
@@ -169,9 +254,9 @@ body {
     opacity: 0;
     transform: translateX(0.6em);
     transition:
-      width 0.4s var(--ease-lusion-io),
+      width 0.45s var(--ease-fluid),
       opacity 0.3s,
-      transform 0.4s var(--ease-lusion-io);
+      transform 0.45s var(--ease-fluid);
   }
   .pill:hover .pill-arrow {
     width: 1em;
@@ -183,7 +268,7 @@ body {
     height: 0.3em;
     border-radius: 999px;
     background: currentColor;
-    transition: transform 0.4s var(--ease-lusion-io);
+    transition: transform 0.45s var(--ease-fluid);
   }
   .pill:hover .pill-dot {
     transform: scale(0);
@@ -197,7 +282,7 @@ body {
     font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1;
-    color: var(--color-ink);
+    color: var(--color-muted);
     user-select: none;
   }
 
@@ -206,10 +291,12 @@ body {
     from {
       opacity: 0;
       transform: translateY(0.6em);
+      filter: blur(6px);
     }
     to {
       opacity: 1;
       transform: none;
+      filter: blur(0);
     }
   }
   @keyframes line-in {
@@ -220,34 +307,19 @@ body {
       transform: none;
     }
   }
-  @keyframes stage-in {
-    from {
-      opacity: 0;
-      transform: scale(0.96);
-      border-radius: 3rem;
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
   .enter {
-    animation: rise-in 0.9s var(--ease-lusion) both;
+    animation: rise-in 1s var(--ease-lusion) both;
     animation-delay: calc(60ms + var(--i, 0) * 90ms);
   }
   .enter-lines .ln > span {
     animation: line-in 1.1s var(--ease-lusion) both;
     animation-delay: calc(60ms + var(--i, 0) * 90ms + var(--l, 0) * 90ms);
   }
-  .enter-stage {
-    animation: stage-in 1.3s var(--ease-lusion) both;
-    animation-delay: 180ms;
-  }
   /* The entrance waits, paused on its first frame, until the page is ready: after the
      preloader on a first visit, or once a page transition starts to uncover. The head
      script adds .js, so without scripts nothing waits. */
-  :root.js:not(.is-ready) :is(.enter, .enter-lines .ln > span, .enter-stage),
-  :root.pt-active :is(.enter, .enter-lines .ln > span, .enter-stage) {
+  :root.js:not(.is-ready) :is(.enter, .enter-lines .ln > span),
+  :root.pt-active :is(.enter, .enter-lines .ln > span) {
     animation-play-state: paused;
   }
 
@@ -264,28 +336,20 @@ body {
   }
 }
 
-/* ---------- Scroll reveals (armed by <Reveal> only below the fold) ---------- */
+/* ---------- Scroll reveals for text (come and go) ---------- */
 [data-reveal] {
   --t: calc(var(--d, 0) * 90ms);
 }
 [data-reveal="up"] {
   transition:
-    opacity 0.8s var(--ease-lusion) var(--t),
-    transform 1s var(--ease-lusion) var(--t);
+    opacity 0.9s var(--ease-fluid) var(--t),
+    transform 1.1s var(--ease-fluid) var(--t),
+    filter 0.9s var(--ease-fluid) var(--t);
 }
 [data-reveal="up"][data-armed]:not([data-revealed]) {
   opacity: 0;
   transform: translateY(2.5rem);
-}
-[data-reveal="tilt"] {
-  transform-origin: 0% 100%;
-  transition:
-    opacity 0.7s var(--ease-lusion-io) var(--t),
-    transform 1.1s var(--ease-lusion) var(--t);
-}
-[data-reveal="tilt"][data-armed]:not([data-revealed]) {
-  opacity: 0;
-  transform: translate3d(0, 6rem, 0) rotate(3.5deg);
+  filter: blur(8px);
 }
 [data-reveal="lines"] .ln > span {
   transition: transform 1.1s var(--ease-lusion) calc(var(--t) + var(--l, 0) * 90ms);
@@ -293,15 +357,126 @@ body {
 [data-reveal="lines"][data-armed]:not([data-revealed]) .ln > span {
   transform: translateY(110%);
 }
-/* Leaving through the top: the reverse movement, so elements come and go. */
 [data-reveal="up"][data-left]:not([data-revealed]) {
   transform: translateY(-2.5rem);
 }
-[data-reveal="tilt"][data-left]:not([data-revealed]) {
-  transform: translate3d(0, -4rem, 0) rotate(-3deg);
-}
 [data-reveal="lines"][data-left]:not([data-revealed]) .ln > span {
   transform: translateY(-110%);
+}
+
+/* Fluid items: positioned every frame by <Fluid> from their place on screen. */
+[data-fluid] {
+  will-change: transform, opacity;
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Screen-edge modifiers ---------- */
+/* Progressive blur at the top and bottom edges: stacked blurs, each masked a little
+   further in, so content melts away under the header and the progress bar. */
+.edge-blur {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.edge-blur > div {
+  position: absolute;
+  inset: 0;
+}
+.edge-blur.top {
+  top: 0;
+  height: 7rem;
+}
+.edge-blur.bottom {
+  bottom: 0;
+  height: 6rem;
+}
+.edge-blur > div:nth-child(1) {
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+.edge-blur > div:nth-child(2) {
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.edge-blur > div:nth-child(3) {
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.edge-blur.top > div:nth-child(1) {
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+.edge-blur.top > div:nth-child(2) {
+  mask-image: linear-gradient(to bottom, #000 25%, transparent 70%);
+}
+.edge-blur.top > div:nth-child(3) {
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 45%);
+}
+.edge-blur.bottom > div:nth-child(1) {
+  mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+}
+.edge-blur.bottom > div:nth-child(2) {
+  mask-image: linear-gradient(to top, #000 25%, transparent 70%);
+}
+.edge-blur.bottom > div:nth-child(3) {
+  mask-image: linear-gradient(to top, #000 0%, transparent 45%);
+}
+.edge-blur.top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(5 6 10 / 0.75), transparent);
+}
+.edge-blur.bottom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(5 6 10 / 0.7), transparent);
+}
+
+/* Film grain over everything, very faint. */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Glass ring that trails the pointer (desktop only). */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
+  border-radius: 999px;
+  pointer-events: none;
+  --lg-blur: 4px;
+  --lg-sheen: 0.8;
+  --lg-spot: 30px;
+  transition:
+    width 0.45s var(--ease-fluid),
+    height 0.45s var(--ease-fluid),
+    margin 0.45s var(--ease-fluid),
+    opacity 0.3s;
+}
+.cursor-ring.is-active {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
 }
 
 /* ---------- Preloader: two nodes connect, the counter runs, the mark flies to the logo ---------- */
@@ -311,8 +486,8 @@ body {
   z-index: 100;
   display: grid;
   place-items: center;
-  background-color: var(--color-canvas);
-  background-image: radial-gradient(circle, rgba(11, 11, 15, 0.13) 1px, transparent 1.4px);
+  background-color: var(--color-void);
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.08) 1px, transparent 1.4px);
   background-size: 18px 18px;
   color: var(--color-ink);
   /* Fallback: disappears on its own even if scripts never run. */
@@ -335,6 +510,7 @@ body {
 .pv-mark {
   width: clamp(5rem, 9vw, 8rem);
   overflow: visible;
+  filter: drop-shadow(0 0 18px rgb(91 143 240 / 0.45));
 }
 .pv-node {
   transform-box: fill-box;
@@ -358,19 +534,20 @@ body {
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   direction: ltr;
+  color: var(--color-muted);
   transition: opacity 0.4s;
 }
 .pv-meta .pv-track {
   position: relative;
   width: 7rem;
   height: 1px;
-  background: rgba(11, 11, 15, 0.15);
+  background: rgb(255 255 255 / 0.15);
   overflow: hidden;
 }
 .pv-meta .pv-track > span {
   position: absolute;
   inset: 0;
-  background: var(--color-accent);
+  background: var(--color-accent-bright);
   transform-origin: 0 50%;
   transform: scaleX(var(--p, 0));
 }
@@ -391,7 +568,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: #000;
+  background: #020305;
   color: #fff;
   pointer-events: none;
   clip-path: polygon(140% 0%, 140% 0%, 140% 100%, 120% 100%);
@@ -431,21 +608,39 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .enter,
-  .enter-lines .ln > span,
-  .enter-stage {
+  .enter-lines .ln > span {
     animation: none;
   }
   [data-reveal][data-armed]:not([data-revealed]),
   [data-reveal][data-armed]:not([data-revealed]) .ln > span {
     opacity: 1;
     transform: none;
+    filter: none;
   }
-  #preloader {
+  #preloader,
+  .grain,
+  .cursor-ring {
     display: none;
   }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Users who ask for less transparency get solid surfaces instead of glass. */
+@media (prefers-reduced-transparency: reduce) {
+  .lg,
+  .pill-light,
+  .pill-dark,
+  .pill-accent {
+    background: var(--color-graphite);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .edge-blur > div {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

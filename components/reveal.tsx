@@ -18,7 +18,7 @@ export function Reveal({
   id,
 }: {
   children: ReactNode;
-  variant?: "up" | "tilt" | "lines";
+  variant?: "up" | "lines";
   delay?: number;
   className?: string;
   as?: ElementType;

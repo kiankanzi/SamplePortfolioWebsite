@@ -8,12 +8,11 @@ import { RollText } from "@/components/ui";
 import { nav, site, socials } from "@/lib/content";
 
 const card =
-  "rounded-[0.9rem] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.4,0,0.1,1)] will-change-transform";
+  "lg lg-strong rounded-[1rem] transition-[transform,opacity,filter] duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
 
@@ -23,31 +22,6 @@ export function SiteHeader() {
     setLastPath(pathname);
     setOpen(false);
   }
-
-  // Light text over dark sections ([data-theme="dark"]).
-  useEffect(() => {
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const y = 36;
-      const over = [...document.querySelectorAll<HTMLElement>('[data-theme="dark"]')].some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top <= y && r.bottom >= y;
-      });
-      setDark(over);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(check);
-    };
-    check();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -63,21 +37,20 @@ export function SiteHeader() {
   }, [open]);
 
   const contactHref = pathname === "/" ? "#contact" : "/#contact";
-  const stagger = (i: number) =>
-    ({ transitionDelay: open ? `${i * 70}ms` : `${(2 - i) * 50}ms` }) as CSSProperties;
-  const closed = "translate-y-[7rem] -rotate-[3.5deg] opacity-0";
-  const light = dark && !open;
+  const stagger = (i: number) => ({ transitionDelay: open ? `${i * 70}ms` : `${(2 - i) * 50}ms` }) as CSSProperties;
+  // Closed cards sink, tilt and blur away; opening, they float up into place.
+  const closed = "translate-y-[5rem] -rotate-[3deg] scale-95 opacity-0 blur-sm";
 
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 md:h-20">
           <div className="pointer-events-auto">
-            <Logo inverted={light} header />
+            <Logo header />
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
-            <Link href={contactHref} className="pill pill-dark group enter max-sm:hidden" style={{ "--i": 1 } as CSSProperties}>
+            <Link href={contactHref} className="pill pill-accent group enter max-sm:hidden" style={{ "--i": 1 } as CSSProperties}>
               <span aria-hidden="true" className="pill-arrow">
                 ←
               </span>
@@ -91,16 +64,16 @@ export function SiteHeader() {
               aria-controls="site-menu"
               aria-label={open ? "بستن منو" : "باز کردن منو"}
               onClick={() => setOpen((v) => !v)}
-              className={`pill group enter ${open ? "bg-paper" : "pill-light"}`}
+              className="pill pill-light group enter"
               style={{ "--i": 2 } as CSSProperties}
             >
               <span className="inline-grid overflow-hidden leading-[1.5]" aria-hidden="true">
-                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.1,1)] ${open ? "-translate-y-[105%]" : ""}`}>منو</span>
-                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.1,1)] ${open ? "" : "translate-y-[105%]"}`}>بستن</span>
+                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "-translate-y-[105%]" : ""}`}>منو</span>
+                <span className={`[grid-area:1/1] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "" : "translate-y-[105%]"}`}>بستن</span>
               </span>
               <span
                 aria-hidden="true"
-                className={`flex gap-[0.18em] transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.1,1)] group-hover:rotate-90 ${open ? "rotate-90" : ""}`}
+                className={`flex gap-[0.18em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-90 ${open ? "rotate-90" : ""}`}
               >
                 <span className="size-[0.28em] rounded-full bg-current" />
                 <span className="size-[0.28em] rounded-full bg-current" />
@@ -119,11 +92,7 @@ export function SiteHeader() {
           open ? "" : "pointer-events-none invisible delay-500"
         }`}
       >
-        <nav
-          aria-label="منوی اصلی"
-          className={`${card} bg-paper p-2 shadow-[0_20px_50px_-25px_rgba(11,11,15,0.25)] ${open ? "" : closed}`}
-          style={stagger(0)}
-        >
+        <nav aria-label="منوی اصلی" className={`${card} p-2 ${open ? "" : closed}`} style={stagger(0)}>
           <ul>
             {nav.map((item, i) => {
               const active = pathname === item.href;
@@ -134,11 +103,11 @@ export function SiteHeader() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     tabIndex={open ? 0 : -1}
-                    className="group flex items-center justify-between rounded-full px-4 py-2.5 transition-colors duration-300 hover:bg-surface"
+                    className="group flex items-center justify-between rounded-full px-4 py-2.5 transition-colors duration-300 hover:bg-white/10"
                   >
                     <RollText>{item.label}</RollText>
-                    {active ? <span className="size-1.5 rounded-full bg-ink group-hover:hidden" /> : null}
-                    <span aria-hidden="true" className="hidden text-accent group-hover:inline">
+                    {active ? <span className="size-1.5 rounded-full bg-accent-bright shadow-[0_0_10px_rgb(91_143_240)] group-hover:hidden" /> : null}
+                    <span aria-hidden="true" className="hidden text-accent-bright group-hover:inline">
                       ←
                     </span>
                   </Link>
@@ -148,13 +117,13 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className={`${card} bg-paper p-5 ${open ? "" : closed}`} style={stagger(1)}>
+        <div className={`${card} p-5 ${open ? "" : closed}`} style={stagger(1)}>
           <p className="text-2xl leading-snug font-medium">پروژه‌ای در ذهن دارید؟</p>
           <a
             href={`mailto:${site.email}`}
             dir="ltr"
             tabIndex={open ? 0 : -1}
-            className="mt-3 block text-right text-muted underline decoration-line underline-offset-4 hover:text-ink"
+            className="mt-3 block text-right text-muted underline decoration-white/20 underline-offset-4 hover:text-ink"
           >
             {site.email}
           </a>
@@ -168,8 +137,8 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <div className={`${card} flex items-center justify-between bg-graphite px-5 py-4 text-paper ${open ? "" : closed}`} style={stagger(2)}>
-          <span className="tag text-paper/60">Social</span>
+        <div className={`${card} flex items-center justify-between px-5 py-4 ${open ? "" : closed}`} style={stagger(2)}>
+          <span className="tag text-muted">Social</span>
           <ul className="flex gap-4 text-sm">
             {socials.map((s) => (
               <li key={s.href}>

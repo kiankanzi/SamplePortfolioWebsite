@@ -1,3 +1,4 @@
+import { Fluid } from "@/components/fluid";
 import { Lines, Reveal } from "@/components/reveal";
 import { ScrollPanel } from "@/components/scroll-panel";
 import { ShowMore } from "@/components/show-more";
@@ -12,21 +13,21 @@ const styles: Record<Brand["style"], string> = {
   "fa-light": "font-sans text-xl md:text-2xl font-light",
 };
 
-/* Placeholder wordmarks on a dark panel: swap for the clients' real logo files (SVG) later. */
+/* Placeholder wordmarks on glass tiles over the particle lattice. */
 export function Brands() {
   return (
-    <ScrollPanel tone="ink" dark labelledBy="brands-title">
+    <ScrollPanel tone="glass" world="lattice" navLabel="برندها" labelledBy="brands-title" className="mt-4 md:mt-6">
       <div className="wrap py-16 md:py-32">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <Reveal>
-              <Eyebrow index="02" label="Clients" light />
+              <Eyebrow index="02" label="Clients" />
             </Reveal>
-            <Reveal as="h2" id="brands-title" variant="lines" className="display-l mt-5">
+            <Reveal as="h2" id="brands-title" variant="lines" className="display-l glow mt-5">
               <Lines lines={["با ما کار کرده‌اند"]} />
             </Reveal>
           </div>
-          <Reveal delay={1} className="max-w-xs text-sm leading-7 text-paper/55">
+          <Reveal delay={1} className="max-w-xs text-sm leading-7 text-muted">
             از فروشگاه‌های تازه‌کار تا شرکت‌های فین‌تک.
           </Reveal>
         </div>
@@ -35,13 +36,13 @@ export function Brands() {
           limit={6}
           className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3 md:mt-14 lg:grid-cols-6"
           items={brands.map((b, i) => (
-            <Reveal key={b.name} variant="tilt" delay={i % 6} className="h-full">
-              <div className="group flex h-24 items-center justify-center rounded-[0.9rem] bg-graphite text-paper/45 transition-colors duration-500 hover:bg-accent hover:text-paper md:h-36">
+            <Fluid key={b.name} depth={0.5 + (i % 3) * 0.25} className="h-full">
+              <div className="lg group flex h-24 items-center justify-center rounded-[1rem] text-ink/45 transition-colors duration-500 hover:text-ink md:h-36">
                 <span dir="auto" className={styles[b.style]}>
                   <RollText>{b.name}</RollText>
                 </span>
               </div>
-            </Reveal>
+            </Fluid>
           ))}
         />
       </div>

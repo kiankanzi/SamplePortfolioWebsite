@@ -65,7 +65,7 @@ export function Preloader() {
           { duration: 750, easing: "cubic-bezier(0.35, 0, 0, 1)", fill: "forwards" },
         );
       }
-      el.animate([{ backgroundColor: "#f1f2f6" }, { backgroundColor: "rgba(241,242,246,0)" }], {
+      el.animate([{ backgroundColor: "#05060a" }, { backgroundColor: "rgba(5,6,10,0)" }], {
         duration: 650,
         delay: 150,
         easing: "cubic-bezier(0.4, 0, 0.1, 1)",
@@ -93,7 +93,7 @@ export function Preloader() {
         <svg ref={mark} viewBox="0 0 32 32" fill="none" className="pv-mark">
           <path className="pv-link" pathLength={1} d="M12.5 18.5 19.5 13.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           <circle className="pv-node pv-node-a" cx="9" cy="22" r="5" fill="currentColor" />
-          <circle className="pv-node pv-node-b fill-accent" cx="23" cy="10" r="5" />
+          <circle className="pv-node pv-node-b fill-accent-bright" cx="23" cy="10" r="5" />
         </svg>
         <div className="pv-meta">
           <span>CONNECTING</span>

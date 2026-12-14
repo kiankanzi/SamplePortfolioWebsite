@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
+import { FxLayer } from "@/components/fx-layer";
 import { PageTransition } from "@/components/page-transition";
 import { Preloader } from "@/components/preloader";
+import { ScrollProgress } from "@/components/scroll-progress";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { ParticleWorld } from "@/components/world/particle-world";
 import { site } from "@/lib/content";
 import { headScript } from "@/lib/ready";
 import "./globals.css";
@@ -36,7 +39,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f1f2f6",
+  themeColor: "#05060a",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -49,18 +53,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-svh flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[110] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[110] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-white"
         >
           رفتن به محتوای اصلی
         </a>
+        <ParticleWorld />
         <Preloader />
         <SmoothScroll />
         <PageTransition />
+        <FxLayer />
         <SiteHeader />
-        <main id="main" className="flex-1">
+        <main id="main" className="relative flex-1">
           {children}
         </main>
         <SiteFooter />
+        <ScrollProgress />
       </body>
     </html>
   );
