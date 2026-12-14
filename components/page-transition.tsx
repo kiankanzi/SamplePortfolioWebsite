@@ -2,7 +2,6 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { LogoMark } from "@/components/logo";
 
 /*
   Slanted black wipe between pages (after lusion.co): the layer sweeps in from the
@@ -96,9 +95,13 @@ export function PageTransition() {
 
   return (
     <div id="pt-layer" ref={layer} data-state="idle" aria-hidden="true">
-      <div className="flex flex-col items-center gap-5">
-        <LogoMark className="size-14 text-paper" />
-        <span className="tag text-paper/60">Loading</span>
+      <div className="pt-content flex flex-col items-center gap-5">
+        <svg viewBox="0 0 32 32" fill="none" className="size-14 overflow-visible text-paper">
+          <path className="pt-link" pathLength={1} d="M12.5 18.5 19.5 13.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="9" cy="22" r="5" fill="currentColor" />
+          <circle className="pt-node" cx="23" cy="10" r="5" fill="#3d7be0" />
+        </svg>
+        <span className="tag text-paper/60">Connecting</span>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ const emailRe = /^\S+@\S+\.\S+$/;
 const phoneRe = /^[+\d۰-۹\s()-]{8,}$/;
 
 const field =
-  "mt-2 block w-full rounded-2xl bg-canvas px-4 py-3 text-base outline-none ring-1 ring-transparent transition-[box-shadow,background-color] duration-300 placeholder:text-faint focus:bg-paper focus:ring-accent aria-[invalid=true]:ring-red-500";
+  "mt-2 block w-full rounded-2xl bg-paper px-4 py-3 text-base outline-none ring-1 ring-transparent transition-[box-shadow,background-color] duration-300 placeholder:text-faint focus:ring-accent aria-[invalid=true]:ring-red-500";
 
 export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -49,7 +49,7 @@ export function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div role="status" className="flex min-h-[22rem] flex-col items-center justify-center rounded-[var(--radius-stage)] bg-paper p-8 text-center">
+      <div role="status" className="flex min-h-[22rem] flex-col items-center justify-center rounded-[var(--radius-stage)] bg-canvas p-8 text-center">
         <span className="flex size-12 items-center justify-center rounded-full bg-accent text-xl text-paper">✓</span>
         <h3 className="mt-5 text-xl font-bold">پیام شما رسید</h3>
         <p className="mt-2 text-muted">ظرف یک روز کاری پاسخ می‌دهیم.</p>
@@ -68,7 +68,7 @@ export function ContactForm() {
     <form
       noValidate
       onSubmit={onSubmit}
-      className="rounded-[var(--radius-stage)] bg-paper p-5 md:p-8"
+      className="rounded-[var(--radius-stage)] bg-canvas p-5 md:p-8"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
@@ -104,7 +104,7 @@ export function ContactForm() {
           {projectTypes.map((t, i) => (
             <label key={t} className="cursor-pointer">
               <input type="radio" name="type" value={t} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="inline-flex h-10 items-center rounded-full bg-canvas px-4 text-sm transition-colors duration-300 peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-2 peer-focus-visible:ring-accent hover:bg-surface">
+              <span className="inline-flex h-10 items-center rounded-full bg-paper px-4 text-sm transition-colors duration-300 peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-2 peer-focus-visible:ring-accent hover:bg-surface">
                 {t}
               </span>
             </label>

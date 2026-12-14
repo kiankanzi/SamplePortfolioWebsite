@@ -53,7 +53,7 @@ export function ShowMore({
           className="pill pill-light mt-8 w-full justify-center md:hidden"
         >
           {label}
-          <span className="text-faint">({new Intl.NumberFormat("fa-IR").format(hiddenCount)})</span>
+          <span className="text-faint">({new Intl.NumberFormat("en-US").format(hiddenCount)})</span>
           <span aria-hidden="true" className="text-accent">
             ↓
           </span>

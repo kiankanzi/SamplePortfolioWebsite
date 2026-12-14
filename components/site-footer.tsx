@@ -47,7 +47,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex items-center justify-between border-t border-line pt-5 text-xs text-muted md:mt-10">
-          <p>© ۱۴۰۵ {site.name}</p>
+          <p>© 1405 {site.name}</p>
           <button
             type="button"
             onClick={() => (window.__lenis ? window.__lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: "smooth" }))}

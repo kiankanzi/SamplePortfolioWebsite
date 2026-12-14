@@ -72,8 +72,8 @@ export function SiteHeader() {
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 md:h-20">
-          <div className="enter pointer-events-auto" style={{ "--i": 0 } as CSSProperties}>
-            <Logo inverted={light} />
+          <div className="pointer-events-auto">
+            <Logo inverted={light} header />
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">

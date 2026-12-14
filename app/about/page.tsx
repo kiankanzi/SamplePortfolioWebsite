@@ -25,7 +25,7 @@ export default function AboutPage() {
         <div className="mt-10 grid md:mt-14 md:grid-cols-12">
           <div className="enter md:col-span-5 md:col-start-8" style={order(6)}>
             <p className="statement text-muted">
-              پیوند تیمی کوچک از طراحان و برنامه‌نویسان است که از ۱۳۹۳ برای برندها وب‌سایت می‌سازد. هر پروژه را از
+              پیوند تیمی کوچک از طراحان و برنامه‌نویسان است که از 1393 برای برندها وب‌سایت می‌سازد. هر پروژه را از
               ایده تا انتشار، خودمان جلو می‌بریم.
             </p>
             <PillLink href="/#contact" tone="dark" className="mt-6">

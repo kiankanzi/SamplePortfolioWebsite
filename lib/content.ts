@@ -10,7 +10,7 @@ export const site = {
   description:
     "پیوند استودیوی طراحی و توسعهٔ وب‌سایت است؛ از استراتژی و طراحی تا کدنویسی و انتشار.",
   email: "hello@peyvand.example",
-  phone: "۰۲۱ ۰۰۰۰ ۰۰۰۰",
+  phone: "021 0000 0000",
   address: "تهران، خیابان ولیعصر",
 };
 
@@ -39,7 +39,7 @@ export const stats = [
   { value: 12, suffix: "+", label: "سال تجربه" },
   { value: 180, suffix: "+", label: "پروژهٔ تحویل‌شده" },
   { value: 60, suffix: "+", label: "برند همکار" },
-  { value: 98, suffix: "٪", label: "رضایت مشتری" },
+  { value: 98, suffix: "%", label: "رضایت مشتری" },
 ];
 
 export type Brand = {
@@ -78,7 +78,7 @@ export const projects: Project[] = [
     title: "فروشگاه کاویر",
     summary: "فروشگاه اینترنتی صنایع‌دستی با پرداخت آنلاین و مدیریت موجودی",
     category: "فروشگاه اینترنتی",
-    year: "۱۴۰۴",
+    year: "1404",
     stack: "Next.js · Shopify",
     mock: "shop",
   },
@@ -87,7 +87,7 @@ export const projects: Project[] = [
     title: "نوا‌پی",
     summary: "سایت معرفی و داشبورد مشتریان برای یک سرویس پرداخت",
     category: "نرم‌افزار و فین‌تک",
-    year: "۱۴۰۴",
+    year: "1404",
     stack: "React · Node.js",
     mock: "dashboard",
   },
@@ -96,7 +96,7 @@ export const projects: Project[] = [
     title: "کلینیک آرا",
     summary: "وب‌سایت کلینیک دندان‌پزشکی با نوبت‌دهی آنلاین",
     category: "سلامت",
-    year: "۱۴۰۳",
+    year: "1403",
     stack: "Next.js · Sanity",
     mock: "clinic",
   },
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     title: "مجلهٔ سپهر",
     summary: "مجلهٔ آنلاین با سیستم انتشار مقاله برای تیم تحریریه",
     category: "رسانه",
-    year: "۱۴۰۳",
+    year: "1403",
     stack: "Next.js · Strapi",
     mock: "magazine",
   },
@@ -119,5 +119,21 @@ export const process = [
   { title: "ساخت", text: "سایت را سریع، دقیق و آمادهٔ رشد کدنویسی و منتشر می‌کنیم." },
 ];
 
-export const manifesto =
-  "ما وب‌سایت را مثل یک محصول می‌سازیم؛ سریع، دقیق و آمادهٔ رشد. هر خط کد در خدمت برند شماست.";
+/* The three project steps shown in the 3D approach section. */
+export const steps = [
+  {
+    label: "Submission",
+    title: "ثبت درخواست",
+    text: "فرم را پر می‌کنید؛ ظرف یک روز کاری جلسهٔ آشنایی را می‌گذاریم و دامنهٔ کار را روشن می‌کنیم.",
+  },
+  {
+    label: "First draft approval",
+    title: "تأیید طرح اولیه",
+    text: "طرح اولیهٔ صفحه‌ها را می‌بینید، نظر می‌دهید و تأیید می‌کنید؛ تغییرها همین‌جا اعمال می‌شوند.",
+  },
+  {
+    label: "Final build complete",
+    title: "تحویل نهایی",
+    text: "سایت با جلوه‌های سه‌بعدی و انیمیشن ساخته، آزمایش و روی دامنهٔ شما منتشر می‌شود.",
+  },
+];

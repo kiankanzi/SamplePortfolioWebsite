@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "پروژه‌های طراحی و توسعهٔ وب‌سایت استودیو پیوند.",
 };
 
-const fa = new Intl.NumberFormat("fa-IR");
+const en = new Intl.NumberFormat("en-US");
 
 export default function ProjectsPage() {
   return (
@@ -23,7 +23,7 @@ export default function ProjectsPage() {
           <Lines lines={["نمونه کارها"]} />
         </h1>
         <div className="enter flex flex-col items-center gap-2 pt-[1vw]" style={{ "--i": 5 } as CSSProperties}>
-          <span className="text-[clamp(1.25rem,2vw,2.25rem)]">{fa.format(projects.length)}</span>
+          <span className="text-[clamp(1.25rem,2vw,2.25rem)]">{en.format(projects.length)}</span>
           <span aria-hidden="true" className="text-[clamp(1.5rem,3vw,3.25rem)] leading-none font-light">
             ↙
           </span>

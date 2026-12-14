@@ -41,7 +41,7 @@ function Dashboard() {
     <div className="grid h-full grid-cols-[1fr_3.5rem] gap-3 p-4">
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-3 gap-2">
-          {["۴۸٫۲M", "۱۲٬۴۰۸", "۹۹٫۹٪"].map((v) => (
+          {["48.2M", "12,408", "99.9%"].map((v) => (
             <div key={v} className="rounded-lg border border-line bg-paper p-2">
               <Bar w="50%" />
               <span className="mt-1.5 block text-[0.7rem] font-black">{v}</span>

@@ -58,7 +58,7 @@ function slerp(a: Vec, b: Vec, t: number): Vec {
 
 type Arc = { from: number; to: number; pts: Vec[]; born: number; dur: number };
 
-export function HeroGlobe({ className = "" }: { className?: string }) {
+export function HeroGlobe({ className = "", intensity = 1 }: { className?: string; intensity?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -170,7 +170,7 @@ export function HeroGlobe({ className = "" }: { className?: string }) {
 
       // Land dots, batched into depth buckets so each bucket is one fill.
       const buckets: Path2D[] = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
-      const alphas = [0.07, 0.28, 0.55, 0.85];
+      const alphas = [0.07, 0.28, 0.55, 0.85].map((a) => a * intensity);
       const c = Math.cos(rot);
       const s = Math.sin(rot);
       const ct = Math.cos(tilt);
@@ -377,7 +377,7 @@ export function HeroGlobe({ className = "" }: { className?: string }) {
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
     };
-  }, []);
+  }, [intensity]);
 
   return (
     <canvas

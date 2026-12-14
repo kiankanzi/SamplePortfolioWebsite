@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const fa = new Intl.NumberFormat("fa-IR");
+const en = new Intl.NumberFormat("en-US");
 
-/* Counts up once when it scrolls into view; shows the final number without JS or under reduced motion. */
+/*
+  Counts up each time it scrolls into view (and resets when it leaves), in English digits.
+  Shows the final number without scripts or under reduced motion.
+*/
 export function CountUp({ value, duration = 1400 }: { value: number; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [shown, setShown] = useState(value);
@@ -16,18 +19,20 @@ export function CountUp({ value, duration = 1400 }: { value: number; duration?: 
     let raf = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
+        cancelAnimationFrame(raf);
+        if (!entry.isIntersecting) {
+          setShown(0);
+          return;
+        }
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
           setShown(Math.round(value * (1 - Math.pow(1 - t, 3))));
           if (t < 1) raf = requestAnimationFrame(tick);
         };
-        setShown(0);
         raf = requestAnimationFrame(tick);
       },
-      { threshold: 0.6 },
+      { threshold: 0.5 },
     );
     io.observe(el);
     return () => {
@@ -38,7 +43,7 @@ export function CountUp({ value, duration = 1400 }: { value: number; duration?: 
 
   return (
     <span ref={ref} className="tabular-nums">
-      {fa.format(shown)}
+      {en.format(shown)}
     </span>
   );
 }

@@ -293,16 +293,30 @@ body {
 [data-reveal="lines"][data-armed]:not([data-revealed]) .ln > span {
   transform: translateY(110%);
 }
+/* Leaving through the top: the reverse movement, so elements come and go. */
+[data-reveal="up"][data-left]:not([data-revealed]) {
+  transform: translateY(-2.5rem);
+}
+[data-reveal="tilt"][data-left]:not([data-revealed]) {
+  transform: translate3d(0, -4rem, 0) rotate(-3deg);
+}
+[data-reveal="lines"][data-left]:not([data-revealed]) .ln > span {
+  transform: translateY(-110%);
+}
 
-/* ---------- Preloader ---------- */
+/* ---------- Preloader: two nodes connect, the counter runs, the mark flies to the logo ---------- */
 #preloader {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #000;
-  color: #fff;
+  display: grid;
+  place-items: center;
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(circle, rgba(11, 11, 15, 0.13) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  color: var(--color-ink);
   /* Fallback: disappears on its own even if scripts never run. */
-  animation: pv-fallback 0s linear 4s forwards;
+  animation: pv-fallback 0s linear 3s forwards;
 }
 :root.pv-seen #preloader {
   display: none;
@@ -312,61 +326,63 @@ body {
     visibility: hidden;
   }
 }
-.pv-bar {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 4.5rem;
-  height: 0.5rem;
-  translate: -50% -50%;
-  background: #3a3a3f;
-  overflow: hidden;
-  transition: opacity 0.3s;
-}
-.pv-bar > span {
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  transform-origin: 100% 50%; /* fills from the right: reading direction */
-  transform: scaleX(var(--p, 0));
-}
-.pv-count {
-  position: absolute;
-  bottom: 1.25rem;
-  right: 1.5rem;
-  display: flex;
-  font-size: clamp(3rem, 7vw, 6.5rem);
-  line-height: 1;
-  font-weight: 400;
-  direction: ltr;
-}
-.pv-digit {
-  height: 1em;
-  overflow: hidden;
-}
-.pv-digit > span {
+.pv-stack {
   display: flex;
   flex-direction: column;
-  transition: transform 0.45s var(--ease-lusion-io);
-  transform: translateY(calc(var(--v, 0) * -1em));
+  align-items: center;
+  gap: 1.75rem;
 }
 .pv-mark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 4.5rem;
-  translate: -50% -50%;
-  opacity: 0;
-  transform: scale(0.6) rotate(-20deg);
-  transition:
-    opacity 0.3s,
-    transform 0.6s var(--ease-lusion);
+  width: clamp(5rem, 9vw, 8rem);
+  overflow: visible;
 }
-#preloader.is-mark .pv-mark {
-  opacity: 1;
+.pv-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#preloader.is-a .pv-node-a,
+#preloader.is-b .pv-node-b {
   transform: none;
 }
-#preloader.is-mark .pv-bar {
+.pv-link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p, 0));
+}
+.pv-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  direction: ltr;
+  transition: opacity 0.4s;
+}
+.pv-meta .pv-track {
+  position: relative;
+  width: 7rem;
+  height: 1px;
+  background: rgba(11, 11, 15, 0.15);
+  overflow: hidden;
+}
+.pv-meta .pv-track > span {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+}
+.pv-num {
+  width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#preloader.is-done .pv-meta {
+  opacity: 0;
+}
+:root.pv-flying [data-header-logo] {
   opacity: 0;
 }
 
@@ -385,6 +401,32 @@ body {
 #pt-layer[data-state="cover"],
 #pt-layer[data-state="hold"] {
   pointer-events: auto;
+}
+/* While covering, the mark connects: the link draws and the second node lights up. */
+#pt-layer .pt-link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+#pt-layer .pt-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+#pt-layer:is([data-state="cover"], [data-state="hold"], [data-state="uncover"]) .pt-link {
+  animation: pt-draw 0.5s 0.25s cubic-bezier(0.4, 0, 0.1, 1) forwards;
+}
+#pt-layer:is([data-state="cover"], [data-state="hold"], [data-state="uncover"]) .pt-node {
+  animation: pt-pop 0.5s 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes pt-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pt-pop {
+  to {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
