@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/*
+  Palette: white ground, near-black ink, one purple accent.
+  Every colour on the site comes from these tokens.
+*/
+@theme {
+  --color-paper: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-line: #e6e6ea;
+  --color-ink: #0b0b0f;
+  --color-muted: #63636e;
+  --color-faint: #9a9aa5;
+  --color-accent: #6b3bf5;
+  --color-accent-strong: #5527e0;
+  --color-accent-soft: #efe9ff;
+
+  --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Shared page width: the same edges on both sides of every section. */
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 3rem;
+  }
+}
+
+/* Small monospace label used for the "code" layer of the design. */
+@utility tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: right; /* Latin labels still hug the RTL page's start edge */
+}
+
+/* Hero entrance: runs once on load. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.enter {
+  animation: enter 0.9s var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .enter {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
