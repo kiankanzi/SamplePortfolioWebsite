@@ -17,8 +17,10 @@ export function Preloader() {
     const el = ref.current;
     const root = document.documentElement;
     if (!el) return;
+    // The loader hides itself rather than leaving the page: React owns this element, and
+    // removing it behind React's back breaks the next render of the layout (a language switch).
     if (root.classList.contains("pv-seen")) {
-      el.remove();
+      el.hidden = true;
       return;
     }
 
@@ -26,7 +28,8 @@ export function Preloader() {
     const timers: number[] = [];
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
     let raf = 0;
-    const DURATION = 1600;
+    // Kept short: the loader is a brand moment, not a wait (about 1.6 s from start to lift).
+    const DURATION = 1000;
     let start = 0;
 
     const tick = (now: number) => {
@@ -43,15 +46,15 @@ export function Preloader() {
     later(() => {
       start = performance.now();
       raf = requestAnimationFrame(tick);
-    }, 260);
+    }, 160);
 
     const finish = () => {
       el.classList.add("is-b");
-      later(() => el.classList.add("is-done"), 320);
+      later(() => el.classList.add("is-done"), 240);
       // The page turns ready a moment before the curtain lifts, so its entrance is already
       // moving underneath and the two overlap instead of leaving an empty beat.
-      later(() => root.classList.add("is-ready"), 340);
-      later(fly, 520);
+      later(() => root.classList.add("is-ready"), 250);
+      later(fly, 420);
     };
 
     const fly = () => {
@@ -79,7 +82,7 @@ export function Preloader() {
       el.style.pointerEvents = "none";
       later(() => {
         root.classList.remove("pv-flying");
-        el.remove();
+        el.hidden = true;
       }, 760);
     };
 

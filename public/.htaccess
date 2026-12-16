@@ -1,0 +1,75 @@
+# Ravand · روند: Apache rules for the static export on cPanel hosting.
+# Persian pages are built under /fa/ but served at the plain URLs (/, /about/, ...);
+# English stays under /en/. The contact form posts to /api/contact.php.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html index.php
+AddDefaultCharset UTF-8
+AddType text/plain .txt
+AddCharset UTF-8 .html .txt .css .js .json
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. HTTPS and the bare domain (local test servers are left alone).
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # 2. /fa/... is where the Persian pages are stored, not their address: send visitors
+  #    who type it to the plain URL.
+  RewriteCond %{THE_REQUEST} \s/fa(/[^\s?]*)?[\s?]
+  RewriteRule ^fa/?(.*)$ /$1 [R=301,L]
+
+  # 3. Page addresses end with a slash, as the export is laid out. Files, the API and
+  #    /.well-known (used by cPanel's AutoSSL) are left as they are.
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]+$
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteCond %{REQUEST_URI} !^/(_next|api|\.well-known)/
+  RewriteRule ^(.*)$ /$1/ [R=301,L]
+
+  # 4. Persian: anything that is not English, a build asset or the API is served from
+  #    /fa/ when that file or folder exists (pages and the router's .txt data files).
+  RewriteCond %{REQUEST_URI} !^/(en|fa|_next|api|\.well-known)(/|$)
+  RewriteCond %{DOCUMENT_ROOT}/fa%{REQUEST_URI} -f [OR]
+  RewriteCond %{DOCUMENT_ROOT}/fa%{REQUEST_URI} -d
+  RewriteRule ^(.*)$ fa/$1 [L]
+</IfModule>
+
+# Missing pages get the site's own "not found" page, in the right language.
+ErrorDocument 404 /fa/missing/index.html
+<If "%{REQUEST_URI} =~ m#^/en(/|$)#">
+  ErrorDocument 404 /en/missing/index.html
+</If>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+  # Build assets have content hashes in their names: cache them for a year.
+  <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # The form endpoint is never cached.
+  <ElseIf "%{REQUEST_URI} =~ m#^/api/#">
+    Header set Cache-Control "no-store"
+  </ElseIf>
+  # Pages and the router's data files: always check for a newer deploy.
+  <ElseIf "%{REQUEST_URI} =~ m#(/|\.html|\.txt)$#">
+    Header set Cache-Control "no-cache"
+  </ElseIf>
+  <Else>
+    Header set Cache-Control "public, max-age=86400"
+  </Else>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>

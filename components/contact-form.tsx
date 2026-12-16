@@ -35,10 +35,11 @@ export function ContactForm() {
 
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
+      // Handled by public/api/contact.php on the PHP host.
+      const res = await fetch("/api/contact.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, lang: t.locale }),
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus("sent");

@@ -31,18 +31,14 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-/*
-  Absolute origin for canonical and language links: SITE_URL when set (for a custom
-  domain), otherwise the production URL Vercel provides, otherwise local.
-*/
-const siteUrl =
-  process.env.SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+/* Absolute origin for canonical and language links (override with SITE_URL at build time). */
+const siteUrl = process.env.SITE_URL ?? "https://ravand.dev";
 
-/* Both languages are prerendered: Persian at the root (/), English under /en. */
+/* Both languages are prerendered: Persian at the root (/), English under /en. No others. */
 export async function generateStaticParams() {
   return locales.map((l) => ({ lang: l }));
 }
+export const dynamicParams = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = getContent(await lang());

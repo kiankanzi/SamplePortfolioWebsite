@@ -748,7 +748,8 @@ body {
   /* Fallback: disappears on its own even if scripts never run. */
   animation: pv-fallback 0s linear 3s forwards;
 }
-:root.pv-seen #preloader {
+:root.pv-seen #preloader,
+#preloader[hidden] {
   display: none;
 }
 @keyframes pv-fallback {

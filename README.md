@@ -41,7 +41,8 @@ that expand as glass sheets, text reveals that come and go. Everything respects
 
 - **Persian** (default, right to left) lives at the plain URLs: `/`, `/about`, `/projects`,
   `/contact`. **English** (left to right) lives under `/en`. Both are prerendered from
-  `app/[lang]`; `proxy.ts` rewrites the plain URLs to `lang=fa` and redirects `/fa/…`.
+  `app/[lang]` into `out/fa/` and `out/en/`; `public/.htaccess` serves `out/fa/` at the plain
+  URLs and redirects `/fa/…` (see Hosting).
 - All copy is in `lib/content.ts`, one dictionary per language (`fa`, `en`) with the same
   shape. Server components read it with `getT()` (`lib/i18n-server.ts`, via
   `next/root-params`); client components with `useT()` (`components/i18n.tsx`). Link with
@@ -65,33 +66,50 @@ that expand as glass sheets, text reveals that come and go. Everything respects
   time), never mid-scroll.
 - **Entrance**: the first screen starts arriving while the loader's last frame is still up,
   with an easing that moves from the first frame, so there is no empty beat in between.
-- **Canonical and language links** are absolute. They use `SITE_URL` when set (a custom
-  domain, such as `https://example.com`), otherwise Vercel's production URL.
+- **Canonical and language links** are absolute, on `https://ravand.dev` (set `SITE_URL`
+  at build time to use another address).
 
-## Contact form email
+## Hosting (cPanel: Apache, PHP, MySQL)
 
-`app/api/contact/route.ts` emails each enquiry to `support@ravand.dev` through an SMTP
-mailbox. Set these in the host's environment settings (on Vercel: Project, Settings,
-Environment Variables); never commit them:
+The site is a static export (`output: "export"` in `next.config.ts`) served by Apache, with
+a small PHP endpoint for the contact form.
 
-| Variable | Example | Notes |
-| --- | --- | --- |
-| `SMTP_HOST` | `mail.ravand.dev` | cPanel: Email Accounts, Connect Devices |
-| `SMTP_PORT` | `465` | 465 (SSL, default) or 587 (STARTTLS) |
-| `SMTP_USER` | `no-reply@ravand.dev` | the mailbox that sends |
-| `SMTP_PASS` | (secret) | that mailbox's password |
-| `CONTACT_TO` | `support@ravand.dev` | optional; where enquiries go |
-| `CONTACT_FROM` | `no-reply@ravand.dev` | optional; defaults to `SMTP_USER` |
+**Build:** `npm run build` writes the whole site to `out/` (HTML, assets, `.htaccess`,
+`api/contact.php`). Upload the **contents** of `out/` to `public_html/` (including the
+hidden `.htaccess`), replacing the previous files.
 
-The visitor's email (if they gave one) is the reply-to address. A hidden honeypot field
-drops bot submissions. Without `SMTP_HOST`, production answers 503 and the form shows
-"not sent", so no enquiry is silently lost.
+**`public/.htaccess`** (copied into `out/`):
+- HTTPS and the bare domain (`www.` redirects).
+- Persian pages live in `out/fa/` but are served at the plain URLs (`/`, `/about/`); `/fa/…`
+  redirects there. English stays under `/en/`. Page addresses end with a slash.
+- Unknown addresses get the site's own "not found" page (`/fa/missing/`, `/en/missing/`).
+- Year-long caching for hashed build files, no-cache for pages, gzip, security headers.
+- `/.well-known/` is left alone, so cPanel's AutoSSL can issue the certificate.
+
+**Contact form:** `public/api/contact.php` (PHP 7.4+, PDO MySQL, mbstring) validates each
+enquiry, saves it to the `enquiries` table (created on first use) and emails it to
+`support@ravand.dev` with PHP's `mail()`; the visitor's email is the reply-to. A hidden
+honeypot field drops bots, and one visitor can send 5 enquiries an hour. If the database
+is down the enquiry is still emailed; if mail fails it is still saved; only when both fail
+does the visitor see "not sent".
+
+**Settings:** copy `deploy/ravand-config.sample.php` to your cPanel home folder, one level
+**above** `public_html`, as `ravand-config.php`, and fill in the database name, user and
+password (cPanel > MySQL Database Wizard) and the salt. It is never inside the website, so
+it can't be downloaded. Create `support@ravand.dev` and `no-reply@ravand.dev` in cPanel >
+Email Accounts.
+
+**Local development:** `npm run dev` runs the pages; the form needs the PHP host (or any
+Apache + PHP + MySQL setup serving `out/`), so in development it shows "not sent".
 
 ## Structure
 
 - `app/[lang]/page.tsx`: homepage (hero, stats, brands, sample projects, approach, contact)
 - `app/[lang]/about`, `app/[lang]/projects`, `app/[lang]/contact`: the other pages
-- `app/api/contact/route.ts`: receives the contact form and emails it (see Contact form email)
+- `public/api/contact.php`: the contact form endpoint (see Hosting)
+- `public/.htaccess`: Apache routing, caching and security headers (see Hosting)
+- `deploy/ravand-config.sample.php`: settings template for the form (kept outside `public_html`)
+- `app/[lang]/missing/`: the "page not found" page Apache serves for unknown addresses
 - `components/world/`: the particle world behind every page
 - `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes in the hero
 - `components/preloader.tsx`, `components/page-transition.tsx`, `components/smooth-scroll.tsx`: load, page-change and scroll motion

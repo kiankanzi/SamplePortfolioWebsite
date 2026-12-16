@@ -209,6 +209,11 @@ const fa = {
     sentText: "ظرف یک روز کاری پاسخ می‌دهیم",
     again: "ارسال پیام دیگر",
   },
+  notFound: {
+    title: "این صفحه پیدا نشد",
+    lines: ["این صفحه", "پیدا نشد"],
+    text: "نشانی را بررسی کنید یا از صفحه‌ی اصلی ادامه دهید.",
+  },
   about: {
     nav: "درباره‌ی ما",
     lines: ["طراحی، انیمیشن", "و کد در یک تیم"],
@@ -394,6 +399,11 @@ const en: Content = {
     sentTitle: "Message received",
     sentText: "We'll reply within one working day.",
     again: "Send another",
+  },
+  notFound: {
+    title: "Page not found",
+    lines: ["This page", "doesn’t exist"],
+    text: "Check the address, or carry on from the home page.",
   },
   about: {
     nav: "About",
