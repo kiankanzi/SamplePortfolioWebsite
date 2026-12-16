@@ -68,11 +68,30 @@ that expand as glass sheets, text reveals that come and go. Everything respects
 - **Canonical and language links** are absolute. They use `SITE_URL` when set (a custom
   domain, such as `https://example.com`), otherwise Vercel's production URL.
 
+## Contact form email
+
+`app/api/contact/route.ts` emails each enquiry to `support@ravand.dev` through an SMTP
+mailbox. Set these in the host's environment settings (on Vercel: Project, Settings,
+Environment Variables); never commit them:
+
+| Variable | Example | Notes |
+| --- | --- | --- |
+| `SMTP_HOST` | `mail.ravand.dev` | cPanel: Email Accounts, Connect Devices |
+| `SMTP_PORT` | `465` | 465 (SSL, default) or 587 (STARTTLS) |
+| `SMTP_USER` | `no-reply@ravand.dev` | the mailbox that sends |
+| `SMTP_PASS` | (secret) | that mailbox's password |
+| `CONTACT_TO` | `support@ravand.dev` | optional; where enquiries go |
+| `CONTACT_FROM` | `no-reply@ravand.dev` | optional; defaults to `SMTP_USER` |
+
+The visitor's email (if they gave one) is the reply-to address. A hidden honeypot field
+drops bot submissions. Without `SMTP_HOST`, production answers 503 and the form shows
+"not sent", so no enquiry is silently lost.
+
 ## Structure
 
 - `app/[lang]/page.tsx`: homepage (hero, stats, brands, sample projects, approach, contact)
 - `app/[lang]/about`, `app/[lang]/projects`, `app/[lang]/contact`: the other pages
-- `app/api/contact/route.ts`: receives the contact form (validates and logs; not yet connected to email)
+- `app/api/contact/route.ts`: receives the contact form and emails it (see Contact form email)
 - `components/world/`: the particle world behind every page
 - `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes in the hero
 - `components/preloader.tsx`, `components/page-transition.tsx`, `components/smooth-scroll.tsx`: load, page-change and scroll motion
@@ -87,4 +106,3 @@ that expand as glass sheets, text reveals that come and go. Everything respects
 - Statistics, client brands and projects in `lib/content.ts` (in both languages)
 - Project thumbnails (CSS mock-ups in `components/project-mock.tsx`)
 - Contact email, phone and address
-- Contact form delivery (connect an email or CRM service in `app/api/contact/route.ts`)

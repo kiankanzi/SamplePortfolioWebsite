@@ -72,6 +72,13 @@ export function ContactForm() {
       onSubmit={onSubmit}
       className="lg lg-strong rounded-[var(--radius-stage)] p-5 md:p-8"
     >
+      {/* Hidden from people, screen readers and the keyboard; bots fill it in and the server drops them. */}
+      <div aria-hidden="true" className="sr-only">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="text-sm font-medium">{f.name}</span>
