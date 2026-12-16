@@ -61,6 +61,12 @@ html {
   background: var(--color-void);
 }
 
+/* Disable text selection across every page and component. */
+* {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* Only the root paints the void, so the particle world (a fixed layer below the
    content) shows through the body. */
 body {

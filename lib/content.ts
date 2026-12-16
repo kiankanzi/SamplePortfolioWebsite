@@ -7,7 +7,8 @@
 export const locales = ["fa", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "fa";
-export const isLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
+export const isLocale = (v: string): v is Locale =>
+  (locales as readonly string[]).includes(v);
 
 export type Brand = {
   name: string;
@@ -47,17 +48,30 @@ const fa = {
   arrow: "←",
   site: {
     name: "روند",
-    description: "«روند» استودیوی طراحی و ساخت وب‌سایت است. از استراتژی و طراحی تا کدنویسی و انتشار، همه‌ی کار را خودمان انجام می‌دهیم.",
+    description:
+      "«روند» استودیوی طراحی و ساخت وب‌سایت است. از استراتژی و طراحی تا کدنویسی و انتشار، همه‌ی کار را خودمان انجام می‌دهیم.",
     email: "support@ravand.dev",
-    phone: "021 0000 0000",
+    phone: "0912 279 8088",
     address: "تهران، خیابان ولیعصر",
     rights: "© 1405 روند",
   },
   meta: {
     title: "روند | طراحی و ساخت وب‌سایت",
-    about: { title: "درباره‌ی ما", description: "«روند» تیمی کوچک از طراحان و برنامه‌نویسان است که از 1393 برای برندها وب‌سایت می‌سازد." },
-    projects: { title: "نمونه‌کارها", description: "چند پروژه‌ی اخیر «روند»، از فروشگاه اینترنتی تا سایت کلینیک و مجله‌ی آنلاین" },
-    contact: { title: "تماس با ما", description: "درباره‌ی پروژه‌تان برای ما بنویسید. ظرف یک روز کاری پاسخ می‌دهیم." },
+    about: {
+      title: "درباره‌ی ما",
+      description:
+        "«روند» تیمی کوچک از طراحان و برنامه‌نویسان است که از 1400 برای برندها وب‌سایت می‌سازد.",
+    },
+    projects: {
+      title: "نمونه‌کارها",
+      description:
+        "چند پروژه‌ی اخیر «روند»، از فروشگاه اینترنتی تا سایت کلینیک و مجله‌ی آنلاین",
+    },
+    contact: {
+      title: "تماس با ما",
+      description:
+        "درباره‌ی پروژه‌تان برای ما بنویسید. ظرف یک روز کاری پاسخ می‌دهیم.",
+    },
   },
   nav: [
     { href: "/", label: "خانه" },
@@ -75,7 +89,7 @@ const fa = {
   socials: [
     { href: "https://instagram.com", label: "اینستاگرام" },
     { href: "https://linkedin.com", label: "لینکدین" },
-    { href: "https://t.me", label: "تلگرام" },
+    { href: "https://t.me/+989122798088", label: "تلگرام" },
   ],
   ui: {
     skip: "رفتن به محتوای اصلی",
@@ -110,17 +124,22 @@ const fa = {
   stats: {
     nav: "آمار",
     srTitle: "«روند» در یک نگاه",
-    intro: "از 1393 طراحی، انیمیشن و کد را کنار هم می‌گذاریم تا سایت شما هم دیده شود و ",
+    intro:
+      "از 1400 طراحی، انیمیشن و کد را کنار هم می‌گذاریم تا سایت شما هم دیده شود و ",
     introAccent: "هم نتیجه بدهد.",
     approach: "مراحل همکاری",
     items: [
-      { value: 12, suffix: "+", label: "سال تجربه" },
-      { value: 180, suffix: "+", label: "پروژه‌ی تحویل‌شده" },
-      { value: 60, suffix: "+", label: "برند همکار" },
+      { value: 5, suffix: "+", label: "سال تجربه" },
+      { value: 60, suffix: "+", label: "پروژه‌ی تحویل‌شده" },
+      { value: 20, suffix: "+", label: "برند همکار" },
       { value: 98, suffix: "%", label: "رضایت مشتری" },
     ],
   },
-  brandsSection: { nav: "برندها", title: "با ما کار کرده‌اند", note: "از فروشگاه‌های نوپا تا شرکت‌های فین‌تک" },
+  brandsSection: {
+    nav: "برندها",
+    title: "با ما کار کرده‌اند",
+    note: "از فروشگاه‌های نوپا تا شرکت‌های فین‌تک",
+  },
   work: {
     nav: "نمونه‌کارها",
     title: "نمونه‌کارها",
@@ -218,14 +237,23 @@ const fa = {
     nav: "درباره‌ی ما",
     lines: ["طراحی، انیمیشن", "و کد در یک تیم"],
     statement:
-      "«روند» تیمی کوچک از طراحان و برنامه‌نویسان است. از 1393 برای برندها وب‌سایت می‌سازیم و هر پروژه را از ایده تا انتشار، خودمان پیش می‌بریم.",
+      "«روند» تیمی کوچک از طراحان و برنامه‌نویسان است. از 1400 برای برندها وب‌سایت می‌سازیم و هر پروژه را از ایده تا انتشار، خودمان پیش می‌بریم.",
     processNav: "روش کار",
     processTitle: "روش کار ما",
     statsNav: "در یک نگاه",
     process: [
-      { title: "شناخت", text: "کسب‌وکار، مخاطب و هدف سایت را با هم روشن می‌کنیم." },
-      { title: "طراحی", text: "ساختار، ظاهر و انیمیشن هر صفحه را طراحی می‌کنیم." },
-      { title: "ساخت", text: "سایتی سریع و آماده‌ی رشد می‌سازیم و منتشرش می‌کنیم." },
+      {
+        title: "شناخت",
+        text: "کسب‌وکار، مخاطب و هدف سایت را با هم روشن می‌کنیم.",
+      },
+      {
+        title: "طراحی",
+        text: "ساختار، ظاهر و انیمیشن هر صفحه را طراحی می‌کنیم.",
+      },
+      {
+        title: "ساخت",
+        text: "سایتی سریع و آماده‌ی رشد می‌سازیم و منتشرش می‌کنیم.",
+      },
     ],
   },
 };
@@ -239,17 +267,28 @@ const en: Content = {
   arrow: "→",
   site: {
     name: "Ravand",
-    description: "Ravand is a web design and development studio, from strategy and design to code and launch.",
+    description:
+      "Ravand is a web design and development studio, from strategy and design to code and launch.",
     email: "support@ravand.dev",
-    phone: "+98 21 0000 0000",
-    address: "Valiasr Street, Tehran",
+    phone: "+989122798088",
+    address: "Kaveh Blvd, Tehran, Iran",
     rights: "© 2026 Ravand",
   },
   meta: {
     title: "Ravand | Web design and development",
-    about: { title: "About", description: "About Ravand, a web design and development studio." },
-    projects: { title: "Work", description: "Website design and development projects by Ravand." },
-    contact: { title: "Contact", description: "Get in touch with Ravand to start a website design or development project." },
+    about: {
+      title: "About",
+      description: "About Ravand, a web design and development studio.",
+    },
+    projects: {
+      title: "Work",
+      description: "Website design and development projects by Ravand.",
+    },
+    contact: {
+      title: "Contact",
+      description:
+        "Get in touch with Ravand to start a website design or development project.",
+    },
   },
   nav: [
     { href: "/", label: "Home" },
@@ -266,7 +305,7 @@ const en: Content = {
   socials: [
     { href: "https://instagram.com", label: "Instagram" },
     { href: "https://linkedin.com", label: "LinkedIn" },
-    { href: "https://t.me", label: "Telegram" },
+    { href: "https://t.me/+989122798088", label: "Telegram" },
   ],
   ui: {
     skip: "Skip to content",
@@ -301,17 +340,22 @@ const en: Content = {
   stats: {
     nav: "Numbers",
     srTitle: "Ravand at a glance",
-    intro: "Since 2014 we have brought design, motion and code together to build sites that get seen and ",
+    intro:
+      "Since 2020 we have brought design, motion and code together to build sites that get seen and ",
     introAccent: "get results.",
     approach: "Our approach",
     items: [
-      { value: 12, suffix: "+", label: "Years of experience" },
-      { value: 180, suffix: "+", label: "Projects delivered" },
-      { value: 60, suffix: "+", label: "Partner brands" },
+      { value: 5, suffix: "+", label: "Years of experience" },
+      { value: 60, suffix: "+", label: "Projects delivered" },
+      { value: 20, suffix: "+", label: "Partner brands" },
       { value: 98, suffix: "%", label: "Client satisfaction" },
     ],
   },
-  brandsSection: { nav: "Clients", title: "Brands we've worked with", note: "From new online shops to fintech companies." },
+  brandsSection: {
+    nav: "Clients",
+    title: "Brands we've worked with",
+    note: "From new online shops to fintech companies.",
+  },
   work: {
     nav: "Work",
     title: "Selected work",
@@ -323,7 +367,8 @@ const en: Content = {
       {
         slug: "kavir",
         title: "Kavir Store",
-        summary: "Handicrafts online shop with online payments and inventory management",
+        summary:
+          "Handicrafts online shop with online payments and inventory management",
         category: "E-commerce",
         year: "2025",
         stack: "Next.js · Shopify",
@@ -350,7 +395,8 @@ const en: Content = {
       {
         slug: "sepehr",
         title: "Sepehr Magazine",
-        summary: "Online magazine with a publishing system for the editorial team",
+        summary:
+          "Online magazine with a publishing system for the editorial team",
         category: "Media",
         year: "2024",
         stack: "Next.js · Strapi",
@@ -409,20 +455,30 @@ const en: Content = {
     nav: "About",
     lines: ["Design, motion", "and code, one team"],
     statement:
-      "Ravand is a small team of designers and developers that has been building websites for brands since 2014. We take every project from idea to launch ourselves.",
+      "Ravand is a small team of designers and developers that has been building websites for brands since 2020. We take every project from idea to launch ourselves.",
     processNav: "Process",
     processTitle: "How we work",
     statsNav: "At a glance",
     process: [
-      { title: "Discover", text: "Together we clarify the business, the audience and what the site must do." },
-      { title: "Design", text: "We design the structure, look and motion of every page." },
-      { title: "Build", text: "We code the site to be fast, precise and ready to grow, then launch it." },
+      {
+        title: "Discover",
+        text: "Together we clarify the business, the audience and what the site must do.",
+      },
+      {
+        title: "Design",
+        text: "We design the structure, look and motion of every page.",
+      },
+      {
+        title: "Build",
+        text: "We code the site to be fast, precise and ready to grow, then launch it.",
+      },
     ],
   },
 };
 
 export const content: Record<Locale, Content> = { fa, en };
-export const getContent = (locale: string): Content => content[isLocale(locale) ? locale : defaultLocale];
+export const getContent = (locale: string): Content =>
+  content[isLocale(locale) ? locale : defaultLocale];
 
 /** Link to a page in a language: Persian at the root, English under /en. */
 export function localePath(locale: Locale, path: string): string {
