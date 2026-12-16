@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { MARK_R, MARK_RIBBON, MARK_VIEWBOX } from "@/lib/brand";
 
 /*
-  First-visit preloader, "connecting": on a dotted ground the logo's first node appears,
-  the link draws as loading runs (000% to 100%), the second node lights up, then the mark
-  flies into the header logo while the screen lifts away. Skipped on later visits in the
-  same session and under reduced motion (see the head script).
+  First-visit preloader: on a dotted ground the Ravand mark appears as a faint outline and fills
+  in along its own 45-degree diagonal as loading runs (000% to 100%), then flies into the header
+  logo while the screen lifts away. Skipped on later visits in the same session and under reduced
+  motion (see the head script).
 */
 export function Preloader() {
   const ref = useRef<HTMLDivElement>(null);
-  const mark = useRef<SVGSVGElement>(null);
+  const mark = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -97,13 +98,16 @@ export function Preloader() {
   return (
     <div id="preloader" ref={ref} aria-hidden="true">
       <div className="pv-stack">
-        <svg ref={mark} viewBox="0 0 32 32" fill="none" className="pv-mark">
-          <path className="pv-link" pathLength={1} d="M12.5 18.5 19.5 13.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-          <circle className="pv-node pv-node-a" cx="9" cy="22" r="5" fill="currentColor" />
-          <circle className="pv-node pv-node-b fill-accent-bright" cx="23" cy="10" r="5" />
-        </svg>
+        <div ref={mark} className="pv-mark">
+          {["pv-ghost", "pv-fill"].map((c) => (
+            <svg key={c} viewBox={MARK_VIEWBOX} className={c}>
+              <path d={MARK_RIBBON} />
+              <path d={MARK_R} />
+            </svg>
+          ))}
+        </div>
         <div className="pv-meta">
-          <span>CONNECTING</span>
+          <span>LOADING</span>
           <span className="pv-track">
             <span />
           </span>

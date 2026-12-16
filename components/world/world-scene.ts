@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MARK_POLYGONS } from "@/lib/brand";
 
 /*
   The particle world behind every page. One cloud of soft, glowing points morphs between
@@ -47,7 +48,8 @@ const OFFSET: Record<ShapeKey, [number, number, number]> = {
   stars: [0, 0, 0],
   mark: [-2.2, 0, 0],
 };
-const SPIN: Record<ShapeKey, number> = { earth: 1, rings: 0.6, lattice: 0, tunnel: 0, stars: 0.15, mark: 0.25 };
+/* The flat logo faces the camera (no spin), like the lattice and tunnel. */
+const SPIN: Record<ShapeKey, number> = { earth: 1, rings: 0.6, lattice: 0, tunnel: 0, stars: 0.15, mark: 0 };
 
 function landSampler(): Promise<(lat: number, lon: number) => boolean> {
   return new Promise((resolve) => {
@@ -168,23 +170,25 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
     a.set([rr * s * Math.cos(th), rr * u * 0.7, rr * s * Math.sin(th) - 3], i * 3);
   });
 
-  // Logo mark: two nodes joined by a link.
-  const A: [number, number, number] = [-1.05, -0.75, 0];
-  const B: [number, number, number] = [1.05, 0.75, 0];
-  out.mark = make((i, a) => {
-    const pick = r();
-    if (pick < 0.84) {
-      const c = pick < 0.42 ? A : B;
-      const u = r() * 2 - 1;
-      const th = r() * Math.PI * 2;
-      const rr = 0.85 * Math.cbrt(0.6 + r() * 0.4);
-      const s = Math.sqrt(1 - u * u);
-      a.set([c[0] + rr * s * Math.cos(th), c[1] + rr * u, c[2] + rr * s * Math.sin(th)], i * 3);
-    } else {
-      const t = 0.3 + r() * 0.4;
-      const j = () => (r() - 0.5) * 0.18;
-      a.set([A[0] + (B[0] - A[0]) * t + j(), A[1] + (B[1] - A[1]) * t + j(), j()], i * 3);
+  // Logo mark: the folded-ribbon R as a shallow slab of points, facing the camera.
+  const K = 3.9 / 164.8;
+  const inside = (x: number, y: number, poly: number[]) => {
+    let hit = false;
+    for (let a = 0, b = poly.length - 2; a < poly.length; b = a, a += 2) {
+      const [xa, ya, xb, yb] = [poly[a], poly[a + 1], poly[b], poly[b + 1]];
+      if (ya > y !== yb > y && x < ((xb - xa) * (y - ya)) / (yb - ya) + xa) hit = !hit;
     }
+    return hit;
+  };
+  out.mark = make((i, a) => {
+    let x = 0;
+    let y = 0;
+    for (let tries = 0; tries < 60; tries++) {
+      x = r() * 164.8;
+      y = r() * 81;
+      if (MARK_POLYGONS.some((p) => inside(x, y, p))) break;
+    }
+    a.set([(x - 82.4) * K, (40.5 - y) * K, (r() - 0.5) * 0.28], i * 3);
   });
 
   return out;

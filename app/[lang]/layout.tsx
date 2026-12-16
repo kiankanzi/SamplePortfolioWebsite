@@ -50,9 +50,12 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: t.meta.title,
       description: t.site.description,
+      siteName: t.site.name,
       locale: t.locale === "fa" ? "fa_IR" : "en_US",
       type: "website",
+      images: [{ url: "/brand/ravand-og.png", width: 1200, height: 630, alt: t.site.name }],
     },
+    twitter: { card: "summary_large_image", images: ["/brand/ravand-og.png"] },
   };
 }
 

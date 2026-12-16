@@ -3,14 +3,29 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useHref, useT } from "@/components/i18n";
+import { MARK_R, MARK_RIBBON, MARK_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX } from "@/lib/brand";
 
-/* Placeholder mark: two nodes joined by a line, the "connection" idea. */
+/* The Ravand mark: a ribbon folded into an R. Drawn in the current text colour. */
 export function LogoMark({ className = "", headerLogo = false }: { className?: string; headerLogo?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={className} fill="none" data-header-logo={headerLogo ? "" : undefined}>
-      <circle cx="9" cy="22" r="5" fill="currentColor" />
-      <circle cx="23" cy="10" r="5" className="fill-accent-bright" />
-      <path d="M12.5 18.5 19.5 13.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    <svg
+      viewBox={MARK_VIEWBOX}
+      aria-hidden="true"
+      className={className}
+      fill="currentColor"
+      data-header-logo={headerLogo ? "" : undefined}
+    >
+      <path className="logo-ribbon" d={MARK_RIBBON} />
+      <path d={MARK_R} />
+    </svg>
+  );
+}
+
+/* The "Ravand" wordmark as outlines, so it looks the same in every language and font state. */
+export function Wordmark({ className = "", style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox={WORDMARK_VIEWBOX} aria-hidden="true" className={className} style={style} fill="currentColor">
+      <path d={WORDMARK} />
     </svg>
   );
 }
@@ -21,13 +36,16 @@ export function Logo({ header = false }: { header?: boolean }) {
   return (
     <Link
       href={href("/")}
-      className="group inline-flex items-center gap-2.5 text-xl font-bold text-ink"
-      aria-label={`${t.site.name}, ${t.ui.home}`}
+      // The lockup reads left to right in both languages: it is a picture, not text.
+      dir="ltr"
+      className="group logo inline-flex items-center gap-[0.8rem] text-ink"
+      aria-label={`${t.site.name}${t.locale === "fa" ? "، " : ", "}${t.ui.home}`}
     >
-      <LogoMark headerLogo={header} className="size-8 transition-transform duration-300 ease-out-soft group-hover:-rotate-12" />
-      <span className={header ? "enter" : undefined} style={header ? ({ "--i": 1 } as CSSProperties) : undefined}>
-        {t.site.name}
-      </span>
+      <LogoMark headerLogo={header} className="h-[1.6rem] w-auto" />
+      <Wordmark
+        className={`h-[0.95rem] w-auto ${header ? "enter" : ""}`}
+        style={header ? ({ "--i": 1 } as CSSProperties) : undefined}
+      />
     </Link>
   );
 }

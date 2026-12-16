@@ -734,7 +734,7 @@ body {
   margin: -2.25rem 0 0 -2.25rem;
 }
 
-/* ---------- Preloader: two nodes connect, the counter runs, the mark flies to the logo ---------- */
+/* ---------- Preloader: the mark fills in as the counter runs, then flies to the logo ---------- */
 #preloader {
   position: fixed;
   inset: 0;
@@ -764,23 +764,33 @@ body {
   gap: 1.75rem;
 }
 .pv-mark {
-  width: clamp(5rem, 9vw, 8rem);
-  overflow: visible;
-  filter: drop-shadow(0 0 18px rgb(91 143 240 / 0.45));
+  position: relative;
+  width: clamp(7rem, 13vw, 10rem);
+  aspect-ratio: 164.8 / 81;
+  filter: drop-shadow(0 0 18px rgb(91 143 240 / 0.4));
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.5s var(--ease-arrive),
+    transform 0.7s var(--ease-arrive);
 }
-.pv-node {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0);
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-#preloader.is-a .pv-node-a,
-#preloader.is-b .pv-node-b {
+#preloader.is-a .pv-mark {
+  opacity: 1;
   transform: none;
 }
-.pv-link {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--p, 0));
+.pv-mark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pv-ghost {
+  fill: color-mix(in srgb, var(--color-ink) 13%, transparent);
+}
+/* The fill sweeps in along the mark's own diagonal: its edge runs bottom-left to top-right. */
+.pv-fill {
+  fill: currentColor;
+  clip-path: polygon(0 0, calc(var(--p, 0) * 150%) 0, calc(var(--p, 0) * 150% - 50%) 100%, 0 100%);
 }
 .pv-meta {
   display: flex;
@@ -819,6 +829,15 @@ body {
 }
 :root.pv-flying [data-header-logo] {
   opacity: 0;
+}
+
+/* Header logo: on hover the ribbon slides a little along its diagonal, as if pulled. */
+.logo-ribbon {
+  transition: transform 0.45s var(--ease-arrive);
+}
+.logo:hover .logo-ribbon,
+.logo:focus-visible .logo-ribbon {
+  transform: translate(-5px, 5px);
 }
 
 /* ---------- Page transition layer ---------- */
@@ -902,6 +921,10 @@ body {
   }
   .avail-dot::after {
     animation: none;
+  }
+  .logo:hover .logo-ribbon,
+  .logo:focus-visible .logo-ribbon {
+    transform: none;
   }
   *,
   *::before,

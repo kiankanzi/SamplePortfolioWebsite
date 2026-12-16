@@ -1,6 +1,7 @@
-# Sample Portfolio Website
+# Ravand (روند)
 
-Persian (RTL) portfolio site for a web design and development agency, built with Next.js 16, React 19 and Tailwind CSS 4.
+Site of Ravand, a web design and development studio, at https://ravand.dev. Persian (RTL) first,
+with English, built with Next.js 16, React 19 and Tailwind CSS 4 and exported as static files.
 
 ## Run locally
 
@@ -69,6 +70,23 @@ that expand as glass sheets, text reveals that come and go. Everything respects
 - **Canonical and language links** are absolute, on `https://ravand.dev` (set `SITE_URL`
   at build time to use another address).
 
+## Brand
+
+The logo is a ribbon folded into an R, beside the wordmark "Ravand".
+
+- `public/brand/`: the logo as standalone SVG files, for use anywhere
+  - `ravand-logo.svg`: full logo with the fold shading, white, for dark backgrounds
+  - `ravand-logo-white.svg`, `ravand-logo-black.svg`: flat one-colour versions
+  - `ravand-mark.svg`, `ravand-mark-white.svg`, `ravand-mark-shaded.svg`: the mark alone
+  - `ravand-og.png`: the image shown when a link to the site is shared
+- `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png`: browser and home-screen icons
+- `lib/brand.ts`: the same vectors for the site itself (header logo, preloader, particle world)
+
+Every diagonal in the mark is 45 degrees and the bowl is a half circle. The wordmark is
+Saira (SIL Open Font License) converted to outlines and widened to match the artwork, so no
+font file is needed to show it. In Persian running text the name is written «روند» (in
+guillemets), because روند is also an everyday word; see the Persian copywriting skill.
+
 ## Hosting (cPanel: Apache, PHP, MySQL)
 
 The site is a static export (`output: "export"` in `next.config.ts`) served by Apache, with
@@ -120,7 +138,6 @@ Apache + PHP + MySQL setup serving `out/`), so in development it shows "not sent
 
 ## Placeholders to replace before launch
 
-- Agency name and logo ("پیوند" is a stand-in)
 - Statistics, client brands and projects in `lib/content.ts` (in both languages)
 - Project thumbnails (CSS mock-ups in `components/project-mock.tsx`)
-- Contact email, phone and address
+- Phone and address (the email is support@ravand.dev)
