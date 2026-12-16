@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ApproachScene } from "@/components/approach-scene";
 import { Eyebrow } from "@/components/ui";
 import { useT } from "@/components/i18n";
+import { onReady } from "@/lib/ready";
 import { clamp, easeOut, seg } from "@/lib/scroll";
 
 /*
@@ -58,9 +59,16 @@ export function Approach() {
         if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) throw new Error("no webgl");
         const { createApproachScene } = await import("@/components/approach-scene");
         if (disposed) return;
-        scene = createApproachScene(cvs);
+        const built = await createApproachScene(cvs);
+        if (disposed) {
+          built.dispose();
+          return;
+        }
+        scene = built;
         const r = cvs.getBoundingClientRect();
         scene.resize(r.width, r.height);
+        // One warm-up frame while off screen uploads everything, so the first visible frame is light.
+        scene.update(0, 0, 0, 0, 0, dirRef.current === "ltr" ? -1 : 1);
       } catch {
         setFallback(true);
       }
@@ -108,9 +116,17 @@ export function Approach() {
       { rootMargin: "10% 0px 10% 0px" },
     );
     io.observe(sec);
-    // Start loading the 3D code a screen before the section arrives.
+    // Build the scene in a quiet moment after the first screen has settled, so scrolling
+    // never waits for it; arriving early (or a fast scroll) starts it a screen ahead.
     const pre = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: "120% 0px 120% 0px" });
     pre.observe(sec);
+    let early = 0;
+    let earlyIdle = 0;
+    const stopReady = onReady(() => {
+      early = window.setTimeout(() => {
+        earlyIdle = typeof requestIdleCallback === "function" ? requestIdleCallback(() => load(), { timeout: 3000 }) : window.setTimeout(load, 0);
+      }, 1500);
+    });
 
     const ro = new ResizeObserver(() => {
       const r = cvs.getBoundingClientRect();
@@ -125,6 +141,10 @@ export function Approach() {
 
     return () => {
       disposed = true;
+      stopReady();
+      clearTimeout(early);
+      if (typeof cancelIdleCallback === "function") cancelIdleCallback(earlyIdle);
+      else clearTimeout(earlyIdle);
       cancelAnimationFrame(raf);
       io.disconnect();
       pre.disconnect();

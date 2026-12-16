@@ -39,13 +39,16 @@ export function RenderAhead() {
       el.setAttribute("data-rendered", "");
       id = idle(next);
     };
+    // Start once the first-screen entrance has played, so its frames stay free.
+    let wait = 0;
     const stop = onReady(() => {
-      id = idle(next);
+      wait = window.setTimeout(() => (id = idle(next)), 1100);
     });
     window.addEventListener("pointerdown", liftAll, true);
     window.addEventListener("keydown", liftAll, true);
     return () => {
       stop();
+      clearTimeout(wait);
       if (typeof cancelIdleCallback === "function") cancelIdleCallback(id);
       else clearTimeout(id);
       liftAll();

@@ -32,17 +32,30 @@ const backOut = (t: number) => {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
 const tiny = (v: number) => Math.max(0.0001, v);
+/* Gives the main thread back between setup steps, so building the scene never blocks for long. */
+const idle = () =>
+  new Promise<void>((resolve) =>
+    typeof requestIdleCallback === "function" ? requestIdleCallback(() => resolve(), { timeout: 400 }) : setTimeout(resolve, 16),
+  );
 
-export function createApproachScene(canvas: HTMLCanvasElement): ApproachScene {
+/*
+  Built in steps (renderer, lighting environment, objects), yielding in between, and the
+  shaders are compiled before the first frame, so the section never stutters on arrival.
+*/
+export async function createApproachScene(canvas: HTMLCanvasElement): Promise<ApproachScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  // Phones draw this scene at a slightly lower density: it fills the screen, so every pixel counts.
+  const small = window.matchMedia("(max-width: 48rem)").matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
+  await idle();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  // A 128px environment is plenty for these soft reflections and a quarter of the GPU work of the default.
+  const env = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 }).texture;
   scene.environment = env;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -54,6 +67,7 @@ export function createApproachScene(canvas: HTMLCanvasElement): ApproachScene {
   rim.position.set(-6, -2, -4);
   scene.add(key, rim, new THREE.AmbientLight("#ffffff", 0.25));
 
+  await idle();
   // Materials (the accent is lifted from #074098 so it reads on the dark panel).
   const m = {
     paper: new THREE.MeshPhysicalMaterial({ color: "#f2f3f7", roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
@@ -271,6 +285,24 @@ export function createApproachScene(canvas: HTMLCanvasElement): ApproachScene {
     pmrem.dispose();
     renderer.dispose();
   };
+
+  // Compile one material's shaders per idle moment: where the browser can't compile in
+  // parallel, compiling everything at once would block for a long time.
+  const drawn: THREE.Object3D[] = [];
+  const shown = new Map<THREE.Object3D, boolean>();
+  scene.traverse((o) => {
+    shown.set(o, o.visible);
+    if ((o as THREE.Mesh).material) drawn.push(o);
+  });
+  const materials = [...new Set(drawn.map((o) => (o as THREE.Mesh).material as THREE.Material))];
+  for (const mat of materials) {
+    await idle();
+    scene.traverse((o) => (o.visible = (o as THREE.Mesh).material ? (o as THREE.Mesh).material === mat : true));
+    renderer.compile(scene, camera);
+  }
+  shown.forEach((v, o) => (o.visible = v));
+  await idle();
+  await renderer.compileAsync(scene, camera).catch(() => undefined);
 
   return { update, resize, dispose };
 }

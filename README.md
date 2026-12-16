@@ -60,7 +60,11 @@ that expand as glass sheets, text reveals that come and go. Everything respects
 - **Loading**: every section is its own Suspense boundary, so React hydrates the page in
   short pieces. On a first load, sections below the first screen skip layout until the
   page is ready (`components/render-ahead.tsx`). The particle world and code field start
-  after the loader, in idle time; the world morphs on the GPU.
+  after the loader, in idle time; the world morphs on the GPU. The 3D approach scene is
+  built in quiet moments soon after load (in steps, shaders compiled one material at a
+  time), never mid-scroll.
+- **Entrance**: the first screen starts arriving while the loader's last frame is still up,
+  with an easing that moves from the first frame, so there is no empty beat in between.
 - **Canonical and language links** are absolute. They use `SITE_URL` when set (a custom
   domain, such as `https://example.com`), otherwise Vercel's production URL.
 

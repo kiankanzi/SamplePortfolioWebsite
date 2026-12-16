@@ -48,6 +48,9 @@ export function Preloader() {
     const finish = () => {
       el.classList.add("is-b");
       later(() => el.classList.add("is-done"), 320);
+      // The page turns ready a moment before the curtain lifts, so its entrance is already
+      // moving underneath and the two overlap instead of leaving an empty beat.
+      later(() => root.classList.add("is-ready"), 340);
       later(fly, 520);
     };
 
