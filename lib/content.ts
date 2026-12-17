@@ -1,6 +1,6 @@
 /*
   All site copy, in Persian (default, right-to-left) and English (left-to-right).
-  The agency name, figures, brands and projects are stand-ins: replace them before launch.
+  Brand names, figures, client names and project details should be verified before launch.
   Paths in `href` are written without a language prefix; use localePath() to link.
 */
 
@@ -46,112 +46,124 @@ const fa = {
   dir: "rtl" as "rtl" | "ltr",
   short: "فا",
   arrow: "←",
+
   site: {
     name: "روند",
     description:
-      "«روند» استودیوی طراحی و ساخت وب‌سایت است. از استراتژی و طراحی تا کدنویسی و انتشار، همه‌ی کار را خودمان انجام می‌دهیم.",
+      "روند، استودیوی طراحی و توسعه وب است. از شناخت نیازهای کسب‌وکار و طراحی تجربه کاربری تا توسعه و انتشار، هر پروژه را با دقت و متناسب با هدف آن پیش می‌بریم.",
     email: "support@ravand.dev",
     phone: "0912 279 8088",
-    address: "تهران، خیابان ولیعصر",
+    address: "تهران، بلوار کاوه",
     rights: "© 1405 روند",
   },
+
   meta: {
-    title: "روند | طراحی و ساخت وب‌سایت",
+    title: "روند | استودیوی طراحی و توسعه وب",
     about: {
-      title: "درباره‌ی ما",
+      title: "درباره روند | استودیوی طراحی و توسعه وب",
       description:
-        "«روند» تیمی کوچک از طراحان و برنامه‌نویسان است که از 1400 برای برندها وب‌سایت می‌سازد.",
+        "با روند آشنا شوید؛ استودیوی طراحی و توسعه وب که از سال ۱۴۰۰ روی طراحی و ساخت وب‌سایت برای کسب‌وکارها کار می‌کند.",
     },
     projects: {
-      title: "نمونه‌کارها",
+      title: "نمونه‌کارها | روند",
       description:
-        "چند پروژه‌ی اخیر «روند»، از فروشگاه اینترنتی تا سایت کلینیک و مجله‌ی آنلاین",
+        "نگاهی به پروژه‌های طراحی و توسعه وب روند؛ از فروشگاه‌های اینترنتی تا وب‌سایت‌های شرکتی و داشبوردهای آنلاین.",
     },
     contact: {
-      title: "تماس با ما",
+      title: "تماس با ما | روند",
       description:
-        "درباره‌ی پروژه‌تان برای ما بنویسید. ظرف یک روز کاری پاسخ می‌دهیم.",
+        "برای شروع یک پروژه طراحی یا توسعه وب با روند در ارتباط باشید. درباره ایده و نیاز کسب‌وکارتان برای ما بنویسید.",
     },
   },
+
   nav: [
     { href: "/", label: "خانه" },
     { href: "/about", label: "درباره‌ی ما" },
     { href: "/projects", label: "نمونه‌کارها" },
     { href: "/contact", label: "تماس با ما" },
   ],
-  /* Each page leads on to the next one in its footer band. */
+
   nextPage: {
     "/": { href: "/about", label: "درباره‌ی ما" },
     "/about": { href: "/projects", label: "نمونه‌کارها" },
     "/projects": { href: "/contact", label: "تماس با ما" },
     "/contact": { href: "/", label: "خانه" },
   } as Record<string, { href: string; label: string }>,
+
   socials: [
     { href: "https://instagram.com", label: "اینستاگرام" },
     { href: "https://linkedin.com", label: "لینکدین" },
     { href: "https://t.me/+989122798088", label: "تلگرام" },
   ],
+
   ui: {
     skip: "رفتن به محتوای اصلی",
     home: "صفحه‌ی اصلی",
-    startProject: "شروع پروژه",
+    startProject: "شروع یک پروژه",
     menu: "منو",
     close: "بستن",
     openMenu: "باز کردن منو",
     closeMenu: "بستن منو",
     mainMenu: "منوی اصلی",
-    projectInMind: "پروژه‌ی تازه‌ای دارید؟",
-    viewMore: "نمایش بیشتر",
+    projectInMind: "برای پروژه‌ی بعدی‌تان برنامه‌ای دارید؟",
+    viewMore: "مشاهده‌ی بیشتر",
     progress: "پیشرفت صفحه",
     goTo: "رفتن به",
     backToTop: "بازگشت به بالای صفحه",
-    tagline: "طراحی و ساخت وب‌سایت، از ایده تا انتشار",
+    tagline: "طراحی و توسعه وب، از ایده تا اجرا",
     scrollHint: "برای دیدن ادامه، اسکرول کنید",
     language: "زبان",
     switchTo: "English",
     lightMode: "حالت روشن",
     darkMode: "حالت تیره",
     settings: "تنظیمات نمایش",
-    available: "پروژه‌ی تازه می‌پذیریم",
+    available: "برای پروژه‌های جدید آماده‌ایم",
   },
+
   hero: {
     line1: "برای برندها",
     accent: "وب‌سایت",
     rest: " می‌سازیم",
-    statement: "از طراحی تا کدنویسی و انتشار، همه را خودمان انجام می‌دهیم.",
-    work: "نمونه‌کارها",
+    statement:
+      "وب‌سایت‌هایی طراحی و توسعه می‌دهیم که هویت برند شما را نشان می‌دهند و مسیر ارتباط با مشتریانتان را ساده‌تر می‌کنند.",
+    work: "دیدن پروژه‌ها",
   },
+
   stats: {
     nav: "آمار",
-    srTitle: "«روند» در یک نگاه",
+    srTitle: "روند در یک نگاه",
     intro:
-      "از 1400 طراحی، انیمیشن و کد را کنار هم می‌گذاریم تا سایت شما هم دیده شود و ",
-    introAccent: "هم نتیجه بدهد.",
+      "از سال ۱۴۰۰، طراحی و توسعه را کنار هم پیش برده‌ایم تا وب‌سایت‌هایی بسازیم که فقط ظاهر خوبی ندارند، ",
+    introAccent: "بلکه برای هدف مشخصی ساخته شده‌اند.",
     approach: "مراحل همکاری",
     items: [
-      { value: 5, suffix: "+", label: "سال تجربه" },
-      { value: 60, suffix: "+", label: "پروژه‌ی تحویل‌شده" },
+      { value: 5, suffix: "+", label: "سال فعالیت" },
+      { value: 60, suffix: "+", label: "پروژه‌ی تکمیل‌شده" },
       { value: 20, suffix: "+", label: "برند همکار" },
-      { value: 98, suffix: "%", label: "رضایت مشتری" },
+      { value: 98, suffix: "%", label: "رضایت مشتریان" },
     ],
   },
+
   brandsSection: {
-    nav: "برندها",
-    title: "با ما کار کرده‌اند",
-    note: "از فروشگاه‌های نوپا تا شرکت‌های فین‌تک",
+    nav: "همکاران",
+    title: "تجربه‌ی همکاری با برندهای مختلف",
+    note: "از کسب‌وکارهای آنلاین تا مجموعه‌های فعال در حوزه‌ی فناوری",
   },
+
   work: {
     nav: "نمونه‌کارها",
-    title: "نمونه‌کارها",
-    note: "چند پروژه‌ی اخیر، از فروشگاه اینترنتی تا داشبورد یک سرویس پرداخت",
-    all: "همه‌ی پروژه‌ها",
+    title: "بخشی از کارهای ما",
+    note: "هر پروژه مسیر خودش را دارد؛ اینجا چند نمونه از وب‌سایت‌ها و محصولاتی را می‌بینید که طراحی و توسعه‌شان را بر عهده داشته‌ایم.",
+    all: "مشاهده‌ی همه‌ی پروژه‌ها",
     listNav: "پروژه‌ها",
     listLabel: "فهرست پروژه‌ها",
+
     projects: [
       {
         slug: "kavir",
         title: "فروشگاه کاویر",
-        summary: "فروشگاه اینترنتی صنایع‌دستی با پرداخت آنلاین و مدیریت موجودی",
+        summary:
+          "طراحی فروشگاه آنلاین صنایع‌دستی با امکان پرداخت اینترنتی و مدیریت محصولات و موجودی.",
         category: "فروشگاه اینترنتی",
         year: "1404",
         stack: "Next.js · Shopify",
@@ -160,7 +172,8 @@ const fa = {
       {
         slug: "novapay",
         title: "نواپی",
-        summary: "سایت معرفی و داشبورد مشتریان برای یک سرویس پرداخت",
+        summary:
+          "طراحی وب‌سایت معرفی خدمات و داشبورد اختصاصی برای دسترسی و مدیریت اطلاعات مشتریان.",
         category: "نرم‌افزار و فین‌تک",
         year: "1404",
         stack: "React · Node.js",
@@ -169,7 +182,8 @@ const fa = {
       {
         slug: "ara-clinic",
         title: "کلینیک آرا",
-        summary: "وب‌سایت کلینیک دندان‌پزشکی با نوبت‌دهی آنلاین",
+        summary:
+          "وب‌سایت معرفی خدمات کلینیک دندان‌پزشکی با امکان آشنایی با خدمات و دریافت نوبت آنلاین.",
         category: "سلامت",
         year: "1403",
         stack: "Next.js · Sanity",
@@ -178,7 +192,8 @@ const fa = {
       {
         slug: "sepehr",
         title: "مجله‌ی سپهر",
-        summary: "مجله‌ی آنلاین با سیستم انتشار مقاله برای تیم تحریریه",
+        summary:
+          "طراحی مجله‌ی آنلاین با سیستم مدیریت محتوا برای انتشار و مدیریت مطالب تحریریه.",
         category: "رسانه",
         year: "1403",
         stack: "Next.js · Strapi",
@@ -186,73 +201,87 @@ const fa = {
       },
     ] as Project[],
   },
+
   approach: {
     nav: "مراحل همکاری",
-    title: "از درخواست تا انتشار",
+    title: "از اولین گفتگو تا انتشار",
     steps: [
       {
-        label: "Submission",
-        title: "ثبت درخواست",
-        text: "فرم را پر می‌کنید. ظرف یک روز کاری جلسه‌ی آشنایی می‌گذاریم و محدوده‌ی کار را مشخص می‌کنیم.",
+        label: "Discovery",
+        title: "شناخت و برنامه‌ریزی",
+        text: "ابتدا درباره‌ی کسب‌وکار، هدف پروژه و انتظاراتتان صحبت می‌کنیم. بعد از بررسی نیازها، محدوده‌ی کار و مسیر اجرا را مشخص می‌کنیم.",
       },
       {
-        label: "First draft approval",
-        title: "تأیید طرح اولیه",
-        text: "طرح اولیه‌ی صفحه‌ها را می‌بینید، نظرتان را می‌گویید و تأیید می‌کنید. تغییرها در همین مرحله اعمال می‌شود.",
+        label: "Design & Review",
+        title: "طراحی و بازبینی",
+        text: "ساختار و ظاهر صفحات را طراحی می‌کنیم تا پیش از شروع توسعه، تصویر روشنی از نتیجه‌ی نهایی داشته باشید. بازخورد شما در همین مرحله اعمال می‌شود.",
       },
       {
-        label: "Final build complete",
-        title: "تحویل نهایی",
-        text: "سایت را با جلوه‌های سه‌بعدی و انیمیشن می‌سازیم، آزمایش می‌کنیم و روی دامنه‌ی شما منتشر می‌کنیم.",
+        label: "Development & Launch",
+        title: "توسعه و انتشار",
+        text: "پس از تأیید طراحی، توسعه‌ی سایت را شروع می‌کنیم. بخش‌های مختلف را بررسی و آزمایش می‌کنیم و در نهایت وب‌سایت را روی دامنه‌ی شما منتشر می‌کنیم.",
       },
     ],
   },
+
   contact: {
     nav: "تماس",
-    lines: ["از پروژه‌تان", "برایمان بگویید"],
-    note: "ظرف یک روز کاری پاسخ می‌دهیم. اگر ایمیل را ترجیح می‌دهید:",
+    lines: ["از ایده‌تان", "برای ما بگویید"],
+    note: "کمی درباره‌ی پروژه‌تان بنویسید. پیام شما را بررسی می‌کنیم و ظرف یک روز کاری پاسخ می‌دهیم. ترجیح می‌دهید مستقیم ایمیل بزنید؟",
   },
+
   form: {
-    name: "نام",
+    name: "نام و نام خانوادگی",
     contact: "ایمیل یا شماره‌ی تماس",
     type: "نوع پروژه",
     message: "درباره‌ی پروژه",
-    send: "ارسال پیام",
+    send: "ارسال درخواست",
     sending: "در حال ارسال…",
-    types: ["وب‌سایت شرکتی", "فروشگاه اینترنتی", "لندینگ پیج", "سایر"],
-    errName: "نامتان را بنویسید",
-    errContact: "ایمیل یا شماره‌ی تماس را درست وارد کنید",
-    errMessage: "کمی بیشتر درباره‌ی پروژه بنویسید",
-    errSend: "پیام ارسال نشد؛ دوباره تلاش کنید",
-    sentTitle: "پیامتان رسید",
-    sentText: "ظرف یک روز کاری پاسخ می‌دهیم",
-    again: "ارسال پیام دیگر",
+    types: [
+      "وب‌سایت شرکتی",
+      "فروشگاه اینترنتی",
+      "لندینگ پیج",
+      "وب‌اپلیکیشن و داشبورد",
+      "طراحی رابط کاربری",
+      "سایر",
+    ],
+    errName: "لطفاً نام و نام خانوادگی‌تان را وارد کنید.",
+    errContact: "لطفاً یک ایمیل یا شماره‌ی تماس معتبر وارد کنید.",
+    errMessage: "لطفاً کمی درباره‌ی پروژه و نیازتان توضیح دهید.",
+    errSend: "ارسال پیام با مشکل مواجه شد. لطفاً دوباره تلاش کنید.",
+    sentTitle: "درخواست شما دریافت شد",
+    sentText:
+      "ممنون از اینکه با ما در ارتباط هستید. ظرف یک روز کاری پاسخ می‌دهیم.",
+    again: "ارسال درخواست جدید",
   },
+
   notFound: {
-    title: "این صفحه پیدا نشد",
-    lines: ["این صفحه", "پیدا نشد"],
-    text: "نشانی را بررسی کنید یا از صفحه‌ی اصلی ادامه دهید.",
+    title: "صفحه پیدا نشد",
+    lines: ["این صفحه", "در دسترس نیست"],
+    text: "ممکن است آدرس اشتباه باشد یا صفحه جابه‌جا شده باشد. می‌توانید از صفحه‌ی اصلی ادامه دهید.",
   },
+
   about: {
     nav: "درباره‌ی ما",
-    lines: ["طراحی، انیمیشن", "و کد در یک تیم"],
+    lines: ["طراحی، توسعه", "با نگاهی به جزئیات"],
     statement:
-      "«روند» تیمی کوچک از طراحان و برنامه‌نویسان است. از 1400 برای برندها وب‌سایت می‌سازیم و هر پروژه را از ایده تا انتشار، خودمان پیش می‌بریم.",
+      "روند یک استودیوی طراحی و توسعه وب است. از سال ۱۴۰۰ روی ساخت تجربه‌های دیجیتال برای کسب‌وکارها کار می‌کنیم. هر پروژه را با شناخت نیازهای آن شروع می‌کنیم و از طراحی تا توسعه و انتشار، قدم‌به‌قدم پیش می‌بریم.",
     processNav: "روش کار",
-    processTitle: "روش کار ما",
+    processTitle: "هر پروژه، از شناخت شروع می‌شود",
     statsNav: "در یک نگاه",
+
     process: [
       {
         title: "شناخت",
-        text: "کسب‌وکار، مخاطب و هدف سایت را با هم روشن می‌کنیم.",
+        text: "پیش از هر چیز، درباره‌ی کسب‌وکار، مخاطبان و هدف پروژه صحبت می‌کنیم تا بدانیم وب‌سایت قرار است چه نیازی را برطرف کند.",
       },
       {
         title: "طراحی",
-        text: "ساختار، ظاهر و انیمیشن هر صفحه را طراحی می‌کنیم.",
+        text: "ساختار صفحات، تجربه‌ی کاربری و ظاهر بصری را متناسب با هویت برند و نیاز مخاطبان شکل می‌دهیم.",
       },
       {
-        title: "ساخت",
-        text: "سایتی سریع و آماده‌ی رشد می‌سازیم و منتشرش می‌کنیم.",
+        title: "توسعه",
+        text: "طرح را به یک وب‌سایت واقعی تبدیل می‌کنیم؛ با تمرکز بر عملکرد، سرعت، سازگاری با دستگاه‌های مختلف و قابلیت توسعه در آینده.",
       },
     ],
   },
@@ -265,110 +294,124 @@ const en: Content = {
   dir: "ltr",
   short: "EN",
   arrow: "→",
+
   site: {
     name: "Ravand",
     description:
-      "Ravand is a web design and development studio, from strategy and design to code and launch.",
+      "Ravand is an independent web design and development studio. We bring strategy, design and development together to build thoughtful digital experiences for businesses.",
     email: "support@ravand.dev",
     phone: "+989122798088",
     address: "Kaveh Blvd, Tehran, Iran",
     rights: "© 2026 Ravand",
   },
+
   meta: {
-    title: "Ravand | Web design and development",
+    title: "Ravand | Web Design & Development Studio",
     about: {
-      title: "About",
-      description: "About Ravand, a web design and development studio.",
+      title: "About Ravand | Web Design & Development",
+      description:
+        "Get to know Ravand, a web design and development studio working with businesses to create thoughtful digital experiences since 2021.",
     },
     projects: {
-      title: "Work",
-      description: "Website design and development projects by Ravand.",
+      title: "Our Work | Ravand",
+      description:
+        "Explore Ravand's web design and development projects, from online stores and business websites to digital platforms and dashboards.",
     },
     contact: {
-      title: "Contact",
+      title: "Contact | Ravand",
       description:
-        "Get in touch with Ravand to start a website design or development project.",
+        "Have a project in mind? Get in touch with Ravand to discuss your website design or development needs.",
     },
   },
+
   nav: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
-    { href: "/projects", label: "Work" },
+    { href: "/projects", label: "Our Work" },
     { href: "/contact", label: "Contact" },
   ],
+
   nextPage: {
-    "/": { href: "/about", label: "About" },
-    "/about": { href: "/projects", label: "Work" },
-    "/projects": { href: "/contact", label: "Contact" },
+    "/": { href: "/about", label: "About us" },
+    "/about": { href: "/projects", label: "Our work" },
+    "/projects": { href: "/contact", label: "Get in touch" },
     "/contact": { href: "/", label: "Home" },
   },
+
   socials: [
     { href: "https://instagram.com", label: "Instagram" },
     { href: "https://linkedin.com", label: "LinkedIn" },
     { href: "https://t.me/+989122798088", label: "Telegram" },
   ],
+
   ui: {
     skip: "Skip to content",
-    home: "home page",
+    home: "Home page",
     startProject: "Start a project",
     menu: "Menu",
     close: "Close",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    mainMenu: "Main menu",
+    mainMenu: "Main navigation",
     projectInMind: "Have a project in mind?",
     viewMore: "View more",
     progress: "Page progress",
     goTo: "Go to",
     backToTop: "Back to top",
-    tagline: "Website design and development, from idea to launch.",
+    tagline: "Web design and development, from idea to launch.",
     scrollHint: "Scroll to explore",
     language: "Language",
     switchTo: "فارسی",
     lightMode: "Light mode",
     darkMode: "Dark mode",
     settings: "Display settings",
-    available: "Available for new projects",
+    available: "Open for new projects",
   },
+
   hero: {
-    line1: "We connect brands",
-    accent: "to the world",
-    rest: ".",
-    statement: "Website design and development, from idea to launch.",
-    work: "Our work",
+    line1: "Thoughtful digital",
+    accent: "experiences",
+    rest: " for growing brands.",
+    statement:
+      "We design and build websites that bring your brand to life and make it easier for people to connect with your business.",
+    work: "Explore our work",
   },
+
   stats: {
     nav: "Numbers",
     srTitle: "Ravand at a glance",
     intro:
-      "Since 2020 we have brought design, motion and code together to build sites that get seen and ",
-    introAccent: "get results.",
-    approach: "Our approach",
+      "Since 2021, we've brought design and development together to create websites that look good and ",
+    introAccent: "serve a clear purpose.",
+    approach: "How we work",
     items: [
-      { value: 5, suffix: "+", label: "Years of experience" },
+      { value: 5, suffix: "+", label: "Years in business" },
       { value: 60, suffix: "+", label: "Projects delivered" },
-      { value: 20, suffix: "+", label: "Partner brands" },
+      { value: 20, suffix: "+", label: "Brands we've worked with" },
       { value: 98, suffix: "%", label: "Client satisfaction" },
     ],
   },
+
   brandsSection: {
-    nav: "Clients",
-    title: "Brands we've worked with",
-    note: "From new online shops to fintech companies.",
+    nav: "Partners",
+    title: "Good work comes from good partnerships",
+    note: "From growing online businesses to companies in technology.",
   },
+
   work: {
-    nav: "Work",
-    title: "Selected work",
-    note: "A few recent projects, from an online shop to a payments dashboard.",
-    all: "All projects",
+    nav: "Our work",
+    title: "A selection of our work",
+    note: "Every project comes with its own challenges. Here are a few websites and digital products we've helped bring to life.",
+    all: "View all projects",
     listNav: "Projects",
     listLabel: "Project list",
+
     projects: [
       {
         slug: "kavir",
         title: "Kavir Store",
         summary:
-          "Handicrafts online shop with online payments and inventory management",
+          "An online handicrafts store with integrated payments and product inventory management.",
         category: "E-commerce",
         year: "2025",
         stack: "Next.js · Shopify",
@@ -377,8 +420,9 @@ const en: Content = {
       {
         slug: "novapay",
         title: "NovaPay",
-        summary: "Marketing site and customer dashboard for a payments service",
-        category: "Software & fintech",
+        summary:
+          "A service website and customer dashboard designed to make information and account management easier.",
+        category: "Software & Fintech",
         year: "2025",
         stack: "React · Node.js",
         mock: "dashboard",
@@ -386,8 +430,9 @@ const en: Content = {
       {
         slug: "ara-clinic",
         title: "Ara Clinic",
-        summary: "Dental clinic website with online booking",
-        category: "Health",
+        summary:
+          "A dental clinic website where visitors can explore services and book appointments online.",
+        category: "Healthcare",
         year: "2024",
         stack: "Next.js · Sanity",
         mock: "clinic",
@@ -396,7 +441,7 @@ const en: Content = {
         slug: "sepehr",
         title: "Sepehr Magazine",
         summary:
-          "Online magazine with a publishing system for the editorial team",
+          "An online magazine with a content management system built around the editorial team's workflow.",
         category: "Media",
         year: "2024",
         stack: "Next.js · Strapi",
@@ -404,79 +449,94 @@ const en: Content = {
       },
     ],
   },
+
   approach: {
-    nav: "Process",
-    title: "From request to launch",
+    nav: "Our process",
+    title: "From the first conversation to launch",
     steps: [
       {
-        label: "Submission",
-        title: "Send a request",
-        text: "You fill in the form; within one working day we set up an intro call and pin down the scope.",
+        label: "Discovery",
+        title: "Understanding the project",
+        text: "We start by learning about your business, your goals and what you expect from the project. Together, we define the scope and plan the next steps.",
       },
       {
-        label: "First draft approval",
-        title: "Approve the first draft",
-        text: "You review the first draft of the pages, comment and approve; changes happen right there.",
+        label: "Design & Review",
+        title: "Design and feedback",
+        text: "We shape the structure and visual direction of your website. You'll have a chance to review the designs and share feedback before development begins.",
       },
       {
-        label: "Final build complete",
-        title: "Final delivery",
-        text: "The site is built with 3D effects and animation, tested and launched on your domain.",
+        label: "Development & Launch",
+        title: "Building and launching",
+        text: "Once the design is approved, we move into development, test the website across devices and browsers, and get it ready to go live on your domain.",
       },
     ],
   },
+
   contact: {
     nav: "Contact",
-    lines: ["Let's build it", "together"],
-    note: "We reply within one working day. Or write to us directly at",
+    lines: ["Tell us", "what you're planning."],
+    note: "Tell us a little about your project. We'll review your message and get back to you within one business day. Prefer email? You can reach us directly at",
   },
+
   form: {
-    name: "Name",
-    contact: "Email or phone",
+    name: "Full name",
+    contact: "Email or phone number",
     type: "Project type",
-    message: "About the project",
-    send: "Send message",
+    message: "Tell us about your project",
+    send: "Send project inquiry",
     sending: "Sending…",
-    types: ["Company website", "Online shop", "Landing page", "Other"],
-    errName: "Please enter your name.",
-    errContact: "Enter a valid email or phone number.",
-    errMessage: "Tell us a little more.",
-    errSend: "Sending failed. Please try again.",
-    sentTitle: "Message received",
-    sentText: "We'll reply within one working day.",
-    again: "Send another",
+    types: [
+      "Business website",
+      "Online store",
+      "Landing page",
+      "Web application or dashboard",
+      "UI/UX design",
+      "Other",
+    ],
+    errName: "Please enter your full name.",
+    errContact: "Please enter a valid email address or phone number.",
+    errMessage: "Please tell us a little more about your project.",
+    errSend: "Something went wrong. Please try again.",
+    sentTitle: "Your message is on its way",
+    sentText:
+      "Thanks for getting in touch. We'll review your inquiry and reply within one business day.",
+    again: "Send another inquiry",
   },
+
   notFound: {
     title: "Page not found",
-    lines: ["This page", "doesn’t exist"],
-    text: "Check the address, or carry on from the home page.",
+    lines: ["Looks like", "you're off track."],
+    text: "The page may have moved or the address might be incorrect. You can head back to the home page and start again.",
   },
+
   about: {
     nav: "About",
-    lines: ["Design, motion", "and code, one team"],
+    lines: ["Design and development", "with attention to detail"],
     statement:
-      "Ravand is a small team of designers and developers that has been building websites for brands since 2020. We take every project from idea to launch ourselves.",
-    processNav: "Process",
-    processTitle: "How we work",
+      "Ravand is a web design and development studio. Since 2021, we've been helping businesses build their online presence through thoughtful design and development. We take projects from the first conversation to the final launch, with care at every step.",
+    processNav: "Our approach",
+    processTitle: "Good work starts with understanding",
     statsNav: "At a glance",
+
     process: [
       {
         title: "Discover",
-        text: "Together we clarify the business, the audience and what the site must do.",
+        text: "We start by understanding your business, your audience and what you need your website to achieve. A clear direction makes for better decisions later on.",
       },
       {
         title: "Design",
-        text: "We design the structure, look and motion of every page.",
+        text: "We shape the structure, user experience and visual language around your brand and the people who will use your website.",
       },
       {
         title: "Build",
-        text: "We code the site to be fast, precise and ready to grow, then launch it.",
+        text: "We turn the design into a working website, with attention to performance, responsiveness and the flexibility to grow over time.",
       },
     ],
   },
 };
 
 export const content: Record<Locale, Content> = { fa, en };
+
 export const getContent = (locale: string): Content =>
   content[isLocale(locale) ? locale : defaultLocale];
 
