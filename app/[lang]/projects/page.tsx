@@ -4,11 +4,11 @@ import { Fluid } from "@/components/fluid";
 import { ProjectCard } from "@/components/project-card";
 import { Lines } from "@/components/reveal";
 import { Eyebrow } from "@/components/ui";
-import { getHref, getT, alternatesFor } from "@/lib/i18n-server";
+import { getHref, getT, alternatesFor, pageTitle } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t.meta.projects.title, description: t.meta.projects.description, alternates: await alternatesFor("/projects") };
+  return { title: await pageTitle(t.meta.projects.title), description: t.meta.projects.description, alternates: await alternatesFor("/projects") };
 }
 
 export default async function ProjectsPage() {
