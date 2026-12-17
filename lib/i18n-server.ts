@@ -17,6 +17,15 @@ export async function alternatesFor(path: string): Promise<Metadata["alternates"
   };
 }
 
+/*
+  A page title. The layout adds " | <brand>" to every title; a title that already names
+  the brand (as the copy in lib/content.ts may) is used as written, so it isn't doubled.
+*/
+export async function pageTitle(title: string): Promise<Metadata["title"]> {
+  const t = await getT();
+  return title.includes(t.site.name) ? { absolute: title } : title;
+}
+
 export async function getHref(): Promise<(path: string) => string> {
   const t = await getT();
   return (path: string) => localePath(t.locale, path);

@@ -5,11 +5,11 @@ import { Lines, Reveal } from "@/components/reveal";
 import { ScrollPanel } from "@/components/scroll-panel";
 import { Stats } from "@/components/sections/stats";
 import { Eyebrow, PillLink } from "@/components/ui";
-import { getHref, getT, alternatesFor } from "@/lib/i18n-server";
+import { getHref, getT, alternatesFor, pageTitle } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t.meta.about.title, description: t.meta.about.description, alternates: await alternatesFor("/about") };
+  return { title: await pageTitle(t.meta.about.title), description: t.meta.about.description, alternates: await alternatesFor("/about") };
 }
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;

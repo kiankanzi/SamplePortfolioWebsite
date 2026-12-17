@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Lines } from "@/components/reveal";
 import { Eyebrow, PillLink } from "@/components/ui";
-import { getHref, getT } from "@/lib/i18n-server";
+import { getHref, getT, pageTitle } from "@/lib/i18n-server";
 
 /*
   The "page not found" page. The static export has no server to answer unknown
@@ -11,7 +11,7 @@ import { getHref, getT } from "@/lib/i18n-server";
 */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t.notFound.title, robots: { index: false, follow: true } };
+  return { title: await pageTitle(t.notFound.title), robots: { index: false, follow: true } };
 }
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
