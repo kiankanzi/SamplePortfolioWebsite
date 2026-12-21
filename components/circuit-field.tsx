@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isLite, slowTick } from "@/lib/lite";
 import { onReady } from "@/lib/ready";
 
 /*
@@ -71,7 +72,7 @@ export function CircuitField({
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const small = window.matchMedia("(max-width: 48rem)").matches;
+    const lite = isLite();
     const mono =
       getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains").trim() ||
       "monospace";
@@ -183,8 +184,8 @@ export function CircuitField({
       const rect = host.getBoundingClientRect();
       W = rect.width;
       H = rect.height;
-      // Small screens draw at a lower density: the field is texture, not text.
-      dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 2);
+      // Phones and tablets draw at a lower density: the field is texture, not text.
+      dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       base.width = canvas.width;
@@ -231,7 +232,8 @@ export function CircuitField({
         return;
       }
       if (syncTheme()) lastBase = -1e9; // theme changed: redraw the resting cells now
-      if (!reduced && now - lastBase > 220) {
+      // The regions drift about one cell every two seconds, so the lite tier recomputes them half as often.
+      if (!reduced && now - lastBase > (lite ? 500 : 220)) {
         drawBase(time);
         lastBase = now;
       }
@@ -367,13 +369,10 @@ export function CircuitField({
       ctx.globalAlpha = 1;
     };
 
-    // Phones redraw the field at 30 fps, which halves its cost and still reads as smooth.
-    let lastDraw = 0;
+    // Phones and tablets redraw the field at 30 fps, on the beat they share with the particle
+    // world, so the two land in the same frames and the page composites half as often.
     const loop = (now: number) => {
-      if (!small || now - lastDraw > 30) {
-        draw(now);
-        lastDraw = now;
-      }
+      if (!lite || slowTick(now)) draw(now);
       raf = visible ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {

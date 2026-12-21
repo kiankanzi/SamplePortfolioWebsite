@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { isLite } from "@/lib/lite";
 
 /*
   Fluid, scroll-linked motion for cards (in place of one-off entrance animations).
@@ -22,9 +23,11 @@ let running = false;
   the world behind it, and half faded it lets the world show through unblurred. So a
   glass card keeps its full frost and its content fades in; an item without glass fades
   whole; text beside the glass only moves.
+  On the lite tier the cards carry no blur (see globals.css), so every item fades whole:
+  one opacity on the layer that already moves, with nothing to repaint.
 */
 const fadeTargets = (el: HTMLElement): HTMLElement[] => {
-  if (!el.matches(GLASS) && !el.querySelector(GLASS)) return [el];
+  if (isLite() || (!el.matches(GLASS) && !el.querySelector(GLASS))) return [el];
   const panes = el.matches(GLASS)
     ? [el]
     : [...el.querySelectorAll<HTMLElement>(GLASS)].filter((g) => {
