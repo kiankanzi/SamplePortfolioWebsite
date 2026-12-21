@@ -124,12 +124,12 @@ const fa = {
   },
 
   hero: {
-    line1: "برای برندها",
-    accent: "وب‌سایت",
-    rest: " می‌سازیم",
+    line1: "روندی فراتر از",
+    accent: "طراحی و توسعه",
+    rest: " دیجیتال",
     statement:
-      "وب‌سایت‌هایی طراحی و توسعه می‌دهیم که هویت برند شما را نشان می‌دهند و مسیر ارتباط با مشتریانتان را ساده‌تر می‌کنند.",
-    work: "دیدن پروژه‌ها",
+      "در روند، از شکل‌گیری ایده تا اجرای نهایی، در کنار شما هستیم تا محصولات و تجربه‌های دیجیتال متمایزی خلق کنیم.",
+    work: "مشاهده کارها",
   },
 
   stats: {
@@ -163,16 +163,6 @@ const fa = {
 
     projects: [
       {
-        slug: "echappement",
-        title: "Échappement",
-        summary:
-          "فروشگاه نمایشی ساعت‌های مکانیکی با 96 ساعت از 12 برند و نمای سه‌بعدی تعاملی از اجزای ساعت.",
-        category: "فروشگاه اینترنتی",
-        year: "1405",
-        stack: "Next.js · Three.js · PostgreSQL",
-        url: "https://echappement.vercel.app",
-      },
-      {
         slug: "atiehprint",
         title: "چاپ آتیه",
         summary:
@@ -184,13 +174,23 @@ const fa = {
       },
       {
         slug: "travify",
-        title: "Travify",
+        title: " آژانس گردشگری Travify",
         summary:
           "وب‌سایت گردشگری با 30 مقصد، اقامتگاه‌ها و جست‌وجوی سفر بر اساس مقصد و تاریخ.",
         category: "گردشگری",
-        year: "1405",
+        year: "1402",
         stack: "Next.js · React",
         url: "https://travify-rouge.vercel.app",
+      },
+      {
+        slug: "echappement",
+        title: "گالری ساعت Échappement ",
+        summary:
+          "فروشگاه نمایشی ساعت‌های مکانیکی با 96 ساعت از 12 برند و نمای سه‌بعدی تعاملی از اجزای ساعت.",
+        category: "فروشگاه اینترنتی",
+        year: "1405",
+        stack: "Next.js · Three.js · PostgreSQL",
+        url: "https://echappement.vercel.app",
       },
     ] as Project[],
   },
@@ -363,12 +363,12 @@ const en: Content = {
   },
 
   hero: {
-    line1: "Thoughtful digital",
-    accent: "experiences",
-    rest: " for growing brands.",
+    line1: "More Than",
+    accent: "Design & Development",
+    rest: "",
     statement:
-      "We design and build websites that bring your brand to life and make it easier for people to connect with your business.",
-    work: "Explore our work",
+      "At Ravand, we turn ideas into meaningful digital products and experiences through design and technology.",
+    work: "View Our Work",
   },
 
   stats: {
