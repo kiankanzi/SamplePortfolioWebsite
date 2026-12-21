@@ -4,6 +4,10 @@
 
     npm run db:seed
 
+  With --if-empty (used by the Vercel build) the catalogue and demo data are seeded only
+  when the database has no brands yet, so later deploys never overwrite edits made in the
+  admin. Settings and the administrator step still run.
+
   The first administrator comes from ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_NAME. An existing
   account keeps its password unless ADMIN_RESET_PASSWORD=1 is set for this run.
 */
@@ -274,13 +278,18 @@ async function seedDemoCustomersAndOrders() {
 }
 
 async function main() {
-  await seedBrands();
-  await seedCategories();
-  await seedProducts();
-  await seedArticles();
+  const ifEmpty = process.argv.includes("--if-empty");
+  const seeded = ifEmpty && (await db.brand.count()) > 0;
+  if (seeded) console.log("catalogue   already seeded, kept as is (--if-empty)");
+  else {
+    await seedBrands();
+    await seedCategories();
+    await seedProducts();
+    await seedArticles();
+  }
   await seedSettings();
   await seedAdmin();
-  await seedDemoCustomersAndOrders();
+  if (!seeded) await seedDemoCustomersAndOrders();
 }
 
 main()

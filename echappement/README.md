@@ -52,6 +52,7 @@ run the seed once with `ADMIN_RESET_PASSWORD=1`.
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` | Production build (needs `DATABASE_URL`: pages are prerendered from the catalogue) |
+| `npm run build:vercel` | Migrate, seed an empty database, then build (the Vercel build command) |
 | `npm start` | Serve the build with `next start` |
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | Create a migration after changing `prisma/schema.prisma` (development) |
@@ -69,28 +70,36 @@ Every variable is documented in [`.env.example`](.env.example). The required one
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first administrator, created by the seed (password 12+ characters) |
 | `NEXT_PUBLIC_SITE_URL` | Public URL, for metadata, `sitemap.xml` and `robots.txt` |
 
-Optional: `DATABASE_POOL_MAX`, `ADMIN_NAME`, `ADMIN_RESET_PASSWORD`, `MEDIA_STORAGE`,
+Optional: `DATABASE_URL_UNPOOLED`, `DATABASE_POOL_MAX`, `ADMIN_NAME`, `ADMIN_RESET_PASSWORD`, `MEDIA_STORAGE`,
 `MEDIA_LOCAL_DIR`, `PAYMENT_PROVIDER`, `COOKIE_SECURE`, `ALLOWED_ORIGINS`, `RENDER_STUDIO`.
 
 ## Deploying to Vercel
 
-1. Create a PostgreSQL database reachable from Vercel (Neon, Supabase, RDS…). Use its
-   pooled connection string.
-2. Import the repository as a new Vercel project and set **Root Directory** to `echappement`.
-   Then set the environment variables in the project settings:
-   `DATABASE_URL`, `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL`, and `DATABASE_POOL_MAX=3`.
-   `MEDIA_STORAGE` defaults to `database` on Vercel, because functions have no persistent disk.
-3. Apply migrations and seed once, from your machine with the production `DATABASE_URL`
-   (and `ADMIN_EMAIL`/`ADMIN_PASSWORD` for the seed):
+`vercel.json` sets the build command to `npm run build:vercel`, which runs, in order:
 
-   ```bash
-   npx prisma migrate deploy
-   npm run db:seed
-   ```
+1. `prisma migrate deploy` (through `DATABASE_URL_UNPOOLED` when it is set, else `DATABASE_URL`);
+2. `node prisma/seed.js --if-empty`: seeds the catalogue and demo orders only while the
+   database has no brands, so later deploys keep what you edit in the admin. It also creates
+   the first administrator from `ADMIN_EMAIL`/`ADMIN_PASSWORD`;
+3. `next build`, which prerenders pages from the database.
 
-   To apply future migrations on every deploy, set the build command to
-   `npm run db:deploy && npm run build`.
-4. Deploy. The build prerenders pages from the database, so it must be reachable at build time.
+Steps:
+
+1. Import the repository as a new Vercel project and set **Root Directory** to `echappement`.
+   The framework is detected as Next.js; leave the build settings as they are. The first
+   deployment fails until the database and variables below exist; that is expected.
+2. Add a Postgres database from the project's **Storage** tab (Neon), connected to the
+   project. It adds `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct, used for
+   migrations). Another provider works too: set `DATABASE_URL`, and `DATABASE_URL_UNPOOLED`
+   if `DATABASE_URL` goes through a transaction-mode pooler.
+3. Add the environment variables: `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL`,
+   `DATABASE_POOL_MAX=3`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+ characters) and optionally
+   `ADMIN_NAME`. Leave `MEDIA_STORAGE` unset: it defaults to `database` on Vercel, because
+   functions have no persistent disk.
+4. Deploy, then sign in at `/admin`. Remove `ADMIN_PASSWORD` from the project afterwards.
+
+To reset the catalogue and demo data to the seed, run `npm run db:seed` from your machine
+with the production `DATABASE_URL`. It overwrites prices, stock and text of seeded watches.
 
 ## Deploying to a Linux server (Node.js)
 
