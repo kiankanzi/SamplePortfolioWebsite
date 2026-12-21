@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /missing/
+Disallow: /en/missing/
+
+Sitemap: https://ravand.dev/sitemap.xml
