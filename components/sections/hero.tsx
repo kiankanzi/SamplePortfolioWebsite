@@ -6,6 +6,7 @@ import { useT } from "@/components/i18n";
 import { LocalClock } from "@/components/local-clock";
 import { Lines } from "@/components/reveal";
 import { CrossRow, PillLink } from "@/components/ui";
+import { isLite } from "@/lib/lite";
 import { clamp, easeOut, useScrollFx } from "@/lib/scroll";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -16,22 +17,27 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
   the studio's live time and coordinates in the corners. Scrolling away, the copy rises
   and fades while the world begins to morph into the next section's shape. The block
   only moves; the fade and blur go on the text, and each glass pill fades itself, since
-  glass inside a faded or blurred parent stops blurring the world behind it.
+  glass inside a faded or blurred parent stops blurring the world behind it. On the lite
+  tier the text only fades: a blur that changes every frame over the headline is among
+  the most expensive things a phone can be asked to draw.
 */
 export function Hero() {
   const t = useT();
   const section = useRef<HTMLElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const hud = useRef<HTMLDivElement>(null);
+  const fades = useRef<HTMLElement[] | null>(null);
 
   useScrollFx(section, (r, vh) => {
     const p = easeOut(clamp(-r.top / (vh * 0.9)));
     if (copy.current) {
       copy.current.style.transform = p > 0 ? `translateY(${-p * 30}%)` : "";
-      copy.current.querySelectorAll<HTMLElement>("[data-hero-fade], .pill").forEach((el) => {
+      fades.current ??= [...copy.current.querySelectorAll<HTMLElement>("[data-hero-fade], .pill")];
+      const blur = !isLite();
+      for (const el of fades.current) {
         el.style.opacity = p > 0 ? String(1 - p) : "";
-        if (el.dataset.heroFade !== undefined) el.style.filter = p > 0.01 ? `blur(${p * 10}px)` : "";
-      });
+        if (blur && el.dataset.heroFade !== undefined) el.style.filter = p > 0.01 ? `blur(${p * 10}px)` : "";
+      }
     }
     if (hud.current) hud.current.style.opacity = String(1 - p * 1.4);
   });

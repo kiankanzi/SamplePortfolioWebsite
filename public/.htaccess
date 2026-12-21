@@ -6,6 +6,7 @@ Options -Indexes -MultiViews
 DirectoryIndex index.html index.php
 AddDefaultCharset UTF-8
 AddType text/plain .txt
+AddType image/webp .webp
 AddCharset UTF-8 .html .txt .css .js .json
 
 <IfModule mod_rewrite.c>

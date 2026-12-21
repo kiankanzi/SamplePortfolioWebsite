@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ApproachScene } from "@/components/approach-scene";
 import { Eyebrow } from "@/components/ui";
 import { useT } from "@/components/i18n";
+import { isLite, slowTick } from "@/lib/lite";
 import { onReady } from "@/lib/ready";
 import { clamp, easeOut, seg } from "@/lib/scroll";
 
@@ -12,6 +13,9 @@ import { clamp, easeOut, seg } from "@/lib/scroll";
   then stays pinned while a 3D scene plays the three steps of a project, scrubbed by
   scroll: submission, first-draft approval, final build. Text, status and progress move
   with it. Under reduced motion, or without WebGL, the steps are shown as three cards.
+  While the panel fills the screen the particle world behind it rests (data-world-rest).
+  On the lite tier the scene follows the scroll at the full frame rate and draws its idle
+  float and orbit on the shared 30 fps beat.
 */
 const STATUS = (p: number) =>
   p < 0.24 ? "RECEIVING" : p < 0.36 ? "RECEIVED" : p < 0.55 ? "IN REVIEW" : p < 0.68 ? "APPROVED" : p < 0.97 ? `BUILDING ${Math.round(seg(p, 0.68, 0.97) * 100)}%` : "LIVE";
@@ -50,6 +54,8 @@ export function Approach() {
     let p = 0;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const t0 = performance.now();
+    const lite = isLite();
+    const last = { clip: "", status: "", p: -1, enter: -1, draw: 0 };
 
     const load = async () => {
       if (loading) return;
@@ -83,7 +89,9 @@ export function Approach() {
       const exit = easeOut(clamp(r.bottom / vh));
       const k = Math.min(enter, exit);
       const inset = (1 - k) * Math.min(window.innerWidth * 0.05, 64);
-      pan.style.clipPath = `inset(${inset}px round ${(1 - k) * 28}px)`;
+      // Fully open, the panel needs no clip, and without one it is not drawn through a mask every frame.
+      const clip = k > 0.999 ? "" : `inset(${inset}px round ${(1 - k) * 28}px)`;
+      if (clip !== last.clip) pan.style.clipPath = last.clip = clip;
       // Pinned progress through the three steps, eased for a smooth scrub.
       const target = clamp(-r.top / (r.height - vh));
       p += (target - p) * 0.14;
@@ -100,11 +108,18 @@ export function Approach() {
         el.style.visibility = inK * (1 - outK) > 0.01 ? "visible" : "hidden";
       });
       bars.current.forEach((el, i) => el && (el.style.transform = `scaleX(${clamp(p * 3 - i)})`));
-      if (status.current) status.current.textContent = STATUS(p);
+      // Only a new label touches the DOM: writing the same text again would still cost a layout.
+      const label = STATUS(p);
+      if (status.current && label !== last.status) status.current.textContent = last.status = label;
 
       pointer.x += (pointer.tx - pointer.x) * 0.06;
       pointer.y += (pointer.ty - pointer.y) * 0.06;
-      scene?.update(p, (now - t0) / 1000, pointer.x, pointer.y, enter, dirRef.current === "ltr" ? -1 : 1);
+      const scrubbing = p !== last.p || enter !== last.enter;
+      if (!lite || (scrubbing ? now - last.draw > 14 : slowTick(now))) {
+        scene?.update(p, (now - t0) / 1000, pointer.x, pointer.y, enter, dirRef.current === "ltr" ? -1 : 1);
+        last.draw = now;
+      }
+      [last.p, last.enter] = [p, enter];
       if (visible) raf = requestAnimationFrame(frame);
     };
 
@@ -179,7 +194,15 @@ export function Approach() {
   }
 
   return (
-    <section ref={section} data-world="stars" data-world-dim="0.3" data-label={t.approach.nav} aria-labelledby="approach-title" className="relative h-[320vh] md:h-[420vh]">
+    <section
+      ref={section}
+      data-world="stars"
+      data-world-dim="0.3"
+      data-world-rest=""
+      data-label={t.approach.nav}
+      aria-labelledby="approach-title"
+      className="relative h-[320vh] md:h-[420vh]"
+    >
       <div className="sticky top-0 h-svh">
         <div ref={panel} className="absolute inset-0 overflow-hidden bg-gradient-to-b from-void/85 via-void/75 to-void/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),inset_0_0_0_1px_rgb(255_255_255/0.06)]">
           <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />

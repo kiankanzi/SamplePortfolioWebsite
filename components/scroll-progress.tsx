@@ -44,7 +44,9 @@ export function ScrollProgress() {
       const vh = window.innerHeight;
       const max = Math.max(1, document.documentElement.scrollHeight - vh);
       const p = Math.min(1, Math.max(0, window.scrollY / max));
-      if (pct.current) pct.current.textContent = `${String(Math.round(p * 100)).padStart(2, "0")}%`;
+      // Text is only written when it changes: the same text again would still cost a layout.
+      const share = `${String(Math.round(p * 100)).padStart(2, "0")}%`;
+      if (pct.current && pct.current.textContent !== share) pct.current.textContent = share;
       if (bar.current) bar.current.style.transform = `scaleX(${p})`;
       const mid = window.scrollY + vh * 0.5;
       let current = 0;
@@ -58,7 +60,8 @@ export function ScrollProgress() {
         if (s) s.style.transform = `scaleX(${f})`;
       });
       tracks.current.forEach((t, i) => t && t.toggleAttribute("data-current", i === current));
-      if (name.current) name.current.textContent = items[current]?.label ?? "";
+      const label = items[current]?.label ?? "";
+      if (name.current && name.current.textContent !== label) name.current.textContent = label;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);

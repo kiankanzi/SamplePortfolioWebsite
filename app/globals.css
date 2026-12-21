@@ -237,6 +237,21 @@ body {
       0 12px 30px -14px rgb(7 64 152 / 0.7);
   }
 
+  /* Lite tier (phones and tablets, see the section further down): cards in the page are
+     tinted glass without the blur, as are pills that sit on a card. The veil lies under
+     the glass tint and keeps text clear of the sharp particles behind. */
+  :root.fx-lite :is(main, footer) .lg,
+  :root.fx-lite :is(.lg, [data-fluid]) :is(.pill-light, .pill-dark, .pill-accent) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root.fx-lite :is(main, footer) .lg {
+    background-color: rgb(9 11 17 / 0.66);
+  }
+  :root.fx-lite[data-theme="light"] :is(main, footer) .lg {
+    background-color: rgb(244 246 250 / 0.62);
+  }
+
   /* Section panels: faint glass sheets that expand over the particle world. */
   .panel-glass {
     background: linear-gradient(to bottom, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015));
@@ -555,6 +570,10 @@ body {
       rise-in 0.9s var(--ease-arrive) both,
       blur-in 0.7s var(--ease-arrive) backwards;
     animation-delay: calc(40ms + var(--i, 0) * 70ms);
+  }
+  /* Lite tier: the entrance rises and fades without the blur. */
+  :root.fx-lite .enter {
+    animation-name: rise-in, none;
   }
   .enter-lines .ln > span {
     animation: line-in 1s var(--ease-arrive) both;
@@ -909,6 +928,50 @@ body {
 }
 .btt:focus-visible {
   border-radius: 999px;
+}
+
+/* ---------- Lite tier: phones and tablets (html.fx-lite, set in the head script) ----------
+   A phone GPU has to stop and read the frame back for every blurred backdrop, on every
+   frame the particle world or the scroll changes what is behind it. So here the blur stays
+   only where it earns its place: the header, the menu, the progress capsule and the few
+   free-standing pills. Cards become tinted glass (rim and highlight kept, a veil instead
+   of the frost), the screen edges fade without blurring, the grain stands still, and
+   entrances fade and move but do not blur. The glass and entrance rules for this tier
+   sit with their base rules in the components layer above, so the reduced-motion and
+   reduced-transparency rules below still win. See lib/lite.ts for the script side. */
+/* Fluid cards move with every scroll. Without the blur nothing else gives them a layer of
+   their own, and without one every move would repaint them. */
+:root.fx-lite [data-fluid] {
+  will-change: transform, opacity;
+}
+:root.fx-lite .edge-blur > div {
+  display: none;
+}
+:root.fx-lite .grain {
+  inset: 0;
+  animation: none;
+}
+:root.fx-lite [data-reveal="up"] {
+  transition:
+    opacity 0.9s var(--ease-fluid) var(--t),
+    transform 1.1s var(--ease-fluid) var(--t);
+}
+:root.fx-lite [data-reveal="up"][data-armed]:not([data-revealed]) {
+  filter: none;
+}
+:root.fx-lite #site-menu > * {
+  filter: none;
+}
+/* A small eased pulse still asks the compositor for a new frame of the screen at the full
+   refresh rate; stepped, it asks a few times a second and looks the same at this size. */
+:root.fx-lite .animate-pulse {
+  animation-timing-function: steps(6);
+}
+/* One soft halo instead of three: the wide one is the costly part each time the text is drawn again. */
+:root.fx-lite .glow {
+  text-shadow:
+    0 0 1px rgb(255 255 255 / 0.35),
+    0 0 22px rgb(140 175 255 / 0.34);
 }
 
 @media (prefers-reduced-motion: reduce) {

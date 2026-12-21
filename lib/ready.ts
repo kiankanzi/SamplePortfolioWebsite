@@ -25,5 +25,6 @@ export function onReady(cb: () => void): () => void {
 }
 
 /* Inline script for <head>: runs before first paint (theme, JS flag, first-load render
-   skipping (see <RenderAhead>), preloader skip). */
-export const headScript = `(function(){var d=document.documentElement,c=d.classList;c.add('js','cv-init');var th='dark';try{th=localStorage.getItem('theme')==='light'?'light':'dark'}catch(e){}d.dataset.theme=th;var skip=false;try{skip=!!sessionStorage.getItem('pv');sessionStorage.setItem('pv','1')}catch(e){skip=true}if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)skip=true;if(skip)c.add('pv-seen','is-ready');setTimeout(function(){c.add('is-ready')},4500)})();`;
+   skipping (see <RenderAhead>), the lite tier for phones and tablets (see lib/lite.ts),
+   preloader skip). */
+export const headScript = `(function(){var d=document.documentElement,c=d.classList;c.add('js','cv-init');if(window.matchMedia&&matchMedia('(max-width: 48rem), (hover: none) and (pointer: coarse)').matches)c.add('fx-lite');var th='dark';try{th=localStorage.getItem('theme')==='light'?'light':'dark'}catch(e){}d.dataset.theme=th;var skip=false;try{skip=!!sessionStorage.getItem('pv');sessionStorage.setItem('pv','1')}catch(e){skip=true}if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)skip=true;if(skip)c.add('pv-seen','is-ready');setTimeout(function(){c.add('is-ready')},4500)})();`;

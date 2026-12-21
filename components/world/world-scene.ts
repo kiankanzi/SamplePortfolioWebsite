@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MARK_POLYGONS } from "@/lib/brand";
+import { ease } from "@/lib/lite";
 
 /*
   The particle world behind every page. One cloud of soft, glowing points morphs between
@@ -16,7 +17,8 @@ export const SHAPES: ShapeKey[] = ["earth", "rings", "lattice", "tunnel", "stars
 export type WorldScene = {
   /** Blend from shape a to shape b by t (0..1). */
   setMorph: (a: ShapeKey, b: ShapeKey, t: number) => void;
-  update: (time: number, px: number, py: number, velocity: number, dim: number) => void;
+  /** Draws one frame. velocity is the scroll speed per 60 fps frame; f is how many such frames passed since the last draw. */
+  update: (time: number, px: number, py: number, velocity: number, dim: number, f?: number) => void;
   /** Light pages draw dark particles with normal blending; dark pages draw glowing light ones. */
   setTheme: (light: boolean) => void;
   resize: (w: number, h: number) => void;
@@ -29,6 +31,8 @@ const idle = () =>
   new Promise<void>((resolve) =>
     typeof requestIdleCallback === "function" ? requestIdleCallback(() => resolve(), { timeout: 500 }) : setTimeout(resolve, 16),
   );
+/* Ends the current task without waiting for a quiet moment: a frame can be drawn in between. */
+const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const rand = (seed: number) => {
   let s = seed >>> 0;
   return () => {
@@ -89,6 +93,9 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
     return a;
   };
 
+  // Each shape is a few tens of milliseconds of work on a phone: build them one per task,
+  // so the first screen's entrance keeps its frames (and the Earth still arrives promptly).
+  await pause();
   // Earth: land dots on a sphere (sampled on an even grid), a thin shell of atmosphere.
   const R = 2.55;
   const landPts: [number, number, number][] = [];
@@ -114,6 +121,7 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
     }
   });
 
+  await pause();
   // Orbit rings: four tilted orbits, one per figure in the stats.
   const rings = [
     { r: 1.1, tilt: 0.3 },
@@ -132,6 +140,7 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
     a.set([x, y * Math.cos(tilt) - z * Math.sin(tilt), y * Math.sin(tilt) + z * Math.cos(tilt)], i * 3);
   });
 
+  await pause();
   // Lattice: a wide grid of points on a gently waving sheet.
   const gw = Math.ceil(Math.sqrt(n * 1.8));
   const gh = Math.ceil(n / gw);
@@ -143,6 +152,7 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
     a.set([x, Math.sin(x * 0.7) * 0.35 + Math.cos(z * 0.9) * 0.3, z], i * 3);
   });
 
+  await pause();
   // Gallery tunnel: rectangular frames receding into the distance.
   out.tunnel = make((i, a) => {
     const frames = 14;
@@ -161,6 +171,7 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
     a.set([x + (r() - 0.5) * 0.03, y + (r() - 0.5) * 0.03, z + (r() - 0.5) * 0.05], i * 3);
   });
 
+  await pause();
   // Starfield: a deep shell all around the camera.
   out.stars = make((i, a) => {
     const u = r() * 2 - 1;
@@ -170,6 +181,7 @@ async function buildShapes(n: number): Promise<Record<ShapeKey, Float32Array>> {
     a.set([rr * s * Math.cos(th), rr * u * 0.7, rr * s * Math.sin(th) - 3], i * 3);
   });
 
+  await pause();
   // Logo mark: the folded-ribbon R as a shallow slab of points, facing the camera.
   const K = 3.9 / 164.8;
   const inside = (x: number, y: number, poly: number[]) => {
@@ -357,16 +369,17 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     camera.updateProjectionMatrix();
   };
 
-  const update = (time: number, px: number, py: number, velocity: number, dim: number) => {
-    // Where the cloud sits and how fast it turns blend with the morph.
+  const update = (time: number, px: number, py: number, velocity: number, dim: number, f = 1) => {
+    // Where the cloud sits and how fast it turns blend with the morph. Everything that
+    // moves per frame is scaled by f, so the world keeps its pace at any frame rate.
     const oa = OFFSET[from];
     const ob = OFFSET[to];
     const k = smooth(mix);
     const sx = wide ? 1 : 0.25;
     offset.set((oa[0] + (ob[0] - oa[0]) * k) * sx, oa[1] + (ob[1] - oa[1]) * k + (wide ? 0 : 0.9), 0);
-    body.position.lerp(offset, 0.08);
+    body.position.lerp(offset, ease(0.08, f));
     const spinSpeed = SPIN[from] + (SPIN[to] - SPIN[from]) * k;
-    spin += 0.0022 * spinSpeed + Math.abs(velocity) * 0.00004 * spinSpeed;
+    spin += (0.0022 * spinSpeed + Math.abs(velocity) * 0.00004 * spinSpeed) * f;
     // Shapes that face the camera (lattice, tunnel) ease back to zero turn.
     const facing = 1 - Math.min(1, spinSpeed * 2);
     const turn = spin - Math.round(spin / (Math.PI * 2)) * Math.PI * 2;
@@ -383,8 +396,8 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
       p.position.copy(curves[i].getPoint(u));
     });
 
-    camera.position.x += (px * 0.35 - camera.position.x) * 0.05;
-    camera.position.y += (py * 0.25 - camera.position.y) * 0.05;
+    camera.position.x += (px * 0.35 - camera.position.x) * ease(0.05, f);
+    camera.position.y += (py * 0.25 - camera.position.y) * ease(0.05, f);
     camera.lookAt(0, 0, 0);
     mat.uniforms.uTime.value = time;
     mat.uniforms.uOpacity.value = 0.9 * dim;

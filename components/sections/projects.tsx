@@ -6,7 +6,11 @@ import { ShowMore } from "@/components/show-more";
 import { Eyebrow, PillLink } from "@/components/ui";
 import { getHref, getT } from "@/lib/i18n-server";
 
-/* Selected work in glass frames, travelling through the particle gallery tunnel. */
+/*
+  Selected work in glass frames, travelling through the particle gallery tunnel.
+  Three projects (or six, nine…) sit three in a row on wide screens, so no card is left
+  alone on the last row; other counts keep the two-column grid.
+*/
 export async function Projects() {
   const t = await getT();
   const href = await getHref();
@@ -36,11 +40,11 @@ export async function Projects() {
         </div>
 
         <ShowMore
-          limit={2}
-          className="mt-8 grid gap-x-[2vw] gap-y-10 md:mt-14 md:grid-cols-2 md:gap-y-16"
+          limit={3}
+          className={`mt-8 grid gap-x-[2vw] gap-y-10 md:mt-14 md:grid-cols-2 md:gap-y-16 ${list.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}
           items={list.map((p, i) => (
             <Fluid key={p.slug} depth={i % 2 ? 1 : 0.7}>
-              <ProjectCard project={p} href={href(`/projects#${p.slug}`)} />
+              <ProjectCard project={p} newTab={t.ui.newTab} rtl={t.dir === "rtl"} />
             </Fluid>
           ))}
         />

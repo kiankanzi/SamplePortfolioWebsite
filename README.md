@@ -67,6 +67,21 @@ that expand as glass sheets, text reveals that come and go. Everything respects
   time), never mid-scroll.
 - **Entrance**: the first screen starts arriving while the loader's last frame is still up,
   with an easing that moves from the first frame, so there is no empty beat in between.
+- **Phones and tablets (the lite tier)**: the head script marks touch-first devices and
+  narrow screens with `html.fx-lite` before first paint (`lib/lite.ts`). A phone GPU pays
+  for every blurred backdrop on every frame that changes what is behind it, so there:
+  - blur stays on the header, the menu, the progress capsule and free-standing pills; cards
+    are tinted glass (rim and highlight kept, a veil instead of the frost), the screen edges
+    fade without blurring, the grain stands still, and entrances, reveals and the hero
+    fade and move without blurring;
+  - the particle world, the code field and the clock draw their ambient motion on one
+    shared 30 fps beat (`slowTick`), so the page composites half as often at rest; the
+    world and the 3D approach scene follow the full frame rate only while the page scrolls;
+  - the 3D approach scene is lit without its reflection environment (the costliest step
+    of its set-up) and uses one plain shader, with colours matched to the full version.
+- **Everywhere**: the world stops drawing while the approach panel covers it
+  (`data-world-rest`), its motion is timed rather than counted in frames (same speed at
+  60 and 120 Hz), and labels and counters only touch the DOM when their text changes.
 - **Canonical and language links** are absolute, on `https://ravand.dev` (set `SITE_URL`
   at build time to use another address).
 
@@ -134,10 +149,14 @@ Apache + PHP + MySQL setup serving `out/`), so in development it shows "not sent
 - `components/reveal.tsx`, `components/fluid.tsx`, `components/scroll-panel.tsx`: text reveals, fluid cards, expanding section panels
 - `components/sections/approach.tsx`, `components/approach-scene.ts`: the 3D approach story
 - `app/globals.css`: design tokens (both themes), liquid glass, type scale and motion classes
-- `lib/content.ts`: all copy in Persian and English, placeholder figures, brands and projects
+- `lib/lite.ts`: the lite tier for phones and tablets, and the shared 30 fps beat
+- `lib/content.ts`: all copy in Persian and English, the projects, and placeholder figures and brands
+- `components/project-card.tsx`, `components/project-shot.tsx`: a project card (opens the live
+  site in a new tab) and its screenshot in a browser frame
+- `public/work/`: project screenshots, `<slug>-720.webp` and `<slug>-1280.webp` (16:10, the top
+  of each site's home page)
 
 ## Placeholders to replace before launch
 
-- Statistics, client brands and projects in `lib/content.ts` (in both languages)
-- Project thumbnails (CSS mock-ups in `components/project-mock.tsx`)
+- Statistics and client brands in `lib/content.ts` (in both languages)
 - Phone and address (the email is support@ravand.dev)

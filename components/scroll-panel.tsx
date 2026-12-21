@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { isLite } from "@/lib/lite";
 import { clamp, easeOut, useScrollFx } from "@/lib/scroll";
 
 /* Panels are thin glass sheets over the particle world: a faint tint and a light rim. */
@@ -16,6 +17,9 @@ const tones = {
   a slightly smaller scale. Under reduced motion it is a plain full-width panel.
   The content is never faded: glass inside a faded parent can no longer blur the world
   behind it. Once settled, the content drops its transform and its layer.
+  On the lite tier only the panel moves: there the content would grow by a few pixels at
+  most, and lifting a whole section onto its own layer and back at every boundary costs a
+  phone more than that is worth.
 */
 export function ScrollPanel({
   children,
@@ -54,7 +58,7 @@ export function ScrollPanel({
     const y = (1 - k) * Math.min(maxX, 32);
     const settled = k > 0.999;
     if (bg.current) bg.current.style.clipPath = settled ? "" : `inset(${y}px ${x}px round ${(1 - k) * 36}px)`;
-    if (inner.current) {
+    if (inner.current && !isLite()) {
       inner.current.style.transform = settled ? "" : `scale(${0.965 + 0.035 * k})`;
       inner.current.style.willChange = settled ? "" : "transform";
     }

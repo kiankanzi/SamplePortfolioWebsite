@@ -4,7 +4,7 @@ import { Fluid } from "@/components/fluid";
 import { ProjectCard } from "@/components/project-card";
 import { Lines } from "@/components/reveal";
 import { Eyebrow } from "@/components/ui";
-import { getHref, getT, alternatesFor, pageTitle } from "@/lib/i18n-server";
+import { getT, alternatesFor, pageTitle } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -13,7 +13,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProjectsPage() {
   const t = await getT();
-  const href = await getHref();
   const list = t.work.projects;
   return (
     <>
@@ -37,11 +36,12 @@ export default async function ProjectsPage() {
       {/* Below the first screen: hydrated in its own piece (see app/[lang]/page.tsx). */}
       <Suspense>
         <section data-world="mark" data-label={t.work.listNav} aria-label={t.work.listLabel} className="wrap pt-12 pb-10 md:pt-16">
-          <ul className="grid gap-x-[2vw] gap-y-12 md:grid-cols-2 md:gap-y-16">
+          {/* Three in a row on wide screens when the count allows it, as on the home page. */}
+          <ul className={`grid gap-x-[2vw] gap-y-12 md:grid-cols-2 md:gap-y-16 ${list.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
             {list.map((p, i) => (
               <li key={p.slug} id={p.slug} className="scroll-mt-28">
                 <Fluid depth={i % 2 ? 1 : 0.7}>
-                  <ProjectCard project={p} href={href(`/projects#${p.slug}`)} level={2} />
+                  <ProjectCard project={p} newTab={t.ui.newTab} rtl={t.dir === "rtl"} level={2} eager />
                 </Fluid>
               </li>
             ))}

@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ShapeKey, WorldScene } from "@/components/world/world-scene";
+import { ease, isLite, slowTick } from "@/lib/lite";
 import { onReady } from "@/lib/ready";
 import { shownAll } from "@/lib/scroll";
 
@@ -11,8 +12,12 @@ import { shownAll } from "@/lib/scroll";
   data-world="earth|rings|lattice|tunnel|stars|mark" (and optionally data-world-dim).
   While a section fills the screen the world holds its shape; across the boundary to the
   next section it morphs, over about one screen of scroll, so the story flows with the page.
+  A section whose own panel covers the world while it fills the screen says so with
+  data-world-rest, and the world stops drawing until the page moves on.
+  On phones and tablets (the lite tier) the world draws its ambient motion 30 times a
+  second and only follows the full frame rate while the page scrolls or the shape changes.
 */
-type Sec = { top: number; bottom: number; shape: ShapeKey; dim: number };
+type Sec = { top: number; bottom: number; shape: ShapeKey; dim: number; rest: boolean };
 
 export function ParticleWorld() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -30,6 +35,7 @@ export function ParticleWorld() {
           bottom: r.bottom + y,
           shape: el.dataset.world as ShapeKey,
           dim: el.dataset.worldDim ? Number(el.dataset.worldDim) : 1,
+          rest: el.dataset.worldRest !== undefined,
         };
       });
     };
@@ -53,6 +59,7 @@ export function ParticleWorld() {
     if (!cvs) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = window.matchMedia("(max-width: 48rem)").matches;
+    const lite = isLite();
     let scene: WorldScene | null = null;
     let raf = 0;
     let disposed = false;
@@ -61,43 +68,60 @@ export function ParticleWorld() {
     let dim = 1;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const t0 = performance.now();
+    let lastFrame = 0;
+    let lastDraw = 0;
+    let stirred = 0; // when the page last scrolled, resized or changed theme
+    const shown = { a: "" as ShapeKey | "", b: "" as ShapeKey | "", t: -1 };
 
     const pick = () => {
       const secs = sections.current;
-      if (!secs.length) return { a: "earth" as ShapeKey, b: "earth" as ShapeKey, t: 0, dim: 1 };
+      if (!secs.length) return { a: "earth" as ShapeKey, b: "earth" as ShapeKey, t: 0, dim: 1, rest: false };
       const vh = window.innerHeight;
-      const y = window.scrollY + vh / 2;
+      const top = window.scrollY;
+      const y = top + vh / 2;
       const band = vh * 0.5;
       for (let k = 0; k < secs.length - 1; k++) {
         const b = secs[k].bottom;
         if (Math.abs(y - b) < band) {
           const t = (y - (b - band)) / (2 * band);
           const s = reduced ? (t < 0.5 ? 0 : 1) : t;
-          return { a: secs[k].shape, b: secs[k + 1].shape, t: s, dim: secs[k].dim + (secs[k + 1].dim - secs[k].dim) * s };
+          return { a: secs[k].shape, b: secs[k + 1].shape, t: s, dim: secs[k].dim + (secs[k + 1].dim - secs[k].dim) * s, rest: false };
         }
       }
       let i = secs.findIndex((s) => y < s.bottom);
       if (i < 0) i = secs.length - 1;
-      return { a: secs[i].shape, b: secs[i].shape, t: 0, dim: secs[i].dim };
+      const sec = secs[i];
+      return { a: sec.shape, b: sec.shape, t: 0, dim: sec.dim, rest: sec.rest && top >= sec.top && top + vh <= sec.bottom };
     };
 
     const frame = (now: number) => {
       raf = 0;
+      // f: this frame's length in 60 fps frames, so the easing below keeps its pace at any frame rate.
+      const f = lastFrame ? Math.min(4, (now - lastFrame) / (1000 / 60)) : 1;
+      lastFrame = now;
       const y = window.scrollY;
-      vel += (y - lastY - vel) * 0.2;
+      vel += ((y - lastY) / f - vel) * ease(0.2, f);
       lastY = y;
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
+      pointer.x += (pointer.tx - pointer.x) * ease(0.05, f);
+      pointer.y += (pointer.ty - pointer.y) * ease(0.05, f);
       const m = pick();
-      dim += (m.dim - dim) * 0.08;
-      if (scene) {
-        scene.setTheme(document.documentElement.dataset.theme === "light");
-        scene.setMorph(m.a, m.b, m.t);
-        scene.update(reduced ? 0 : (now - t0) / 1000, pointer.x, pointer.y, vel, dim);
+      dim += (m.dim - dim) * ease(0.08, f);
+      if (scene && !m.rest) {
+        // Lite tier: the full frame rate (60 at most) while something is moving, the shared 30 fps beat at rest.
+        const moving = m.t !== shown.t || m.a !== shown.a || m.b !== shown.b || Math.abs(vel) > 0.5 || Math.abs(m.dim - dim) > 0.01 || now - stirred < 200;
+        if (!lite || reduced || (moving ? now - lastDraw > 14 : slowTick(now))) {
+          scene.setTheme(document.documentElement.dataset.theme === "light");
+          scene.setMorph(m.a, m.b, m.t);
+          scene.update(reduced ? 0 : (now - t0) / 1000, pointer.x, pointer.y, vel, dim, lastDraw ? Math.min(4, (now - lastDraw) / (1000 / 60)) : 1);
+          lastDraw = now;
+          [shown.a, shown.b, shown.t] = [m.a, m.b, m.t];
+        }
       }
+      // Behind a section's own panel (m.rest) the loop keeps watching but draws nothing.
       if (!document.hidden && !reduced) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
+      stirred = performance.now();
       if (!raf) raf = requestAnimationFrame(frame);
     };
 

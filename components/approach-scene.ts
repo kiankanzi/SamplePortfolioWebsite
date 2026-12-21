@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { isLite } from "@/lib/lite";
 
 /*
   The approach story in 3D, driven by scroll progress p (0..1):
@@ -44,19 +45,34 @@ const idle = () =>
 */
 export async function createApproachScene(canvas: HTMLCanvasElement): Promise<ApproachScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  // Phones draw this scene at a slightly lower density: it fills the screen, so every pixel counts.
-  const small = window.matchMedia("(max-width: 48rem)").matches;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
+  // Phones and tablets draw this scene at a slightly lower density: it fills the screen, so every pixel counts.
+  const lite = isLite();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
   await idle();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  // A 128px environment is plenty for these soft reflections and a quarter of the GPU work of the default.
-  const env = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 }).texture;
-  scene.environment = env;
+  // The reflection environment is the costliest step of the set-up by far: a small room
+  // rendered six ways and blurred level by level, with shaders of its own, and then sampled
+  // by every pixel of every frame. The lite tier lights the scene with a sky-and-ground
+  // light and a soft fill from the front instead, and gives the surfaces that leaned on
+  // the reflections a lighter colour of their own (tone() below), matched by eye to the
+  // full version.
+  let pmrem: THREE.PMREMGenerator | null = null;
+  let env: THREE.Texture | null = null;
+  const tone = (full: string, plain: string) => (lite ? plain : full);
+  if (lite) {
+    const fill = new THREE.DirectionalLight("#ffffff", 1);
+    fill.position.set(-2, 1, 8);
+    scene.add(new THREE.HemisphereLight("#ffffff", "#a4adc2", 3.4), fill);
+  } else {
+    pmrem = new THREE.PMREMGenerator(renderer);
+    // A 128px environment is plenty for these soft reflections and a quarter of the GPU work of the default.
+    env = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 }).texture;
+    scene.environment = env;
+  }
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   camera.position.set(0, 0.4, 11);
@@ -68,16 +84,23 @@ export async function createApproachScene(canvas: HTMLCanvasElement): Promise<Ap
   scene.add(key, rim, new THREE.AmbientLight("#ffffff", 0.25));
 
   await idle();
+  // Coated surfaces. The clear coat is a second layer of highlights on every pixel and by
+  // far the largest shader to compile, so the lite tier uses a plain glossier surface
+  // instead: one shader shared with the other materials.
+  const coated = ({ clearcoat = 0, clearcoatRoughness, ...rest }: THREE.MeshPhysicalMaterialParameters) =>
+    lite
+      ? new THREE.MeshStandardMaterial({ ...rest, roughness: (rest.roughness ?? 0.5) * (1 - 0.3 * clearcoat) })
+      : new THREE.MeshPhysicalMaterial({ ...rest, clearcoat, clearcoatRoughness });
   // Materials (the accent is lifted from #074098 so it reads on the dark panel).
   const m = {
-    paper: new THREE.MeshPhysicalMaterial({ color: "#f2f3f7", roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
-    graphite: new THREE.MeshPhysicalMaterial({ color: "#2a2e38", roughness: 0.42, metalness: 0.1, clearcoat: 0.5 }),
-    accent: new THREE.MeshPhysicalMaterial({ color: "#1f5fd1", roughness: 0.25, clearcoat: 1, emissive: "#074098", emissiveIntensity: 0.35 }),
+    paper: coated({ color: tone("#f2f3f7", "#ffffff"), roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
+    graphite: coated({ color: tone("#2a2e38", "#3f4450"), roughness: 0.42, metalness: 0.1, clearcoat: 0.5 }),
+    accent: coated({ color: tone("#1f5fd1", "#3c74d8"), roughness: 0.25, clearcoat: 1, emissive: "#074098", emissiveIntensity: 0.35 }),
     soft: new THREE.MeshStandardMaterial({ color: "#c9d5ec", roughness: 0.55 }),
-    fill: new THREE.MeshStandardMaterial({ color: "#6f9be6", roughness: 0.4, emissive: "#1f5fd1", emissiveIntensity: 0.15 }),
+    fill: new THREE.MeshStandardMaterial({ color: tone("#6f9be6", "#94b4ec"), roughness: 0.4, emissive: "#1f5fd1", emissiveIntensity: 0.15 }),
     bar: new THREE.MeshStandardMaterial({ color: "#dfe3ec", roughness: 0.6 }),
     label: new THREE.MeshStandardMaterial({ color: "#b4bac8", roughness: 0.6 }),
-    gem: new THREE.MeshPhysicalMaterial({ color: "#9fb6e6", roughness: 0.15, metalness: 0.2, clearcoat: 1, flatShading: true }),
+    gem: coated({ color: tone("#9fb6e6", "#a9bbe6"), roughness: 0.15, metalness: 0.2, clearcoat: 1, flatShading: true }),
   };
   const lineDesign = new THREE.LineBasicMaterial({ color: "#7d96c4", transparent: true });
   const lineLayer = new THREE.LineBasicMaterial({ color: "#a9bce0", transparent: true });
@@ -127,6 +150,7 @@ export async function createApproachScene(canvas: HTMLCanvasElement): Promise<Ap
   const ping = mesh(keep(new THREE.TorusGeometry(0.6, 0.015, 12, 96)), pingMat);
   world.add(ping);
 
+  await idle();
   /* ---------- 2. First draft: the browser window and its design ---------- */
   const site = new THREE.Group();
   world.add(site);
@@ -165,6 +189,7 @@ export async function createApproachScene(canvas: HTMLCanvasElement): Promise<Ap
   badge.position.set(1.95, 1.22, 0.45);
   site.add(badge);
 
+  await idle();
   /* ---------- 3. Final build: code layer and 3D assets ---------- */
   const code = new THREE.Group();
   site.add(code);
@@ -281,8 +306,8 @@ export async function createApproachScene(canvas: HTMLCanvasElement): Promise<Ap
     geos.forEach((g) => g.dispose());
     Object.values(m).forEach((x) => x.dispose());
     [lineDesign, lineLayer, pingMat, burstMat].forEach((x) => x.dispose());
-    env.dispose();
-    pmrem.dispose();
+    env?.dispose();
+    pmrem?.dispose();
     renderer.dispose();
   };
 

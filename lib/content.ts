@@ -16,13 +16,15 @@ export type Brand = {
 };
 
 export type Project = {
+  /** Anchor on the projects page and the name of its screenshots: public/work/<slug>-720.webp and -1280.webp. */
   slug: string;
   title: string;
   summary: string;
   category: string;
   year: string;
   stack: string;
-  mock: "shop" | "dashboard" | "clinic" | "magazine";
+  /** The live site. The card opens it in a new tab and shows its host in the browser bar. */
+  url: string;
 };
 
 /* Client wordmarks are the same in both languages. */
@@ -107,6 +109,7 @@ const fa = {
     mainMenu: "منوی اصلی",
     projectInMind: "برای پروژه‌ی بعدی‌تان برنامه‌ای دارید؟",
     viewMore: "مشاهده‌ی بیشتر",
+    newTab: "در زبانه‌ی تازه باز می‌شود",
     progress: "پیشرفت صفحه",
     goTo: "رفتن به",
     backToTop: "بازگشت به بالای صفحه",
@@ -160,44 +163,34 @@ const fa = {
 
     projects: [
       {
-        slug: "kavir",
-        title: "فروشگاه کاویر",
+        slug: "echappement",
+        title: "Échappement",
         summary:
-          "طراحی فروشگاه آنلاین صنایع‌دستی با امکان پرداخت اینترنتی و مدیریت محصولات و موجودی.",
+          "فروشگاه نمایشی ساعت‌های مکانیکی با 96 ساعت از 12 برند و نمای سه‌بعدی تعاملی از اجزای ساعت.",
         category: "فروشگاه اینترنتی",
-        year: "1404",
-        stack: "Next.js · Shopify",
-        mock: "shop",
+        year: "1405",
+        stack: "Next.js · Three.js · PostgreSQL",
+        url: "https://echappement.vercel.app",
       },
       {
-        slug: "novapay",
-        title: "نواپی",
+        slug: "atiehprint",
+        title: "چاپ آتیه",
         summary:
-          "طراحی وب‌سایت معرفی خدمات و داشبورد اختصاصی برای دسترسی و مدیریت اطلاعات مشتریان.",
-        category: "نرم‌افزار و فین‌تک",
-        year: "1404",
-        stack: "React · Node.js",
-        mock: "dashboard",
+          "وب‌سایت چاپخانه‌ی افست با فهرست محصولات چاپی، نمونه‌کارها و ثبت درخواست و استعلام قیمت.",
+        category: "چاپ و تبلیغات",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://atiehprint.com",
       },
       {
-        slug: "ara-clinic",
-        title: "کلینیک آرا",
+        slug: "travify",
+        title: "Travify",
         summary:
-          "وب‌سایت معرفی خدمات کلینیک دندان‌پزشکی با امکان آشنایی با خدمات و دریافت نوبت آنلاین.",
-        category: "سلامت",
-        year: "1403",
-        stack: "Next.js · Sanity",
-        mock: "clinic",
-      },
-      {
-        slug: "sepehr",
-        title: "مجله‌ی سپهر",
-        summary:
-          "طراحی مجله‌ی آنلاین با سیستم مدیریت محتوا برای انتشار و مدیریت مطالب تحریریه.",
-        category: "رسانه",
-        year: "1403",
-        stack: "Next.js · Strapi",
-        mock: "magazine",
+          "وب‌سایت گردشگری با 30 مقصد، اقامتگاه‌ها و جست‌وجوی سفر بر اساس مقصد و تاریخ.",
+        category: "گردشگری",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://travify-rouge.vercel.app",
       },
     ] as Project[],
   },
@@ -355,6 +348,7 @@ const en: Content = {
     mainMenu: "Main navigation",
     projectInMind: "Have a project in mind?",
     viewMore: "View more",
+    newTab: "opens in a new tab",
     progress: "Page progress",
     goTo: "Go to",
     backToTop: "Back to top",
@@ -408,44 +402,34 @@ const en: Content = {
 
     projects: [
       {
-        slug: "kavir",
-        title: "Kavir Store",
+        slug: "echappement",
+        title: "Échappement",
         summary:
-          "An online handicrafts store with integrated payments and product inventory management.",
+          "A demonstration boutique for fine mechanical watches: 96 references from 12 maisons, with an interactive 3D anatomy of the watch.",
         category: "E-commerce",
-        year: "2025",
-        stack: "Next.js · Shopify",
-        mock: "shop",
+        year: "2026",
+        stack: "Next.js · Three.js · PostgreSQL",
+        url: "https://echappement.vercel.app",
       },
       {
-        slug: "novapay",
-        title: "NovaPay",
+        slug: "atiehprint",
+        title: "Atieh Print",
         summary:
-          "A service website and customer dashboard designed to make information and account management easier.",
-        category: "Software & Fintech",
-        year: "2025",
-        stack: "React · Node.js",
-        mock: "dashboard",
+          "The website of an offset print house, with a product catalog, printed samples, and price and order requests.",
+        category: "Print & Advertising",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://atiehprint.com",
       },
       {
-        slug: "ara-clinic",
-        title: "Ara Clinic",
+        slug: "travify",
+        title: "Travify",
         summary:
-          "A dental clinic website where visitors can explore services and book appointments online.",
-        category: "Healthcare",
-        year: "2024",
-        stack: "Next.js · Sanity",
-        mock: "clinic",
-      },
-      {
-        slug: "sepehr",
-        title: "Sepehr Magazine",
-        summary:
-          "An online magazine with a content management system built around the editorial team's workflow.",
-        category: "Media",
-        year: "2024",
-        stack: "Next.js · Strapi",
-        mock: "magazine",
+          "A travel website with 30 hand-picked destinations, stays, and trip search by place and date.",
+        category: "Travel",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://travify-rouge.vercel.app",
       },
     ],
   },
