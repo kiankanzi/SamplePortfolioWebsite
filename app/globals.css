@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* echappement/ is a separate Next.js project with its own styles; keep its classes out of this site. */
+@source not "../echappement";
 
 /*
   Design system: a dark, immersive site (after ennisz.com and niceunderground.xyz) where

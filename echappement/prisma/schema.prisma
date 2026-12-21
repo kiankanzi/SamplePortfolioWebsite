@@ -1,0 +1,434 @@
+// Échappement data model.
+// Prisma 7 with the pg driver adapter. The connection URL lives in prisma.config.mjs and
+// DATABASE_URL; nothing here is Vercel specific.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum Availability {
+  IN_STOCK
+  LOW_STOCK
+  ON_REQUEST
+  SOLD_OUT
+}
+
+enum MovementType {
+  AUTOMATIC
+  MANUAL
+  QUARTZ
+  SPRING_DRIVE
+}
+
+enum ProductStatus {
+  PUBLISHED
+  DRAFT
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  UNPAID
+  AUTHORIZED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum MediaKind {
+  IMAGE
+  MODEL
+  DOCUMENT
+}
+
+enum MediaStatus {
+  UPLOADING
+  READY
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  phone        String?
+  passwordHash String
+  role         Role       @default(CUSTOMER)
+  status       UserStatus @default(ACTIVE)
+  isDemo       Boolean    @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  sessions   Session[]
+  orders     Order[]
+  cart       Cart?
+  wishlist   Wishlist?
+  activities ActivityLog[]
+  uploads    Media[]
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  country     String
+  city        String?
+  founded     Int
+  tagline     String
+  description String
+  story       String?
+  accentColor String?
+  logoUrl     String?
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+
+  @@index([sortOrder])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String
+  imageUrl    String?
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id                String        @id @default(cuid())
+  name              String
+  slug              String        @unique
+  sku               String        @unique
+  reference         String?
+  brandId           String
+  brand             Brand         @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  tagline           String?
+  description       String
+  priceCents        Int
+  currency          String        @default("USD")
+  stock             Int           @default(0)
+  availability      Availability  @default(IN_STOCK)
+  status            ProductStatus @default(PUBLISHED)
+  movementType      MovementType
+  calibre           String?
+  caseMaterial      String
+  caseDiameterMm    Float
+  caseThicknessMm   Float?
+  dialColor         String
+  strapMaterial     String
+  waterResistanceM  Int
+  powerReserveHours Int?
+  frequencyVph      Int?
+  jewels            Int?
+  crystal           String?
+  functions         String[]
+  releaseYear       Int
+  featured          Boolean       @default(false)
+  soldCount         Int           @default(0)
+  isDemo            Boolean       @default(true)
+  mainImage         String
+  appearance        Json
+  model3dId         String?
+  model3d           Model3D?      @relation(fields: [model3dId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  images        ProductImage[]
+  categories    Category[]
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+  orderItems    OrderItem[]
+
+  @@index([brandId])
+  @@index([status, priceCents])
+  @@index([status, soldCount])
+  @@index([status, releaseYear])
+  @@index([featured])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  sortOrder Int     @default(0)
+
+  @@index([productId, sortOrder])
+}
+
+// Uploaded files. `storage` says where the bytes are: "local" (a file under MEDIA_LOCAL_DIR)
+// or "database" (MediaChunk rows, for hosts without a writable disk such as Vercel).
+model Media {
+  id           String      @id @default(cuid())
+  kind         MediaKind
+  status       MediaStatus @default(UPLOADING)
+  filename     String
+  mimeType     String
+  size         Int
+  storage      String
+  storageKey   String
+  alt          String?
+  width        Int?
+  height       Int?
+  chunkCount   Int         @default(0)
+  uploadedById String?
+  uploadedBy   User?       @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+
+  chunks MediaChunk[]
+  models Model3D[]
+
+  @@index([kind, createdAt])
+}
+
+model MediaChunk {
+  id      String @id @default(cuid())
+  mediaId String
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  index   Int
+  data    Bytes
+
+  @@unique([mediaId, index])
+}
+
+// A GLB/GLTF asset. partMap maps the viewer's component keys (crystal, bezel, dial, hands,
+// case, crown, movement, gearTrain, balance, caseBack, strap) to node names in the file.
+// Only mapped nodes become selectable and explodable; an unmapped model is shown whole.
+model Model3D {
+  id        String   @id @default(cuid())
+  name      String
+  mediaId   String?
+  media     Media?   @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  url       String
+  format    String   @default("glb")
+  sizeBytes Int?
+  partMap   Json?
+  nodeNames String[]
+  scale     Float    @default(1)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+// Carts and wishlists belong to a visitor token (cookie) and, once signed in, to a user.
+model Cart {
+  id        String     @id @default(cuid())
+  token     String     @unique
+  userId    String?    @unique
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime   @updatedAt
+  createdAt DateTime   @default(now())
+  items     CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  addedAt   DateTime @default(now())
+
+  @@unique([cartId, productId])
+}
+
+model Wishlist {
+  id        String         @id @default(cuid())
+  token     String         @unique
+  userId    String?        @unique
+  user      User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime       @updatedAt
+  createdAt DateTime       @default(now())
+  items     WishlistItem[]
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  wishlistId String
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addedAt    DateTime @default(now())
+
+  @@unique([wishlistId, productId])
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  number           String        @unique
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email            String
+  status           OrderStatus   @default(PENDING_PAYMENT)
+  paymentStatus    PaymentStatus @default(UNPAID)
+  paymentProvider  String        @default("manual")
+  paymentReference String?
+  currency         String        @default("USD")
+  subtotalCents    Int
+  shippingCents    Int
+  taxCents         Int
+  totalCents       Int
+  shippingAddress  Json
+  notes            String?
+  isDemo           Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  items  OrderItem[]
+  events OrderEvent[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName    String
+  brandName      String
+  sku            String
+  imageUrl       String
+  unitPriceCents Int
+  quantity       Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderEvent {
+  id        String       @id @default(cuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus?
+  message   String
+  actor     String?
+  createdAt DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Article {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  category        String
+  excerpt         String
+  body            String
+  author          String
+  readingMinutes  Int
+  coverImage      String
+  status          ArticleStatus @default(PUBLISHED)
+  publishedAt     DateTime
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  summary   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Fixed-window counters for rate limiting. Kept in Postgres so limits hold across
+// serverless instances and multiple Node processes alike.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

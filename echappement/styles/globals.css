@@ -1,0 +1,511 @@
+@import "tailwindcss";
+
+/*
+  Échappement design tokens.
+  Obsidian and ivory carry the page; champagne gold is an accent for marks, rules and
+  state, never for large fills. Type pairs a high-contrast Bodoni for display with a quiet
+  grotesk for reading and data.
+*/
+@theme {
+  --color-obsidian: #101010;
+  --color-ink: #0a0a0a;
+  --color-surface: #161616;
+  --color-surface-2: #1d1d1d;
+  --color-graphite: #292929;
+  --color-ivory: #ede9df;
+  --color-ivory-dim: #c9c5bb;
+  --color-gold: #b99a65;
+  --color-gold-soft: #d1b88a;
+  --color-muted: #858585;
+  --color-line: rgb(237 233 223 / 0.12);
+  --color-line-strong: rgb(237 233 223 / 0.24);
+  --color-danger: #c8705f;
+  --color-success: #8fae8b;
+
+  --font-display: var(--font-bodoni), "Didot", "Bodoni 72", "Times New Roman", serif;
+  --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swing: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-xs: 25rem;
+  --breakpoint-3xl: 112rem;
+
+  --animate-fade-up: fade-up 0.9s var(--ease-lux) both;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --gutter: clamp(1.25rem, 4vw, 4rem);
+    --nav-h: 4.5rem;
+    --header-h: var(--nav-h);
+  }
+
+  /* The announcement strip (Admin → Settings) sits inside the fixed header and adds to its height. */
+  .has-announcement {
+    --announce-h: 2rem;
+    --header-h: calc(var(--nav-h) + var(--announce-h));
+  }
+  /* Phones: room for a second line so the message is never cut off. */
+  @media (width < 40rem) {
+    .has-announcement {
+      --announce-h: 2.75rem;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    background: var(--color-obsidian);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-obsidian);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  button,
+  [role="button"],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 104rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Small uppercase label used for section markers, metadata and buttons. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+
+  .display-xl {
+    font-size: clamp(3.25rem, 10.5vw, 11rem);
+  }
+
+  .display-lg {
+    font-size: clamp(2.6rem, 6.4vw, 6.75rem);
+  }
+
+  .display-md {
+    font-size: clamp(2.1rem, 4.2vw, 4.25rem);
+    line-height: 1;
+  }
+
+  .display-sm {
+    font-size: clamp(1.6rem, 2.6vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+
+  .lede {
+    font-size: clamp(1.05rem, 1.25vw, 1.25rem);
+    line-height: 1.65;
+    color: var(--color-ivory-dim);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .rule {
+    border-color: var(--color-line);
+  }
+
+  /* Buttons: square-edged, hairline, with a fill that wipes in from the left. */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0 1.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+      color 0.5s var(--ease-lux),
+      border-color 0.5s var(--ease-lux),
+      opacity 0.3s;
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease-lux);
+  }
+
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+  }
+
+  .btn:disabled::before {
+    transform: scaleX(0);
+  }
+
+  .btn-primary {
+    background: var(--color-ivory);
+    color: var(--color-obsidian);
+  }
+
+  .btn-primary::before {
+    background: var(--color-gold-soft);
+  }
+
+  .btn-outline {
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-ivory);
+  }
+
+  .btn-outline::before {
+    background: var(--color-ivory);
+  }
+
+  .btn-outline:hover,
+  .btn-outline:focus-visible {
+    color: var(--color-obsidian);
+    border-color: var(--color-ivory);
+  }
+
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    letter-spacing: 0.2em;
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  /* Text link with a hairline that draws in on hover. */
+  .link {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition:
+      background-size 0.5s var(--ease-lux),
+      color 0.3s;
+    padding-bottom: 2px;
+  }
+
+  .link:hover,
+  .link:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .link-static {
+    background-size: 100% 1px;
+  }
+
+  .link-static:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+
+  /* Form fields: a single underline, label above. */
+  .field {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .field-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-line-strong);
+    border-radius: 0;
+    color: var(--color-ivory);
+    font-size: 1rem;
+    transition: border-color 0.3s;
+  }
+
+  .input::placeholder {
+    color: rgb(133 133 133 / 0.7);
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--color-gold);
+  }
+
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  textarea.input {
+    min-height: 8rem;
+    resize: vertical;
+  }
+
+  select.input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23858585'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.25rem center;
+    padding-right: 1.5rem;
+  }
+
+  select.input option {
+    background: var(--color-surface);
+    color: var(--color-ivory);
+  }
+
+  .field-error {
+    font-size: 0.8125rem;
+    color: var(--color-danger);
+  }
+
+  /* Boxed fields for the admin, where density matters more than editorial air. */
+  .input-box {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--color-ink);
+    border: 1px solid var(--color-line);
+    color: var(--color-ivory);
+    font-size: 0.9375rem;
+    transition: border-color 0.2s;
+  }
+
+  .input-box:focus {
+    outline: none;
+    border-color: var(--color-gold);
+  }
+
+  textarea.input-box {
+    min-height: 7rem;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  select.input-box {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23858585'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    padding-right: 2rem;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-surface) 0%, var(--color-surface-2) 50%, var(--color-surface) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  .prose-lux p {
+    margin-block: 0 1.4em;
+    color: var(--color-ivory-dim);
+    font-size: 1.125rem;
+    line-height: 1.8;
+  }
+
+  .prose-lux h2 {
+    margin: 2.4em 0 0.9em;
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 72;
+    font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+    line-height: 1.1;
+    color: var(--color-ivory);
+  }
+
+  .prose-lux p:first-of-type::first-letter {
+    float: left;
+    margin: 0.08em 0.12em 0 0;
+    font-family: var(--font-display);
+    font-size: 4.4em;
+    line-height: 0.8;
+    color: var(--color-gold);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* Lenis smooth scrolling (desktop only; see components/layout/smooth-scroll.js). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A hairline range slider with a gold thumb. */
+.range-lux {
+  appearance: none;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+.range-lux::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--color-line-strong);
+}
+.range-lux::-moz-range-track {
+  height: 1px;
+  background: var(--color-line-strong);
+}
+.range-lux::-moz-range-progress {
+  height: 1px;
+  background: var(--color-gold);
+}
+.range-lux::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: -0.4375rem;
+  border-radius: 9999px;
+  background: var(--color-obsidian);
+  border: 1px solid var(--color-gold);
+  transition: transform 0.2s var(--ease-lux);
+}
+.range-lux::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background: var(--color-obsidian);
+  border: 1px solid var(--color-gold);
+}
+.range-lux:hover::-webkit-slider-thumb,
+.range-lux:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+.range-lux:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -1,0 +1,215 @@
+# Échappement
+
+A fine-watch boutique and an explanation of how a watch works. Twelve maisons, ninety-six
+references, an interactive 3D watch that comes apart into its eleven components, a shop
+with bag, wishlist, comparison and checkout, and an atelier (admin) to run all of it.
+
+Échappement is an invented store. Brand names appear as plain text only: no logos, no
+brand photography, nothing printed on the dials but movement words. **Prices and stock
+are demonstration values, and no payment is ever taken**: an order reserves the watch and
+an advisor arranges payment by hand.
+
+## Stack
+
+- Next.js 16 App Router (JavaScript), React 19, Cache Components, `output: "standalone"`
+- Tailwind CSS 4
+- Three.js with React Three Fiber and Drei; GSAP with ScrollTrigger; Lenis
+- PostgreSQL with Prisma 7 (`@prisma/adapter-pg`)
+- Zod validation, Lucide icons, Sharp for image optimisation
+- Authentication built in: scrypt password hashes, database sessions in an HttpOnly cookie,
+  role-based permissions, same-origin checks and PostgreSQL-backed rate limits
+
+Nothing depends on Vercel-only services: the same build runs on Vercel and on any Linux
+host with Node.js.
+
+This project lives in the `echappement/` folder of its repository and is independent of the
+site at the repository root: it has its own `package.json`, lockfile, ESLint config and
+`.gitignore`. Run every command below from inside `echappement/`.
+
+## Requirements
+
+- Node.js 20.9 or newer (22 LTS recommended)
+- PostgreSQL 14 or newer
+
+## Local development
+
+```bash
+cd echappement
+npm install
+cp .env.example .env          # then fill in DATABASE_URL, SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+npm run db:deploy             # apply the migrations
+npm run db:seed               # 12 maisons, 8 collections, 96 watches, 6 articles, demo orders, the first admin
+npm run dev
+```
+
+Open http://localhost:3000 for the store and http://localhost:3000/admin for the atelier.
+Sign in to the atelier with `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then remove
+`ADMIN_PASSWORD` from your environment. The seed upserts by slug, so running it again
+updates the catalogue rather than duplicating it. To reset the administrator's password,
+run the seed once with `ADMIN_RESET_PASSWORD=1`.
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build (needs `DATABASE_URL`: pages are prerendered from the catalogue) |
+| `npm start` | Serve the build with `next start` |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` | Create a migration after changing `prisma/schema.prisma` (development) |
+| `npm run db:deploy` | Apply migrations (production) |
+| `npm run db:seed` | Seed the catalogue and the first administrator |
+
+### Environment variables
+
+Every variable is documented in [`.env.example`](.env.example). The required ones:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `SESSION_SECRET` | At least 32 random characters; signs session tokens |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first administrator, created by the seed (password 12+ characters) |
+| `NEXT_PUBLIC_SITE_URL` | Public URL, for metadata, `sitemap.xml` and `robots.txt` |
+
+Optional: `DATABASE_POOL_MAX`, `ADMIN_NAME`, `ADMIN_RESET_PASSWORD`, `MEDIA_STORAGE`,
+`MEDIA_LOCAL_DIR`, `PAYMENT_PROVIDER`, `COOKIE_SECURE`, `ALLOWED_ORIGINS`, `RENDER_STUDIO`.
+
+## Deploying to Vercel
+
+1. Create a PostgreSQL database reachable from Vercel (Neon, Supabase, RDS…). Use its
+   pooled connection string.
+2. Import the repository as a new Vercel project and set **Root Directory** to `echappement`.
+   Then set the environment variables in the project settings:
+   `DATABASE_URL`, `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL`, and `DATABASE_POOL_MAX=3`.
+   `MEDIA_STORAGE` defaults to `database` on Vercel, because functions have no persistent disk.
+3. Apply migrations and seed once, from your machine with the production `DATABASE_URL`
+   (and `ADMIN_EMAIL`/`ADMIN_PASSWORD` for the seed):
+
+   ```bash
+   npx prisma migrate deploy
+   npm run db:seed
+   ```
+
+   To apply future migrations on every deploy, set the build command to
+   `npm run db:deploy && npm run build`.
+4. Deploy. The build prerenders pages from the database, so it must be reachable at build time.
+
+## Deploying to a Linux server (Node.js)
+
+The build produces a self-contained server in `.next/standalone`.
+
+```bash
+cd echappement
+npm ci
+npm run db:deploy
+npm run db:seed                      # first deploy only
+npm run build
+cp -r public .next/standalone/
+cp -r .next/static .next/standalone/.next/
+```
+
+Run it with your environment variables set (systemd, PM2, Docker…):
+
+```bash
+PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js
+```
+
+A systemd unit, for example:
+
+```ini
+[Unit]
+Description=Echappement
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/srv/echappement/echappement/.next/standalone
+ExecStart=/usr/bin/node server.js
+EnvironmentFile=/etc/echappement.env
+Environment=PORT=3000 HOSTNAME=127.0.0.1 NODE_ENV=production
+Restart=always
+User=echappement
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Put a reverse proxy (nginx, Caddy) in front for TLS, and pass `X-Forwarded-For` so rate
+limits see the client's address. Allow request bodies of at least 4 MB
+(`client_max_body_size 4m` in nginx): uploads are sent in 3 MB chunks.
+
+Notes:
+
+- Uploaded media are stored on disk by default. Point `MEDIA_LOCAL_DIR` to an absolute path
+  outside the release directory (for example `/var/lib/echappement/media`), so uploads
+  survive redeploys. Or set `MEDIA_STORAGE=database`.
+- If a `.env` file exists at build time, Next.js copies it into `.next/standalone`. On a
+  server, prefer an `EnvironmentFile` or the host's secret settings, and keep `.env` out of
+  any archive you distribute.
+- Session cookies are `Secure` in production, so serve the site over HTTPS.
+
+## How it works
+
+### The 3D watch
+
+`features/watch3d` builds a procedural watch from a product's `appearance` settings (case
+shape and metal, bezel, dial colour and finish, indices, hands, strap, sub-dials, date).
+Its eleven components are separate meshes, so the viewer and the anatomy page can explode
+the watch, select a part, dim the rest and play the sequence forwards or backwards. One
+unit is 10 mm, and each watch is built at its real case diameter.
+
+Uploaded GLB/GLTF models (Draco and Meshopt compression supported; decoders are served
+from `/draco`) can replace the procedural watch. A single mesh can't be taken apart, so a
+model only drives the exploded view once at least three of its named nodes are mapped to
+components in **Atelier → 3D models**. Unmapped models are shown whole.
+
+Three.js loads only on pages that show a live model, and only in the browser. The pixel
+ratio drops when the frame rate does. Without WebGL, with reduced motion, or on low-power
+devices (data saver, slow connection, under 4 GB of memory), the homepage shows studio
+stills instead of the live model.
+
+### Product images
+
+The studio renders in `public/products` and `public/editorial` are made from the same
+procedural models. To re-render them, start the dev server and run:
+
+```bash
+node scripts/render-products.mjs --base=http://localhost:3000            # all four views for every watch
+node scripts/render-products.mjs --only=rolex-submariner-date-126610ln --force
+node scripts/render-products.mjs --angles=none --editorial               # journal covers and posters only
+```
+
+In production, `/studio` returns 404 unless `RENDER_STUDIO=1`.
+
+### Shop
+
+- Bag and wishlist are kept per visitor (cookie) and merged into the account on sign-in.
+- Checkout needs an account. It checks stock again inside a transaction and reserves the
+  pieces with a conditional decrement, so two clients can't buy the last piece twice.
+  The order is created **pending payment**; cancelling it returns the stock.
+- `services/payments.js` is the integration point for a real gateway. The only provider is
+  `manual`: it shows payment instructions and never marks an order paid. Staff record
+  payment in **Atelier → Orders**, and only allowed status transitions are offered.
+
+### Atelier (admin)
+
+`/admin`: dashboard, orders, products (with gallery, specification, a live 3D preview of
+the appearance settings and an optional GLB), maisons, collections, media library (chunked
+uploads, file signatures checked, SVG refused), 3D models with part mapping, messages,
+users and settings (announcement bar, featured watch, contact details).
+
+| Role | Access |
+| --- | --- |
+| `ADMIN` | Everything, including users and settings |
+| `STAFF` | Catalogue, media, 3D models, orders, messages; can view users |
+| `CUSTOMER` | No admin access |
+
+Every permission is checked on the server, in the route handler or the page, not only in
+the interface.
+
+## Project layout
+
+```
+app/(site)   storefront pages              app/admin   atelier pages
+app/api      route handlers                app/media   uploaded media
+components   shared UI                     features    feature modules (watch3d, shop, admin, home…)
+services     data access and rules         lib         db, auth, validation, http helpers
+prisma       schema, migrations, seed      scripts     product render script
+```

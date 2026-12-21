@@ -1,0 +1,244 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import gsap from "gsap";
+import { RotateCcw } from "lucide-react";
+import { PARTS, PART_BY_KEY } from "./parts";
+import { CAMERA_PRESETS } from "./camera-presets";
+import { gltfHasParts } from "./gltf-flags";
+import { useInView } from "@/hooks/use-in-view";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useWebGL } from "@/hooks/use-webgl";
+
+const WatchStage = dynamic(() => import("./watch-stage").then((m) => m.WatchStage), {
+  ssr: false,
+  loading: () => null,
+});
+
+// Parts that are hidden inside the case: selecting one opens the watch so it can be seen.
+const INTERNAL = new Set(["movement", "gearTrain", "balance"]);
+
+/*
+  The interactive anatomy viewer: orbit and zoom the watch, open and close the exploded view,
+  scrub it with the slider, pick any of the eleven components in the canvas or the index,
+  and read what it does. Works without WebGL too: the index and descriptions stay usable
+  and a still render stands in for the canvas.
+*/
+export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", model3d = null, poster, posterAlt, title, compact = false }) {
+  const root = useRef(null);
+  const stage = useRef(null);
+  const explode = useRef(0);
+  const slider = useRef(null);
+  const readout = useRef(null);
+  const tween = useRef(null);
+  const [opened, setOpened] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [hovered, setHovered] = useState(null);
+  const [preset, setPreset] = useState("three");
+  const [ready, setReady] = useState(false);
+  const { inView, seen } = useInView(root);
+  const reduced = useReducedMotion();
+  const webgl = useWebGL();
+
+  // A single uploaded mesh cannot be taken apart; only a model with a part map can.
+  const glbUsable = model3d?.url && gltfHasParts(model3d);
+  const stageModel = glbUsable ? model3d : null;
+
+  const paint = useCallback((v) => {
+    if (slider.current) slider.current.value = String(Math.round(v * 100));
+    if (readout.current) readout.current.textContent = `${String(Math.round(v * 100)).padStart(2, "0")}%`;
+  }, []);
+
+  const animateTo = useCallback(
+    (to) => {
+      tween.current?.kill();
+      setOpened(to > 0.5);
+      if (reduced) {
+        explode.current = to;
+        paint(to);
+        return;
+      }
+      const state = { v: explode.current };
+      tween.current = gsap.to(state, {
+        v: to,
+        duration: 1.6 + Math.abs(to - state.v) * 0.8,
+        ease: "power3.inOut",
+        onUpdate: () => {
+          explode.current = state.v;
+          paint(state.v);
+        },
+      });
+    },
+    [paint, reduced],
+  );
+
+  useEffect(() => () => tween.current?.kill(), []);
+
+  const select = useCallback(
+    (key) => {
+      setSelected((current) => {
+        const next = current === key ? null : key;
+        if (next && INTERNAL.has(next) && explode.current < 0.6) animateTo(1);
+        return next;
+      });
+    },
+    [animateTo],
+  );
+
+  const reset = () => {
+    setSelected(null);
+    setPreset("three");
+    animateTo(0);
+  };
+
+  const onSlide = (e) => {
+    tween.current?.kill();
+    const v = Number(e.target.value) / 100;
+    explode.current = v;
+    paint(v);
+    setOpened(v > 0.5);
+  };
+
+  const part = selected ? PART_BY_KEY[selected] : null;
+  const show3d = webgl !== false && seen;
+
+  return (
+    <div ref={root} className={`grid grid-cols-1 gap-px bg-line ${compact ? "" : "lg:grid-cols-[minmax(0,1fr)_23rem]"}`}>
+      <div className="relative bg-obsidian">
+        <div className={`relative ${compact ? "aspect-square sm:aspect-[4/3]" : "aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(78vh,52rem)]"}`}>
+          {poster && (
+            <Image
+              src={poster}
+              alt={posterAlt || "Exploded view of the watch"}
+              fill
+              sizes="(min-width: 1024px) 66vw, 100vw"
+              className={`object-contain transition-opacity duration-700 ${ready && show3d ? "opacity-0" : "opacity-100"}`}
+            />
+          )}
+          {show3d && (
+            <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+              <WatchStage
+                ref={stage}
+                mode="viewer"
+                appearance={appearance}
+                sizeMm={sizeMm}
+                caption={caption}
+                model3d={stageModel}
+                explode={explode}
+                selected={selected}
+                hovered={hovered}
+                onPick={select}
+                onHover={setHovered}
+                preset={preset}
+                setPreset={setPreset}
+                focusKey={selected}
+                active={inView}
+                onReady={() => setReady(true)}
+              />
+            </div>
+          )}
+
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4 sm:p-6">
+            <div>
+              <p className="eyebrow">{title || "Exploded view"}</p>
+              <p className="mt-2 font-display text-sm text-ivory-dim">
+                {hovered ? PART_BY_KEY[hovered]?.name : webgl === false ? "3D is unavailable on this device" : "Drag to turn · pinch or scroll to zoom"}
+              </p>
+            </div>
+            <p className="num text-right text-xs tracking-[0.2em] text-muted">
+              OPEN <span ref={readout} className="text-ivory">00%</span>
+            </p>
+          </div>
+
+          {model3d?.url && !glbUsable && (
+            <p className="absolute inset-x-4 bottom-24 text-xs text-muted sm:inset-x-6">
+              The uploaded model for this reference is a single mesh, so its parts cannot be separated. The anatomy below uses
+              the atelier&rsquo;s reference build.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line px-4 py-4 sm:px-6">
+          <button type="button" className="btn btn-primary btn-sm min-w-36" onClick={() => animateTo(opened ? 0 : 1)} disabled={webgl === false}>
+            {opened ? "Assemble" : "Open the watch"}
+          </button>
+          <label className="flex min-w-40 flex-1 items-center gap-3">
+            <span className="sr-only">Exploded view amount</span>
+            <input
+              ref={slider}
+              type="range"
+              min="0"
+              max="100"
+              defaultValue="0"
+              onInput={onSlide}
+              className="range-lux w-full"
+              disabled={webgl === false}
+            />
+          </label>
+          <div className="flex items-center gap-1" role="group" aria-label="Camera angle">
+            {Object.entries(CAMERA_PRESETS).map(([key, p]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setPreset(key)}
+                aria-pressed={preset === key}
+                className={`px-2 py-1 text-[0.7rem] uppercase tracking-[0.16em] transition-colors ${preset === key ? "text-gold" : "text-muted hover:text-ivory"}`}
+              >
+                {p.short}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={reset} className="inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em] text-muted hover:text-ivory">
+            <RotateCcw className="size-3.5" aria-hidden /> Reset
+          </button>
+        </div>
+      </div>
+
+      <aside className="flex flex-col bg-obsidian">
+        <ol className={`${compact ? "flex overflow-x-auto" : "flex overflow-x-auto lg:block lg:overflow-visible"} border-b border-line`} aria-label="Components">
+          {PARTS.map((p, i) => {
+            const active = selected === p.key;
+            return (
+              <li key={p.key} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => select(p.key)}
+                  onMouseEnter={() => setHovered(p.key)}
+                  onMouseLeave={() => setHovered(null)}
+                  aria-pressed={active}
+                  className={`group flex w-full items-baseline gap-3 border-l px-4 py-2.5 text-left transition-colors lg:px-6 ${
+                    active ? "border-gold bg-ink text-ivory" : "border-transparent text-ivory-dim hover:text-ivory"
+                  }`}
+                >
+                  <span className="num text-[0.65rem] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="whitespace-nowrap font-display text-base">{p.name}</span>
+                  <span className={`ml-auto hidden text-xs text-muted ${compact ? "" : "lg:inline"}`}>{p.short}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="min-h-56 flex-1 p-4 sm:p-6" aria-live="polite">
+          {part ? (
+            <article key={part.key} className="animate-fade-up">
+              <p className="eyebrow">Component {String(PARTS.indexOf(part) + 1).padStart(2, "0")} / 11</p>
+              <h3 className="display display-sm mt-3">{part.name}</h3>
+              <p className="mt-2 text-sm text-gold-soft">{part.material}</p>
+              <p className="mt-4 text-sm leading-relaxed text-ivory-dim">{part.description}</p>
+            </article>
+          ) : (
+            <div>
+              <p className="eyebrow">Eleven components</p>
+              <p className="mt-3 text-sm leading-relaxed text-ivory-dim">
+                Choose a component in the index or on the watch itself. The watch opens front to back, in the order a
+                watchmaker would take it apart: crystal first, case back last.
+              </p>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

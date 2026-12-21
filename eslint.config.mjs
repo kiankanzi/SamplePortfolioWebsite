@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Installed Claude Code skills are not part of the site.
     ".claude/**",
+    // A separate project with its own ESLint config (run `npm run lint` inside it).
+    "echappement/**",
   ]),
 ]);
 
