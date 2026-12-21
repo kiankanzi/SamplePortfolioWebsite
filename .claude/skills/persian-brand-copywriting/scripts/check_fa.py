@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-DEFAULT_FILES = ["lib/content.ts", "components/project-mock.tsx"]
+DEFAULT_FILES = ["lib/content.ts"]
 
 FA = r"؀-ۿ"
 HAS_FA = re.compile(f"[{FA}]")

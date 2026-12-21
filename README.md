@@ -150,10 +150,13 @@ Apache + PHP + MySQL setup serving `out/`), so in development it shows "not sent
 - `components/sections/approach.tsx`, `components/approach-scene.ts`: the 3D approach story
 - `app/globals.css`: design tokens (both themes), liquid glass, type scale and motion classes
 - `lib/lite.ts`: the lite tier for phones and tablets, and the shared 30 fps beat
-- `lib/content.ts`: all copy in Persian and English, placeholder figures, brands and projects
+- `lib/content.ts`: all copy in Persian and English, the projects, and placeholder figures and brands
+- `components/project-card.tsx`, `components/project-shot.tsx`: a project card (opens the live
+  site in a new tab) and its screenshot in a browser frame
+- `public/work/`: project screenshots, `<slug>-720.webp` and `<slug>-1280.webp` (16:10, the top
+  of each site's home page)
 
 ## Placeholders to replace before launch
 
-- Statistics, client brands and projects in `lib/content.ts` (in both languages)
-- Project thumbnails (CSS mock-ups in `components/project-mock.tsx`)
+- Statistics and client brands in `lib/content.ts` (in both languages)
 - Phone and address (the email is support@ravand.dev)
