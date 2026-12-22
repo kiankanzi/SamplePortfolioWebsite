@@ -1,4 +1,5 @@
 import "@/styles/globals.css";
+import "@/styles/motion.css";
 import { bodoni, hanken } from "@/lib/fonts";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";

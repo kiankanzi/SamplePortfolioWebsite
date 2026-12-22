@@ -9,7 +9,7 @@ const COLUMNS = [
     links: [
       { href: "/watches", label: "All watches" },
       { href: "/brands", label: "Maisons" },
-      { href: "/collections/haute-horlogerie", label: "Haute horlogerie" },
+      { href: "/design", label: "Design your own" },
       { href: "/compare", label: "Compare" },
       { href: "/search", label: "Search" },
     ],
@@ -17,6 +17,7 @@ const COLUMNS = [
   {
     title: "Discover",
     links: [
+      { href: "/complications", label: "Complications" },
       { href: "/anatomy", label: "Anatomy of a watch" },
       { href: "/viewer", label: "3D Atelier" },
       { href: "/journal", label: "Journal" },
@@ -27,9 +28,10 @@ const COLUMNS = [
     title: "Client services",
     links: [
       { href: "/contact", label: "Contact a client advisor" },
+      { href: "/care", label: "Care and servicing" },
+      { href: "/shipping", label: "Delivery and returns" },
+      { href: "/faq", label: "Questions" },
       { href: "/account", label: "Your account" },
-      { href: "/wishlist", label: "Wishlist" },
-      { href: "/cart", label: "Bag" },
     ],
   },
 ];
@@ -104,9 +106,15 @@ export async function SiteFooter() {
       </div>
 
       <div className="shell flex flex-col gap-4 border-t border-line py-7 text-xs leading-relaxed text-muted md:flex-row md:items-center md:justify-between">
-        <p className="flex items-center gap-3">
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <EscapeWheel className="size-4 text-gold" />
           <span>© 2026 Échappement. A demonstration boutique.</span>
+          <Link href="/privacy" className="link hover:text-ivory">
+            Privacy
+          </Link>
+          <Link href="/terms" className="link hover:text-ivory">
+            Terms
+          </Link>
         </p>
         <p className="max-w-2xl md:text-right">
           Brand and model names belong to their owners and are used to describe the watches shown. Prices, stock and imagery are illustrative; no payment is taken.

@@ -57,6 +57,7 @@ async function Product({ params }) {
       <div className="shell grid gap-10 pb-20 pt-[calc(var(--header-h)+2rem)] lg:grid-cols-12 lg:gap-14 lg:pt-[calc(var(--header-h)+3rem)]">
         <div className="lg:col-span-7">
           <ProductGallery
+            slug={product.slug}
             images={images}
             name={product.name}
             appearance={product.appearance}

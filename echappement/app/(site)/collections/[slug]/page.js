@@ -21,6 +21,8 @@ async function Collection({ params, searchParams }) {
   return (
     <>
       <PageIntro
+        plate={`collection-${slug}`}
+        short
         eyebrow="Collection"
         title={category.name}
         lede={category.description}

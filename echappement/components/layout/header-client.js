@@ -8,10 +8,13 @@ import { ArrowRight, Heart, Search, ShoppingBag, User, X } from "lucide-react";
 import { Wordmark } from "@/components/brand/escape-wheel";
 import { useShopState } from "@/features/shop/shop-provider";
 
+// `from` hides an entry on windows too narrow for it; those pages stay in the footer and menu.
 const PRIMARY = [
   { href: "/brands", label: "Maisons" },
-  { href: "/anatomy", label: "Anatomy" },
-  { href: "/viewer", label: "3D Atelier" },
+  { href: "/complications", label: "Complications" },
+  { href: "/design", label: "Design" },
+  { href: "/anatomy", label: "Anatomy", from: "hidden xl:block" },
+  { href: "/viewer", label: "3D Atelier", from: "hidden 2xl:block" },
   { href: "/journal", label: "Journal" },
 ];
 
@@ -81,6 +84,8 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
         className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-500 ease-[var(--ease-lux)] ${
           hidden && !panel ? "-translate-y-full" : "translate-y-0"
         } ${solid ? "border-b border-line bg-obsidian/95" : "border-b border-transparent bg-transparent"}`}
+        // The fixed point of every page change: see styles/motion.css.
+        style={{ viewTransitionName: "site-header" }}
         onMouseLeave={scheduleClose}
       >
         {announcement && (
@@ -112,7 +117,7 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
                   key={item.href}
                   href={item.href}
                   onMouseEnter={scheduleClose}
-                  className={`eyebrow relative py-3 transition-colors hover:text-ivory ${active ? "text-ivory" : "text-ivory-dim"}`}
+                  className={`eyebrow relative py-3 transition-colors hover:text-ivory ${item.from ?? ""} ${active ? "text-ivory" : "text-ivory-dim"}`}
                   aria-current={active ? "page" : undefined}
                 >
                   {item.label}
@@ -338,7 +343,8 @@ function MobileMenu({ open, brands, onClose, pathname }) {
   const links = [
     { href: "/watches", label: "All watches" },
     { href: "/brands", label: "Maisons" },
-    { href: "/collections/divers", label: "Collections" },
+    { href: "/complications", label: "Complications" },
+    { href: "/design", label: "Design your own" },
     { href: "/anatomy", label: "Anatomy" },
     { href: "/viewer", label: "3D Atelier" },
     { href: "/compare", label: "Compare" },

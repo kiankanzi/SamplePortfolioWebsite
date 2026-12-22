@@ -3,58 +3,25 @@
 import { Suspense, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, OrbitControls, PerformanceMonitor } from "@react-three/drei";
+import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
+import { StudioLights } from "./studio-lights";
 import { ProceduralWatch } from "./procedural-watch";
 import { GltfWatch } from "./gltf-watch";
 import { CAMERA_PRESETS } from "./camera-presets";
+import { SHOTS, newShot, shotAt } from "./cinema-shots";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 /*
   The canvas, studio lighting and camera for every 3D watch on the site.
   mode
-    "hero"    no orbit controls; the watch turns slowly and leans toward the pointer
     "viewer"  orbit, zoom and pan-free inspection with camera presets and part focus
     "product" orbit and zoom, gentle auto-rotation until the visitor takes over
-    "scroll"  no controls; the page turns the watch through `progress` as the visitor scrolls
+    "cinema"  no controls; the homepage film, played by scrolling through `progress`
+              (cinema-shots.js holds the framing)
     "studio"  fixed camera, used to render the catalogue images
 */
 
 export { CAMERA_PRESETS };
-
-function StudioLights({ intensity = 1 }) {
-  return (
-    <>
-      {/* A dark room with strip softboxes: black dials stay black, metal gets long clean highlights. */}
-      <Environment resolution={512} frames={1} environmentIntensity={intensity}>
-        <color attach="background" args={["#060607"]} />
-        <Lightformer form="rect" intensity={1.4} position={[0, 7, -1]} rotation-x={Math.PI / 2} scale={[9, 3, 1]} />
-        <Lightformer form="rect" intensity={2.2} position={[-6.5, 1.5, 2.5]} rotation-y={Math.PI / 2.4} scale={[1.6, 11, 1]} color="#fff4e6" />
-        <Lightformer form="rect" intensity={1.5} position={[6.5, -0.5, 1.5]} rotation-y={-Math.PI / 2.4} scale={[1.2, 10, 1]} color="#eef2f8" />
-        <Lightformer form="rect" intensity={0.9} position={[0, 2.5, -8]} scale={[10, 2, 1]} color="#d9c39a" />
-        <Lightformer form="rect" intensity={0.35} position={[0, -7, 1]} rotation-x={-Math.PI / 2} scale={[10, 2, 1]} />
-      </Environment>
-      <directionalLight position={[4, 6, 8]} intensity={1.1 * intensity} color="#fff6ea" />
-      <directionalLight position={[-6, -2, 4]} intensity={0.35 * intensity} color="#cfd8ff" />
-      <ambientLight intensity={0.08} />
-    </>
-  );
-}
-
-function HeroMotion({ children, reduced }) {
-  const group = useRef();
-  const pointer = useThree((s) => s.pointer);
-  useFrame((state, delta) => {
-    const g = group.current;
-    if (!g) return;
-    const t = state.clock.elapsedTime;
-    const targetY = reduced ? -0.42 : -0.42 + Math.sin(t * 0.18) * 0.22 + pointer.x * 0.28;
-    const targetX = reduced ? -0.28 : -0.28 + pointer.y * 0.16 + Math.sin(t * 0.23) * 0.04;
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, 2.2, delta);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, targetX, 2.2, delta);
-    g.rotation.z = 0.12;
-  });
-  return <group ref={group}>{children}</group>;
-}
 
 function CameraRig({ preset, focusKey, watch, enabled }) {
   const goal = useRef(null);
@@ -115,21 +82,61 @@ function StudioCamera({ position }) {
   return null;
 }
 
-// Scroll-driven turn for the homepage feature: `progress` is a ref the page moves from 0 to 1.
-function ScrollMotion({ children, progress }) {
+/*
+  The homepage film. One damped playhead drives everything, so a fast flick of the wheel is
+  still a single smooth camera move. The picture is shifted on screen with a view offset, which
+  moves the watch without bending its perspective. Exposure is the light switch.
+*/
+function CinemaMotion({ children, progress, explodeRef, watch, labels, reduced }) {
   const group = useRef();
-  useFrame((_, delta) => {
+  const head = useRef(null);
+  const shot = useRef(null);
+  const point = useRef(null);
+  useFrame((state, delta) => {
     const g = group.current;
     if (!g) return;
-    const p = progress?.current ?? 0;
-    // Three-quarter front, to profile, to the display back, then back toward the dial to open it.
-    const turn = p < 0.7 ? THREE.MathUtils.lerp(-0.55, Math.PI + 0.35, THREE.MathUtils.smoothstep(p, 0, 0.7)) : THREE.MathUtils.lerp(Math.PI + 0.35, 2 * Math.PI - 0.5, THREE.MathUtils.smoothstep(p, 0.7, 0.86));
-    const tilt = THREE.MathUtils.lerp(-0.18, -0.32, p);
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, turn, 6, delta);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, tilt, 6, delta);
-    g.rotation.z = 0.06;
+    const { camera, size, pointer, gl, scene } = state;
+    shot.current ??= newShot();
+    point.current ??= new THREE.Vector3();
+    const target = progress?.current ?? 0;
+    head.current = head.current == null ? target : THREE.MathUtils.damp(head.current, target, 5.5, Math.min(delta, 0.1));
+    const s = shotAt(size.width >= size.height ? SHOTS.landscape : SHOTS.portrait, head.current, shot.current);
+
+    // At rest in the opening shot the watch leans toward the pointer; that fades as the film starts.
+    const idle = reduced ? 0 : 1 - Math.min(1, head.current / 0.1);
+    const t = state.clock.elapsedTime;
+    g.rotation.set(
+      THREE.MathUtils.damp(g.rotation.x, s.turn[0] + idle * pointer.y * 0.12, 7, delta),
+      THREE.MathUtils.damp(g.rotation.y, s.turn[1] + idle * (pointer.x * 0.24 + Math.sin(t * 0.35) * 0.05), 7, delta),
+      s.turn[2],
+    );
+    camera.position.set(s.look[0], s.look[1], s.dist);
+    camera.setViewOffset(size.width, size.height, -s.frame[0] * size.width, -s.frame[1] * size.height, size.width, size.height);
+    if (explodeRef) explodeRef.current = s.open;
+
+    // The room turns slowly around the watch, so light travels over the metal.
+    scene.environmentRotation.y = Math.sin(t * 0.22) * 0.22 + s.room;
+    gl.toneMappingExposure = s.light;
+
+    // Part names follow their parts across the screen.
+    if (labels?.current) {
+      const show = s.open > 0.72 && size.width >= 1024;
+      for (const [key, el] of Object.entries(labels.current)) {
+        if (!el) continue;
+        if (!show) {
+          if (el.dataset.on) delete el.dataset.on;
+          continue;
+        }
+        const side = el.dataset.side === "up" ? 1 : -1;
+        const p = watch.current?.partAnchor?.(key, side, point.current);
+        if (!p) continue;
+        p.project(camera);
+        el.style.transform = `translate3d(${((p.x + 1) / 2) * size.width}px, ${((1 - p.y) / 2) * size.height}px, 0)`;
+        el.dataset.on = "1";
+      }
+    }
   });
-  return <group ref={group}>{children}</group>;
+  return <group ref={group} rotation={SHOTS.landscape[0].turn}>{children}</group>;
 }
 
 // Cancels a camera preset as soon as the visitor drags, so the two never fight.
@@ -143,14 +150,15 @@ function useStopPresetOnDrag(controls, setPreset) {
   }, [controls, setPreset]);
 }
 
-function Controls({ mode, controls, setPreset, autoRotate, reduced }) {
+function Controls({ mode, controls, setPreset, autoRotate, reduced, zoom }) {
   useStopPresetOnDrag(controls, setPreset);
-  if (mode === "hero" || mode === "studio" || mode === "scroll") return null;
+  if (mode === "studio" || mode === "cinema") return null;
   return (
     <OrbitControls
       ref={controls}
       makeDefault
       enablePan={false}
+      enableZoom={zoom}
       enableDamping
       dampingFactor={0.08}
       rotateSpeed={0.7}
@@ -187,6 +195,13 @@ export const WatchStage = forwardRef(function WatchStage(
     cameraPosition,
     quality: qualityOverride,
     progress,
+    labels,
+    windFrom,
+    glass,
+    dialSize,
+    spin = mode === "product",
+    zoom = true,
+    fov = 26,
   },
   ref,
 ) {
@@ -194,7 +209,7 @@ export const WatchStage = forwardRef(function WatchStage(
   const watch = useRef();
   const [dpr, setDpr] = useState(1.5);
   const reduced = useReducedMotion();
-  const [autoRotate, setAutoRotate] = useState(mode === "product");
+  const [autoRotate, setAutoRotate] = useState(spin);
   const quality = typeof navigator !== "undefined" && (navigator.hardwareConcurrency ?? 8) <= 4 ? "low" : "high";
 
   useImperativeHandle(ref, () => ({
@@ -202,8 +217,10 @@ export const WatchStage = forwardRef(function WatchStage(
   }));
 
   const studio = mode === "studio";
-  const initialCamera = cameraPosition ?? (mode === "hero" ? [0, 0, 16] : mode === "scroll" ? [0, 0.6, 16] : mode === "viewer" ? CAMERA_PRESETS.three.position : [5.2, 2.4, 11]);
-  const modelProps = { appearance, sizeMm, caption, explode, selected, hovered, onPick, onHover, time, beat, quality: qualityOverride ?? (studio ? "high" : quality) };
+  const initialCamera = cameraPosition ?? (mode === "cinema" ? [0, 0, 17] : mode === "viewer" ? CAMERA_PRESETS.three.position : [5.2, 2.4, 11]);
+  const modelProps = { appearance, sizeMm, caption, explode, selected, hovered, onPick, onHover, time, beat, quality: qualityOverride ?? (studio ? "high" : quality), windFrom, glass, dialSize };
+  // The film fills the screen and moves in close: a finer dial, and glass that costs one pass instead of two.
+  if (mode === "cinema") Object.assign(modelProps, { glass: "simple", dialSize: quality === "high" ? 2048 : 1024 });
 
   const content = model3d?.url ? (
     <GltfWatch ref={watch} model={model3d} explode={explode} selected={selected} hovered={hovered} onPick={onPick} onHover={onHover} />
@@ -216,11 +233,11 @@ export const WatchStage = forwardRef(function WatchStage(
       className={className}
       frameloop={active ? "always" : "never"}
       dpr={studio ? 1 : [1, dpr]}
-      camera={{ position: initialCamera, fov: 26, near: 0.1, far: 100 }}
+      camera={{ position: initialCamera, fov, near: 0.1, far: 100 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: studio }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(0x000000, 0);
-        onReady?.();
+      onCreated={(state) => {
+        state.gl.setClearColor(0x000000, 0);
+        onReady?.(state);
       }}
       onPointerDown={() => setAutoRotate(false)}
     >
@@ -228,18 +245,18 @@ export const WatchStage = forwardRef(function WatchStage(
       <StudioLights />
       <Suspense fallback={null}>
         <group rotation={initialRotation ?? (mode === "product" ? [-0.12, -0.25, 0.08] : [0, 0, 0])}>
-          {mode === "hero" ? (
-            <HeroMotion reduced={reduced}>{content}</HeroMotion>
-          ) : mode === "scroll" ? (
-            <ScrollMotion progress={progress}>{content}</ScrollMotion>
+          {mode === "cinema" ? (
+            <CinemaMotion progress={progress} explodeRef={explode} watch={watch} labels={labels} reduced={reduced}>
+              {content}
+            </CinemaMotion>
           ) : (
             content
           )}
         </group>
       </Suspense>
-      <Controls mode={mode} controls={controls} setPreset={setPreset} autoRotate={autoRotate} reduced={reduced} />
+      <Controls mode={mode} controls={controls} setPreset={setPreset} autoRotate={autoRotate} reduced={reduced} zoom={zoom} />
       {studio && <StudioCamera position={cameraPosition} />}
-      {(mode === "viewer" || mode === "product") && <FitFov />}
+      {(mode === "viewer" || mode === "product") && <FitFov base={fov} />}
       <CameraRig preset={preset} focusKey={focusKey} watch={watch} enabled={mode === "viewer" || mode === "product"} />
     </Canvas>
   );

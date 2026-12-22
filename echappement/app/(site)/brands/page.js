@@ -13,13 +13,14 @@ export default async function BrandsPage() {
   return (
     <>
       <PageIntro
+        plate="maisons"
         eyebrow="Directory"
         title="Twelve maisons"
         lede="Each was chosen for what it does better than anyone else: a case, a calibre, a way of finishing a bridge. Brand names are used to identify the watches only; Échappement is an independent demonstration store."
         crumbs={[{ label: "Home", href: "/" }, { label: "Maisons" }]}
       />
       <section className="shell pb-28">
-        <ol className="grid border-t border-line md:grid-cols-2">
+        <ol className="sd-cards grid border-t border-line md:grid-cols-2">
           {brands.map((b, i) => (
             <li key={b.id} className="group relative border-b border-line md:odd:border-r md:[&:nth-child(odd)]:pr-8 md:[&:nth-child(even)]:pl-8">
               <div className="grid grid-cols-[1fr_auto] items-center gap-6 py-8 sm:py-10">

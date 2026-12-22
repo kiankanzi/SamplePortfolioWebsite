@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { PageIntro } from "@/components/layout/page-intro";
 import { getFeaturedProducts, getProduct, getProductIndex } from "@/services/catalog";
 import { dialCaption, formatPrice } from "@/lib/format";
 import { AnatomyViewer } from "@/features/watch3d/anatomy-viewer";
@@ -48,14 +49,11 @@ async function Atelier({ searchParams }) {
 export default function ViewerPage({ searchParams }) {
   return (
     <>
-      <header className="shell pb-10 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)]">
-        <p className="eyebrow text-gold">3D atelier</p>
-        <h1 className="display display-lg mt-5 max-w-4xl text-balance">Open any watch on the bench</h1>
-        <p className="lede mt-6 max-w-2xl">
-          Every reference in the boutique is built as eleven separate components. Turn it, zoom in, open it front to back and
-          read what each part does. The models are interpretations for study, not replicas of the maisons&rsquo; calibres.
-        </p>
-      </header>
+      <PageIntro
+        eyebrow="3D atelier"
+        title="Open any watch on the bench"
+        lede="Every reference in the boutique is built as eleven separate components. Turn it, zoom in, open it front to back and read what each part does. The models are interpretations for study, not replicas of the maisons’ calibres."
+      />
       <Suspense fallback={<div className="aspect-[4/3] border-y border-line bg-obsidian" />}>
         <Atelier searchParams={searchParams} />
       </Suspense>
@@ -64,10 +62,9 @@ export default function ViewerPage({ searchParams }) {
           ["Turn and zoom", "Drag to orbit the watch, pinch or scroll to come closer. The four angle buttons set the camera for you."],
           ["Open it", "Press “Open the watch”, or scrub the slider, to separate the eleven components in the order a watchmaker would."],
           ["Read the parts", "Choose a component in the index or on the watch itself. The rest of the watch steps back while you read."],
-        ].map(([t, d], i) => (
+        ].map(([t, d]) => (
           <div key={t} className="border-t border-line pt-6">
-            <p className="num eyebrow text-muted">{String(i + 1).padStart(2, "0")}</p>
-            <h2 className="display display-sm mt-4">{t}</h2>
+            <h2 className="display display-sm">{t}</h2>
             <p className="mt-3 text-sm text-ivory-dim">{d}</p>
           </div>
         ))}

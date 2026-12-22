@@ -468,10 +468,15 @@ function buildCase(a, { R, rd, round, caseExt, strapWidth }, outlines) {
     return out;
   }
 
-  // Shaped cases: extrude the outline as a ring around the movement.
+  // Shaped cases, in two layers: below the dial a ring around the round movement, and above it a
+  // ring that opens to the full outline of the dial, so markers and date are never covered.
+  const metal = a.case === "carbon" ? "polished" : "brushed";
   const holeR = Math.min(caseExt.x, caseExt.y) * 0.62;
-  const shape = shapeFromPoints(outlines.caseOuter, [circlePath(holeR, 96, false)]);
-  out.push(mesh(extrudeZ(shape, Z.caseTop - Z.caseBottom, Z.caseBottom, { bevel: 0.05, bevelSegments: 4 }), a.case === "carbon" ? "polished" : "brushed"));
+  const seat = Z.dial - 0.03;
+  const lower = shapeFromPoints(outlines.caseOuter, [circlePath(holeR, 96, false)]);
+  const upper = shapeFromPoints(outlines.caseOuter, [outlines.dial ? new THREE.Path(outlines.dial.slice().reverse()) : circlePath(rd * 1.02, 96, false)]);
+  // The layers overlap a little so their bevels meet without a gap.
+  out.push(mesh(merge([extrudeZ(lower, seat - Z.caseBottom, Z.caseBottom, { bevel: 0.05, bevelSegments: 4 }), extrudeZ(upper, Z.caseTop - seat + 0.05, seat - 0.05, { bevel: 0.05, bevelSegments: 4 })]), metal));
   // Filler under the dial so the case reads as solid from the front.
   const filler = new THREE.ShapeGeometry(shapeFromPoints(outlines.caseOuter.map((p) => p.clone().multiplyScalar(0.96))), 12);
   filler.translate(0, 0, Z.dial - 0.02);

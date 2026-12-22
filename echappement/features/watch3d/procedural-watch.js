@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { buildWatch } from "./geometry/builders";
+import { BALANCE_POS, buildWatch } from "./geometry/builders";
 import { createMaterials, disposeMaterials } from "./materials";
 import { makeDialTexture, makeInsertTexture } from "./textures";
 import { PARTS } from "./parts";
@@ -21,25 +21,37 @@ import { PARTS } from "./parts";
     onPick       (key) => void when a part is clicked
     onHover      (key | null) => void
     time         "live" or { h, m, s } for fixed renders
+    windFrom     { h, m }: with live time, start here and let the hands run round to now
     beat         seconds-hand steps per second (8 for 28,800 vph, 1 for quartz, 0 for sweep)
     quality      "high" | "low"
+    glass        "auto" follows quality; "simple" skips refraction (which draws the scene twice)
+    dialSize     dial texture size in pixels, for close-ups
 */
 const GOLD = new THREE.Color("#b99a65");
+// The parts of an appearance that change geometry; the rest is colour and finish.
+const FORM_KEYS = ["shape", "bezel", "case", "indices", "hands", "subdials", "date", "strap", "crownGuards", "rotor"];
+const ANCHOR_Z = { crystal: 0.45, bezel: 0.36, hands: 0.2, dial: 0.12, case: 0, movement: -0.1, gearTrain: -0.17, caseBack: -0.5 };
+const ANCHOR_REACH = { crystal: 0.74, hands: 0.55, dial: 0.76, movement: 0.78, gearTrain: 0.5 };
+// Setting the time on entry: a pause, then the hands run round.
+const WIND = { delay: 1.1, length: 2.6 };
 
 function easeInOut(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 export const ProceduralWatch = forwardRef(function ProceduralWatch(
-  { appearance, sizeMm = 40, caption, explode, selected = null, hovered = null, onPick, onHover, time = "live", beat = 8, quality = "high", interactive = true, movementLive = true },
+  { appearance, sizeMm = 40, caption, explode, selected = null, hovered = null, onPick, onHover, time = "live", beat = 8, quality = "high", glass = "auto", dialSize, interactive = true, movementLive = true, windFrom = null },
   ref,
 ) {
-  const built = useMemo(() => buildWatch(appearance, { sizeMm }), [appearance, sizeMm]);
-  const { parts, dims } = built;
+  // Geometry depends on the forms only. A change of colour or finish keeps it and swaps materials,
+  // which is what lets the design tool answer at once.
+  const form = JSON.stringify(FORM_KEYS.map((k) => (k === "case" ? appearance.case === "carbon" : appearance[k])));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const { parts, dims } = useMemo(() => buildWatch(appearance, { sizeMm }), [form, sizeMm]);
 
   // One material set per part, so a part can be dimmed or lit on its own.
   const materials = useMemo(() => {
-    const base = createMaterials(appearance, { quality });
+    const base = createMaterials(appearance, { quality: glass === "simple" ? "low" : quality });
     const dialTexture = makeDialTexture({
       appearance,
       rd: dims.rd,
@@ -47,7 +59,7 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
       outline: dims.dialOutline,
       caption,
       date: new Date().getDate(),
-      size: quality === "high" ? 1024 : 512,
+      size: dialSize ?? (quality === "high" ? 1024 : 512),
     });
     const glossy = ["lacquer", "enamel"].includes(appearance.dialFinish);
     base.dial = new THREE.MeshPhysicalMaterial({
@@ -88,12 +100,17 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
       perPart[part.key].cache = cache;
     }
     return { base, perPart };
-  }, [appearance, quality, caption, dims, parts]);
+  }, [appearance, quality, glass, dialSize, caption, dims, parts]);
 
   useEffect(() => {
     return () => {
       for (const p of Object.values(materials.perPart)) for (const m of p.cache.values()) m.dispose();
       disposeMaterials(materials.base);
+    };
+  }, [materials]);
+
+  useEffect(() => {
+    return () => {
       for (const list of Object.values(parts)) {
         const all = Array.isArray(list) ? list : Object.values(list).flat();
         for (const item of all) {
@@ -103,7 +120,7 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
         }
       }
     };
-  }, [materials, parts]);
+  }, [parts]);
 
   const groups = useRef({});
   const strapTop = useRef();
@@ -114,6 +131,7 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
   const rotor = useRef();
   const subHands = useRef([]);
   const highlight = useRef({ selected: null, hovered: null });
+  const windStart = useRef(null);
 
   useImperativeHandle(ref, () => ({
     partWorldPosition(key) {
@@ -121,6 +139,16 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
       if (!g) return null;
       const box = new THREE.Box3().setFromObject(g);
       return box.getCenter(new THREE.Vector3());
+    },
+    // The point on a part where a label's line should touch it, at its top (side 1) or bottom (-1).
+    partAnchor(key, side, out) {
+      const g = groups.current[key];
+      if (!g) return null;
+      if (key === "crown") out.set(dims.caseExt.x + 0.1, 0, -0.06);
+      else if (key === "balance") out.set(BALANCE_POS.x * dims.rm, BALANCE_POS.y * dims.rm + side * BALANCE_POS.r * dims.rm, -0.24);
+      else out.set(0, side * (ANCHOR_REACH[key] ?? 0.96) * dims.caseExt.y, ANCHOR_Z[key] ?? 0);
+      g.updateWorldMatrix(true, false);
+      return g.localToWorld(out);
     },
   }));
 
@@ -185,6 +213,17 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
       s = beat > 0 ? Math.floor(sec * beat) / beat : sec;
       m = now.getMinutes() + sec / 60;
       h = (now.getHours() % 12) + m / 60;
+      if (windFrom) {
+        windStart.current ??= t;
+        const w = easeInOut(THREE.MathUtils.clamp((t - windStart.current - WIND.delay) / WIND.length, 0, 1));
+        if (w < 1) {
+          // The shorter way round, as you would turn the crown.
+          const start = windFrom.h + windFrom.m / 60;
+          const gap = ((h - start + 18) % 12) - 6;
+          h = (start + gap * w + 12) % 12;
+          m = (h % 1) * 60;
+        }
+      }
     } else {
       s = time.s;
       m = time.m + s / 60;

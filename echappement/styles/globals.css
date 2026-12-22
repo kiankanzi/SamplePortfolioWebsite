@@ -392,6 +392,27 @@
     }
   }
 
+  /* Service pages: plain paragraphs and lists, one measure. */
+  .reading p,
+  .reading li {
+    max-width: 62ch;
+    color: var(--color-ivory-dim);
+    line-height: 1.7;
+  }
+  .reading p + p,
+  .reading p + ul,
+  .reading ul + p,
+  .reading li + li {
+    margin-top: 1em;
+  }
+  .reading ul {
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+  .reading li::marker {
+    color: var(--color-gold);
+  }
+
   .prose-lux p {
     margin-block: 0 1.4em;
     color: var(--color-ivory-dim);

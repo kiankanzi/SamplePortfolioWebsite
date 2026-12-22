@@ -1,0 +1,323 @@
+/*
+  Motion for the whole site.
+
+  Everything here runs in the browser's compositor: keyframes on transform, opacity and
+  clip-path, driven by time (page opening), by scroll position (animation-timeline) or by
+  View Transitions (route changes). There is no scroll listener and nothing to hydrate.
+  Browsers without a feature show the finished state, and so does prefers-reduced-motion.
+*/
+
+/* ---------------------------------------------------------------- Opening titles */
+
+.words-rise .w {
+  display: inline-block;
+  overflow: hidden;
+  /* Room for accents and descenders inside the mask. */
+  padding: 0.2em 0.06em 0.22em;
+  margin: -0.2em -0.06em -0.22em;
+  vertical-align: bottom;
+}
+.words-rise .w > span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .words-rise .w > span {
+    animation: word-rise 1.1s var(--ease-lux) both;
+    /* The gaps shrink as the line goes on, so it reads as one gesture. */
+    animation-delay: calc(var(--at, 60ms) + 420ms * (1 - pow(0.84, var(--i))));
+  }
+}
+
+@keyframes word-rise {
+  from {
+    transform: translateY(112%) rotate(4deg);
+    transform-origin: 0 100%;
+  }
+  to {
+    transform: none;
+    transform-origin: 0 100%;
+  }
+}
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Scroll-driven */
+
+/* Without scroll timelines the gallery is a strip to swipe, and the changing picture rests. */
+.travel-rail {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+}
+.flip-frame:not(:first-child) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* A block that settles into place as it enters. */
+    .sd-rise {
+      animation: sd-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 85%;
+    }
+
+    /* Its hairline draws from the left. For elements that are only a rule. */
+    .sd-draw {
+      transform-origin: 0 50%;
+      animation: draw-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+
+    /* A picture uncovered from below while it moves slightly slower than the page. */
+    .sd-unveil {
+      animation: sd-unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    .sd-drift {
+      animation: sd-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    /* Rows of cards: each column starts a little later than its neighbour. */
+    .sd-cards > * {
+      animation: sd-card linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @media (width >= 64rem) {
+      .sd-cards > :nth-child(4n + 2) {
+        animation-range: entry 6% entry 80%;
+      }
+      .sd-cards > :nth-child(4n + 3) {
+        animation-range: entry 12% entry 90%;
+      }
+      .sd-cards > :nth-child(4n) {
+        animation-range: entry 18% entry 100%;
+      }
+    }
+
+    /* A statement that lights up word by word. */
+    .words-lit {
+      view-timeline: --lit block;
+    }
+    .words-lit .w {
+      animation: sd-lit linear both;
+      animation-timeline: --lit;
+      animation-range: cover calc(18% + 34% * var(--i) / var(--n)) cover calc(26% + 34% * var(--i) / var(--n));
+    }
+
+    /* Collections: the stage holds still for a while and the strip passes from end to end. */
+    @media (width >= 64rem) and (height >= 34rem) {
+      .travel {
+        height: 280svh;
+        view-timeline: --travel block;
+      }
+      .travel .travel-stage {
+        position: sticky;
+        top: 0;
+        display: flex;
+        height: 100svh;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .travel .travel-rail {
+        overflow: hidden;
+      }
+      .travel .travel-strip {
+        animation: travel linear both;
+        animation-timeline: --travel;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+
+    /* One picture replaced by the next while the frame crosses the screen. */
+    .flip {
+      view-timeline: --flip block;
+    }
+    .flip-frame:not(:first-child) {
+      animation: flip linear both;
+      animation-timeline: --flip;
+      animation-range: cover calc(26% + 9% * var(--i)) cover calc(28% + 9% * var(--i));
+    }
+
+    /* Page openings: the picture eases back as the title scrolls away. */
+    .sd-leave {
+      animation: sd-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+  }
+}
+
+@keyframes sd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+@keyframes sd-card {
+  from {
+    opacity: 0;
+    transform: translateY(4.5rem);
+  }
+}
+@keyframes sd-unveil {
+  from {
+    clip-path: inset(0 0 42% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sd-drift {
+  from {
+    transform: translateY(7%) scale(1.04);
+  }
+  to {
+    transform: translateY(-7%) scale(1.04);
+  }
+}
+@keyframes sd-lit {
+  from {
+    opacity: 0.16;
+  }
+}
+@keyframes travel {
+  to {
+    transform: translateX(calc(100vw - 100%));
+  }
+}
+@keyframes flip {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sd-leave {
+  to {
+    opacity: 0.25;
+    transform: translateY(12%) scale(1.06);
+  }
+}
+
+/* ---------------------------------------------------------------- Route transitions */
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* The header is the fixed point: it never moves or fades between pages. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-old(.page-out) {
+  animation: vt-out 220ms var(--ease-swing) both;
+}
+::view-transition-new(.page-in) {
+  animation: vt-in 620ms var(--ease-lux) 120ms both;
+}
+
+::view-transition-group(.watch-morph) {
+  animation-duration: 760ms;
+  animation-timing-function: var(--ease-lux);
+  z-index: 50;
+}
+::view-transition-old(.watch-morph),
+::view-transition-new(.watch-morph) {
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ---------------------------------------------------------------- Small loops */
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-cue > span > span {
+    animation: cue 2.8s var(--ease-swing) infinite;
+  }
+}
+@keyframes cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  45%,
+  55% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* The close-up behind a page title comes into the light. Opacity starts above zero so the
+   picture counts as painted at once and never delays the largest paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .plate-in {
+    animation: plate-in 1.8s var(--ease-lux) both;
+  }
+}
+@keyframes plate-in {
+  from {
+    opacity: 0.25;
+    transform: scale(1.07);
+  }
+}
+
+/* ---------------------------------------------------------------- Instruments */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hand-glide {
+    transition: transform 1.1s var(--ease-lux);
+  }
+  .hand-step {
+    transition: transform 260ms var(--ease-lux);
+  }
+  /* The heart cam: a chronograph hand is thrown back to zero, not wound back. */
+  .chrono-snap {
+    transition: transform 140ms cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+}

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Box, Image as ImageIcon } from "lucide-react";
 import { useWebGL } from "@/hooks/use-webgl";
+import { SharedWatch } from "@/components/motion/page-transition";
 
 const WatchStage = dynamic(() => import("@/features/watch3d/watch-stage").then((m) => m.WatchStage), { ssr: false });
 
@@ -12,7 +13,7 @@ const WatchStage = dynamic(() => import("@/features/watch3d/watch-stage").then((
   Product imagery: four still renders, and a live 3D view the visitor can turn and zoom.
   The 3D bundle only downloads when the visitor asks for it.
 */
-export function ProductGallery({ images, name, appearance, sizeMm, caption, model3d }) {
+export function ProductGallery({ slug, images, name, appearance, sizeMm, caption, model3d }) {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState("photo");
   const [ready, setReady] = useState(false);
@@ -23,18 +24,23 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
   return (
     <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
       <div className="relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-square lg:aspect-[5/6]">
-        {mode === "photo" &&
-          images.map((img, i) => (
-            <Image
-              key={img.url}
-              src={img.url}
-              alt={img.alt}
-              fill
-              priority={i === 0}
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className={`object-contain transition-opacity duration-500 ${i === index ? "opacity-100" : "opacity-0"}`}
-            />
-          ))}
+        {mode === "photo" && (
+          <SharedWatch slug={slug}>
+            <div className="absolute inset-0">
+              {images.map((img, i) => (
+                <Image
+                  key={img.url}
+                  src={img.url}
+                  alt={img.alt}
+                  fill
+                  priority={i === 0}
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                  className={`object-contain transition-opacity duration-500 ${i === index ? "opacity-100" : "opacity-0"}`}
+                />
+              ))}
+            </div>
+          </SharedWatch>
+        )}
         {mode === "3d" && (
           <>
             {!ready && <p className="eyebrow absolute inset-0 grid place-items-center text-muted">Preparing the 3D model…</p>}

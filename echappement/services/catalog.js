@@ -234,6 +234,31 @@ export async function findProducts(query) {
   return { items, total, page, pages: Math.max(1, Math.ceil(total / pageSize)), pageSize };
 }
 
+// How every watch looks, for matching a visitor's own design to the catalogue.
+export async function getLooks() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+  const rows = await db.product.findMany({
+    where: { ...PUBLISHED, availability: { not: "SOLD_OUT" } },
+    select: { slug: true, name: true, mainImage: true, priceCents: true, currency: true, caseDiameterMm: true, appearance: true, brand: { select: { name: true } } },
+  });
+  return rows.map(({ caseDiameterMm, appearance, brand, ...p }) => ({ ...p, brand: brand.name, sizeMm: caseDiameterMm, appearance: normalizeAppearance(appearance) }));
+}
+
+// Watches whose list of functions contains any of the given ones, the most sought first.
+export async function getProductsWithFunctions(functions, limit = 4) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+  return db.product.findMany({
+    where: { ...PUBLISHED, functions: { hasSome: functions } },
+    orderBy: [{ featured: "desc" }, { soldCount: "desc" }, { name: "asc" }],
+    take: limit,
+    select: CARD_SELECT,
+  });
+}
+
 export async function getProductsBySlugs(slugs) {
   "use cache";
   cacheLife("hours");

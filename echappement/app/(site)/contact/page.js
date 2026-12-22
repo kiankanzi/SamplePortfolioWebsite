@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getSettings } from "@/services/settings";
+import { Words } from "@/components/motion/words";
 import { ContactForm } from "@/features/marketing/contact-form";
 
 export const metadata = {
@@ -13,7 +14,9 @@ export default async function ContactPage() {
     <div className="shell grid gap-16 pb-28 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)] lg:grid-cols-12">
       <div className="lg:col-span-5">
         <p className="eyebrow text-gold">Concierge</p>
-        <h1 className="display display-lg mt-5">Speak to an advisor</h1>
+        <h1 className="display display-lg mt-5">
+          <Words text="Speak to an advisor" />
+        </h1>
         <p className="lede mt-6 max-w-md">About a reference, an order, sizing, or a visit to the salon. Every message is answered by a person.</p>
         <dl className="mt-14 grid gap-8 text-sm">
           <div>

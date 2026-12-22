@@ -21,6 +21,7 @@ async function BrandHeader({ params }) {
   return (
     <>
       <PageIntro
+        plate={`brand-${brand.slug}`}
         eyebrow={`${brand.city ? `${brand.city}, ` : ""}${brand.country} · Since ${brand.founded}`}
         title={brand.name}
         lede={brand.description}

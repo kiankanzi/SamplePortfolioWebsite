@@ -1,15 +1,16 @@
 /*
   Renders the catalogue images from the procedural 3D watch, through the /studio page.
 
-    1. Start the app:   npm run dev            (or RENDER_STUDIO=1 npm start)
+    1. Start the app:   npm run dev            (or RENDER_STUDIO=1 for both npm run build and npm start)
     2. Render:          node scripts/render-products.mjs [options]
 
   Options
     --base=http://localhost:3000   where the app is running
-    --only=slug,slug               render just these products
+    --only=slug,slug               render just these products (and editorial pictures of them)
     --angles=hero,front,side,back  which views (default: all four; "none" for editorial only)
     --force                        overwrite images that already exist
     --editorial                    also render journal covers and the anatomy and hero posters
+    --designs                      render the starting points of the design tool
     --concurrency=2                browser pages working in parallel
 
   Needs Playwright with Chromium (npm i -D playwright && npx playwright install chromium).
@@ -88,7 +89,7 @@ async function main() {
     const { articles } = await import("../prisma/data/articles.js");
     const bySlug = Object.fromEntries(products.map((p) => [p.slug, p]));
     const wide = (label, product, angle, file, viewport = { width: 1600, height: 1000 }) => {
-      if (!product) return;
+      if (!product || (ONLY && !ONLY.has(product.slug))) return;
       jobs.push({
         label,
         viewport,
@@ -102,6 +103,20 @@ async function main() {
     const flagship = products.find((p) => p.featured && p.appearance.strap === "oyster") ?? products[0];
     wide("anatomy poster", flagship, "exploded", "anatomy-exploded.webp", { width: 1600, height: 1200 });
     wide("hero poster", flagship, "hero", "hero.webp", { width: 1200, height: 1500 });
+  }
+
+  if (args.designs) {
+    const { STARTS, optionOf, startSrc, toAppearance } = await import("../features/design/design.js");
+    for (const { key, design } of STARTS) {
+      jobs.push({
+        label: `design ${key}`,
+        viewport: { width: 800, height: 1000 },
+        appearance: toAppearance(design),
+        size: optionOf(design, "size").value,
+        caption: "",
+        shots: [{ angle: "hero", out: path.join(ROOT, "public", startSrc(key)) }],
+      });
+    }
   }
 
   console.log(`${jobs.length} jobs, ${jobs.reduce((n, j) => n + j.shots.length, 0)} images`);

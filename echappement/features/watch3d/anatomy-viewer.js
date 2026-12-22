@@ -178,7 +178,7 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
             />
           </label>
           <div className="flex items-center gap-1" role="group" aria-label="Camera angle">
-            {Object.entries(CAMERA_PRESETS).map(([key, p]) => (
+            {Object.entries(CAMERA_PRESETS).filter(([key]) => key !== "strap").map(([key, p]) => (
               <button
                 key={key}
                 type="button"

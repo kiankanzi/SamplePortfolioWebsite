@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Words } from "@/components/motion/words";
 import { notFound } from "next/navigation";
 import { getArticle, getArticles } from "@/services/catalog";
 import { formatDate } from "@/lib/format";
@@ -40,7 +41,9 @@ async function Article({ params }) {
         <p className="eyebrow mt-10 text-gold">
           {article.category} · {article.readingMinutes} min read
         </p>
-        <h1 className="display display-lg mt-5 max-w-5xl text-balance">{article.title}</h1>
+        <h1 className="display display-lg mt-5 max-w-5xl text-balance">
+          <Words text={article.title} />
+        </h1>
         <p className="lede mt-6 max-w-2xl">{article.excerpt}</p>
         <p className="mt-8 text-xs text-muted">
           By {article.author} · {formatDate(article.publishedAt)}
