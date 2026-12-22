@@ -66,9 +66,9 @@ export async function SiteFooter() {
             </div>
           ))}
           <div className="col-span-2 sm:col-span-3">
-            <div className="grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
+            <div className={`grid gap-8 border-t border-line pt-8 ${socials.length ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
               <div>
-                <p className="mb-3 font-display text-base font-medium text-ink">Boutique</p>
+                <p className="mb-3 font-display text-base font-medium text-ink">Visit</p>
                 <address className="whitespace-pre-line text-sm not-italic leading-relaxed text-ink-soft">{s.address}</address>
               </div>
               <div>
@@ -81,16 +81,18 @@ export async function SiteFooter() {
                   <span className="text-stone">{s.hours}</span>
                 </p>
               </div>
-              <div>
-                <p className="mb-3 font-display text-base font-medium text-ink">Follow</p>
-                <ul className="space-y-1.5 text-sm text-ink-soft">
-                  {socials.map((x) => (
-                    <li key={x.label}>
-                      <a href={x.href} target="_blank" rel="noopener noreferrer" className="link hover:text-ink">{x.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {socials.length > 0 && (
+                <div>
+                  <p className="mb-3 font-display text-base font-medium text-ink">Follow</p>
+                  <ul className="space-y-1.5 text-sm text-ink-soft">
+                    {socials.map((x) => (
+                      <li key={x.label}>
+                        <a href={x.href} target="_blank" rel="noopener noreferrer" className="link hover:text-ink">{x.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </nav>

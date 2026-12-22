@@ -248,7 +248,7 @@ export default async function HomePage() {
                   {comparison.products.map((p) => (
                     <th key={p.id} scope="col" className="pb-6 pr-6 align-bottom font-normal">
                       <Link href={`/watches/${p.slug}`} className="group block">
-                        <span className="relative block aspect-square w-28 sm:w-36">
+                        <span className="tile relative block aspect-square w-28 sm:w-36">
                           <Image src={p.mainImage} alt="" fill sizes="144px" className="object-contain" />
                         </span>
                         <span className="eyebrow mt-4 block text-stone">{p.brand.name}</span>
