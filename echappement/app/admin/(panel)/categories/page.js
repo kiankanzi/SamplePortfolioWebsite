@@ -29,14 +29,14 @@ export default async function CategoriesPage() {
           </thead>
           <tbody>
             {categories.map((c) => (
-              <tr key={c.id} className="hover:bg-surface">
-                <Td className="num text-muted">{c.sortOrder}</Td>
+              <tr key={c.id} className="hover:bg-linen">
+                <Td className="num text-stone">{c.sortOrder}</Td>
                 <Td>
                   <Link href={`/admin/categories/${c.id}`} className="link">
                     {c.name}
                   </Link>
                 </Td>
-                <Td className="text-ivory-dim">{c.slug}</Td>
+                <Td className="text-ink-soft">{c.slug}</Td>
                 <Td className="num">{c._count.products}</Td>
                 <Td className="text-right">{c.featured && <Badge tone="gold">Featured</Badge>}</Td>
               </tr>

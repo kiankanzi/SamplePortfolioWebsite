@@ -36,14 +36,14 @@ export default async function ModelsPage() {
             {models.map((m) => {
               const mapped = Object.values(m.partMap ?? {}).filter(Boolean).length;
               return (
-                <tr key={m.id} className="hover:bg-surface">
+                <tr key={m.id} className="hover:bg-linen">
                   <Td>
                     <Link href={`/admin/models/${m.id}`} className="link">
                       {m.name}
                     </Link>
                   </Td>
-                  <Td className="text-ivory-dim">{m.media?.filename ?? m.url}</Td>
-                  <Td className="num text-ivory-dim">{m.sizeBytes ? `${(m.sizeBytes / 1048576).toFixed(1)} MB` : "—"}</Td>
+                  <Td className="text-ink-soft">{m.media?.filename ?? m.url}</Td>
+                  <Td className="num text-ink-soft">{m.sizeBytes ? `${(m.sizeBytes / 1048576).toFixed(1)} MB` : "—"}</Td>
                   <Td>{gltfHasParts(m) ? <Badge tone="green">{mapped} mapped</Badge> : <Badge tone="gold">Whole only</Badge>}</Td>
                   <Td className="num">{m.products.length}</Td>
                 </tr>

@@ -26,11 +26,11 @@ export default async function ProductsPage({ searchParams }) {
         </Link>
       </PageHeader>
       <FilterBar>
-        <label className="grid gap-1 text-xs text-muted">
+        <label className="grid gap-1 text-xs text-stone">
           Search
           <input name="q" defaultValue={q} placeholder="Name, reference or SKU" className={`${inputClass} w-64`} />
         </label>
-        <label className="grid gap-1 text-xs text-muted">
+        <label className="grid gap-1 text-xs text-stone">
           Brand
           <select name="brand" defaultValue={brand} className={selectClass}>
             <option value="">All brands</option>
@@ -41,7 +41,7 @@ export default async function ProductsPage({ searchParams }) {
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-xs text-muted">
+        <label className="grid gap-1 text-xs text-stone">
           Status
           <select name="status" defaultValue={status} className={selectClass}>
             <option value="">Any status</option>
@@ -68,21 +68,21 @@ export default async function ProductsPage({ searchParams }) {
           </thead>
           <tbody>
             {data.rows.map((p) => (
-              <tr key={p.id} className="hover:bg-surface">
+              <tr key={p.id} className="hover:bg-linen">
                 <Td>
-                  <span className="relative block size-12 bg-surface">{p.mainImage && <Image src={p.mainImage} alt="" fill sizes="48px" className="object-contain" />}</span>
+                  <span className="relative block size-12 bg-linen">{p.mainImage && <Image src={p.mainImage} alt="" fill sizes="48px" className="object-contain" />}</span>
                 </Td>
                 <Td>
                   <Link href={`/admin/products/${p.id}`} className="link">
                     {p.name}
                   </Link>
-                  <span className="mt-1 block text-xs text-muted">
+                  <span className="mt-1 block text-xs text-stone">
                     {p.brand.name} · Ref. {p.reference}
                     {p.featured && " · featured"}
                     {p.isDemo && " · demo price"}
                   </span>
                 </Td>
-                <Td className="num text-xs text-ivory-dim">{p.sku}</Td>
+                <Td className="num text-xs text-ink-soft">{p.sku}</Td>
                 <Td className="num text-right">{money.format(p.priceCents / 100)}</Td>
                 <Td className="num text-right">{p.stock}</Td>
                 <Td>

@@ -19,11 +19,11 @@ export default async function AboutPage() {
   return (
     <>
       <header className="shell pb-16 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)]">
-        <p className="eyebrow text-gold">About</p>
+        <p className="eyebrow text-stone">About</p>
         <h1 className="display display-xl mt-5 max-w-6xl text-balance">Named after the part that keeps time honest</h1>
       </header>
       <section className="shell grid gap-12 border-t border-line py-20 lg:grid-cols-12">
-        <div className="relative aspect-[4/3] bg-surface lg:col-span-6">
+        <div className="relative aspect-[4/3] tile lg:col-span-6">
           <Image src="/editorial/anatomy-exploded.webp" alt="A watch taken apart into its components" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
         </div>
         <div className="prose-lux space-y-5 lg:col-span-5 lg:col-start-8">
@@ -43,13 +43,12 @@ export default async function AboutPage() {
           </p>
         </div>
       </section>
-      <section className="border-t border-line bg-ink py-24">
+      <section className="border-t border-line bg-linen py-24">
         <div className="shell grid gap-10 md:grid-cols-3">
-          {PRINCIPLES.map(([t, d], i) => (
+          {PRINCIPLES.map(([t, d]) => (
             <div key={t} className="border-t border-line pt-6">
-              <p className="num eyebrow text-muted">{String(i + 1).padStart(2, "0")}</p>
-              <h2 className="display display-sm mt-4">{t}</h2>
-              <p className="mt-4 text-sm leading-relaxed text-ivory-dim">{d}</p>
+              <h2 className="display display-sm">{t}</h2>
+              <p className="mt-4 text-sm leading-relaxed text-ink-soft">{d}</p>
             </div>
           ))}
         </div>

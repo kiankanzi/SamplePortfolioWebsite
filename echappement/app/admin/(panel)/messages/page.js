@@ -22,14 +22,14 @@ export default async function MessagesPage() {
                   <p className="font-display text-xl">{m.subject}</p>
                   {m.handled ? <Badge>Answered</Badge> : <Badge tone="gold">Waiting</Badge>}
                 </div>
-                <p className="mt-1 text-xs text-muted">
+                <p className="mt-1 text-xs text-stone">
                   {m.name} ·{" "}
                   <a className="link" href={`mailto:${m.email}?subject=${encodeURIComponent("Re: " + m.subject)}`}>
                     {m.email}
                   </a>{" "}
                   · {formatDateTime(m.createdAt)}
                 </p>
-                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-ivory-dim">{m.message}</p>
+                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-ink-soft">{m.message}</p>
               </div>
               <MessageToggle id={m.id} handled={m.handled} />
             </li>

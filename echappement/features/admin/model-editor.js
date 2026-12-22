@@ -72,16 +72,16 @@ export function ModelEditor({ model, products }) {
     <form onSubmit={onSubmit} noValidate className="grid gap-12">
       <section className="grid gap-7 md:grid-cols-2">
         <div className="grid content-start gap-1">
-          <label htmlFor="m-name" className="text-xs text-muted">
+          <label htmlFor="m-name" className="text-xs text-stone">
             Name
           </label>
           <input id="m-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className="input-box h-10 text-sm" aria-invalid={fields.name ? true : undefined} />
           {fields.name && <p className="field-error">{fields.name}</p>}
         </div>
         <div className="grid content-start gap-1">
-          <span className="text-xs text-muted">File</span>
+          <span className="text-xs text-stone">File</span>
           {model ? (
-            <p className="py-2 text-sm text-ivory-dim">
+            <p className="py-2 text-sm text-ink-soft">
               {model.filename} · {model.format.toUpperCase()}
             </p>
           ) : (
@@ -89,7 +89,7 @@ export function ModelEditor({ model, products }) {
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setPicking(true)}>
                 {file ? "Change file" : "Choose a GLB or GLTF"}
               </button>
-              {file && <span className="truncate text-sm text-ivory-dim">{file.filename}</span>}
+              {file && <span className="truncate text-sm text-ink-soft">{file.filename}</span>}
             </div>
           )}
           {fields.mediaId && <p className="field-error">{fields.mediaId}</p>}
@@ -105,15 +105,15 @@ export function ModelEditor({ model, products }) {
           />
         </div>
         <div className="grid content-start gap-1">
-          <label htmlFor="m-scale" className="text-xs text-muted">
+          <label htmlFor="m-scale" className="text-xs text-stone">
             Scale
           </label>
           <input id="m-scale" type="number" step="0.05" min="0.1" max="10" value={scale} onChange={(e) => setScale(e.target.value)} className="input-box h-10 !w-32 text-sm" />
-          <p className="text-xs text-muted">1 means the file is modelled in centimetres (1 unit = 10 mm).</p>
+          <p className="text-xs text-stone">1 means the file is modelled in centimetres (1 unit = 10 mm).</p>
         </div>
         <div className="grid content-start gap-1">
-          <label htmlFor="m-notes" className="text-xs text-muted">
-            Notes <span className="ml-2 text-graphite">optional</span>
+          <label htmlFor="m-notes" className="text-xs text-stone">
+            Notes <span className="ml-2 text-stone">optional</span>
           </label>
           <textarea id="m-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} rows={3} className="input-box text-sm" />
         </div>
@@ -122,8 +122,8 @@ export function ModelEditor({ model, products }) {
       {model && (
         <section>
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="eyebrow text-muted">Part map</h2>
-            <p className={`text-xs ${mapped >= MIN_PARTS ? "text-success" : "text-gold-soft"}`}>
+            <h2 className="eyebrow text-stone">Part map</h2>
+            <p className={`text-xs ${mapped >= MIN_PARTS ? "text-success" : "text-brass"}`}>
               {mapped} of {PARTS.length} parts mapped ·{" "}
               {mapped >= MIN_PARTS ? "the exploded view will use this model" : `map at least ${MIN_PARTS} for the exploded view`}
             </p>
@@ -136,7 +136,7 @@ export function ModelEditor({ model, products }) {
                   <select
                     value={partMap[p.key] ?? ""}
                     onChange={(e) => setPartMap((m) => ({ ...m, [p.key]: e.target.value }))}
-                    className="input-box h-9 bg-obsidian px-2 text-xs text-ivory"
+                    className="input-box h-9 bg-paper px-2 text-xs text-ink"
                   >
                     <option value="">Not in this file</option>
                     {model.nodeNames.map((n) => (
@@ -149,7 +149,7 @@ export function ModelEditor({ model, products }) {
               ))}
             </div>
           ) : (
-            <p className="border border-dashed border-line-strong px-5 py-6 text-sm text-ivory-dim">
+            <p className="border border-dashed border-line-strong px-5 py-6 text-sm text-ink-soft">
               This file has no named nodes, so its parts can&apos;t be told apart. It will be shown whole on product pages, and the anatomy views keep the procedural watch.
             </p>
           )}
@@ -158,16 +158,16 @@ export function ModelEditor({ model, products }) {
 
       <section>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="eyebrow text-muted">Used by {chosen.size} {chosen.size === 1 ? "watch" : "watches"}</h2>
+          <h2 className="eyebrow text-stone">Used by {chosen.size} {chosen.size === 1 ? "watch" : "watches"}</h2>
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter watches" className="input-box h-9 !w-64 text-sm" aria-label="Filter watches" />
         </div>
         <ul className="grid max-h-80 gap-x-8 overflow-y-auto border border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p) => (
             <li key={p.id}>
               <label className="flex items-center gap-3 py-1.5 text-sm">
-                <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} className="size-4 accent-[var(--color-gold)]" />
+                <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} className="size-4 accent-[var(--color-brass)]" />
                 <span className="truncate">
-                  <span className="text-muted">{p.brand}</span> {p.name}
+                  <span className="text-stone">{p.brand}</span> {p.name}
                 </span>
               </label>
             </li>
@@ -182,7 +182,7 @@ export function ModelEditor({ model, products }) {
         label={model ? "Save" : "Add model"}
         extra={
           model ? (
-            <button type="button" onClick={onDelete} disabled={deleting} className="link ml-auto text-sm text-ivory-dim hover:text-danger">
+            <button type="button" onClick={onDelete} disabled={deleting} className="link ml-auto text-sm text-ink-soft hover:text-danger">
               {deleting ? "Deleting…" : "Delete"}
             </button>
           ) : null

@@ -15,15 +15,15 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 function Tile({ label, value, note, href, className = "md:col-span-2 xl:col-span-1" }) {
   const body = (
     <>
-      <p className="text-xs text-muted">{label}</p>
-      <p className="mt-3 font-sans text-3xl font-semibold tracking-tight text-ivory sm:text-[2.1rem]">{value}</p>
-      {note && <p className="mt-2 text-xs text-ivory-dim">{note}</p>}
+      <p className="text-xs text-stone">{label}</p>
+      <p className="mt-3 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-[2.1rem]">{value}</p>
+      {note && <p className="mt-2 text-xs text-ink-soft">{note}</p>}
     </>
   );
   return (
-    <li className={`bg-obsidian ${className}`}>
+    <li className={`bg-paper ${className}`}>
       {href ? (
-        <Link href={href} className="block h-full p-5 transition-colors hover:bg-surface sm:p-6">
+        <Link href={href} className="block h-full p-5 transition-colors hover:bg-linen sm:p-6">
           {body}
         </Link>
       ) : (
@@ -37,9 +37,9 @@ function Section({ title, link, children, className = "" }) {
   return (
     <section className={className}>
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 className="eyebrow text-muted">{title}</h2>
+        <h2 className="eyebrow text-stone">{title}</h2>
         {link && (
-          <Link href={link.href} className="link text-xs text-ivory-dim hover:text-ivory">
+          <Link href={link.href} className="link text-xs text-ink-soft hover:text-ink">
             {link.label}
           </Link>
         )}
@@ -79,16 +79,16 @@ export default async function Dashboard() {
               </thead>
               <tbody>
                 {d.recentOrders.map((o) => (
-                  <tr key={o.id} className="hover:bg-surface">
+                  <tr key={o.id} className="hover:bg-linen">
                     <Td>
                       <Link href={`/admin/orders/${o.id}`} className="num link whitespace-nowrap">
                         {o.number}
                       </Link>
-                      <span className="mt-1 block text-xs text-muted">{formatDateTime(o.createdAt)}</span>
+                      <span className="mt-1 block text-xs text-stone">{formatDateTime(o.createdAt)}</span>
                     </Td>
-                    <Td className="max-w-56 truncate text-ivory-dim">
+                    <Td className="max-w-56 truncate text-ink-soft">
                       {o.email}
-                      {o.isDemo && <span className="ml-2 text-xs text-muted">demo</span>}
+                      {o.isDemo && <span className="ml-2 text-xs text-stone">demo</span>}
                     </Td>
                     <Td>
                       <OrderBadge status={o.status} />
@@ -111,11 +111,11 @@ export default async function Dashboard() {
             <ul className="border-t border-line">
               {d.lowStock.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-4 border-b border-line py-3 text-sm">
-                  <Link href={`/admin/products/${p.id}`} className="min-w-0 truncate hover:text-gold-soft">
-                    <span className="text-muted">{p.brand.name}</span> {p.name}
+                  <Link href={`/admin/products/${p.id}`} className="min-w-0 truncate hover:text-brass">
+                    <span className="text-stone">{p.brand.name}</span> {p.name}
                   </Link>
                   <span className="flex shrink-0 items-center gap-3">
-                    <span className="num text-xs text-ivory-dim">{p.stock} left</span>
+                    <span className="num text-xs text-ink-soft">{p.stock} left</span>
                     <Badge tone={p.stock === 0 ? "red" : "gold"}>{AVAILABILITY_LABELS[p.availability]}</Badge>
                   </span>
                 </li>
@@ -133,10 +133,10 @@ export default async function Dashboard() {
                 <li key={m.id} className="grid gap-2 border-b border-line py-4 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-6">
                   <div className="min-w-0">
                     <p className="text-sm">
-                      {m.subject} <span className="text-muted">· {m.name}</span>
+                      {m.subject} <span className="text-stone">· {m.name}</span>
                     </p>
-                    <p className="mt-1 line-clamp-2 text-sm text-ivory-dim">{m.message}</p>
-                    <p className="mt-2 text-xs text-muted">
+                    <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{m.message}</p>
+                    <p className="mt-2 text-xs text-stone">
                       <a href={`mailto:${m.email}`} className="link">
                         {m.email}
                       </a>{" "}
@@ -157,9 +157,9 @@ export default async function Dashboard() {
             <ol className="border-l border-line">
               {d.activity.map((a) => (
                 <li key={a.id} className="relative pb-5 pl-5 last:pb-0">
-                  <span className="absolute -left-[3px] top-2 size-[5px] bg-gold" aria-hidden />
+                  <span className="absolute -left-[3px] top-2 size-[5px] bg-brass" aria-hidden />
                   <p className="text-sm">{a.summary}</p>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="mt-1 text-xs text-stone">
                     {a.actor?.name ?? "System"} · {formatDateTime(a.createdAt)}
                   </p>
                 </li>

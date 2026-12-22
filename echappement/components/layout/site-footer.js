@@ -43,22 +43,21 @@ export async function SiteFooter() {
   ].filter((x) => x.href);
 
   return (
-    <footer className="relative mt-auto border-t border-line bg-ink">
-      <div className="shell grid gap-14 pb-10 pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-28">
+    <footer className="relative mt-auto border-t border-line bg-linen">
+      <div className="shell grid gap-14 pb-12 pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24">
         <div className="lg:col-span-5">
-          <p className="eyebrow text-gold">The Échappement letter</p>
-          <h2 className="display display-sm mt-5 max-w-md text-balance">New arrivals and essays on watchmaking, four times a year.</h2>
+          <h2 className="display display-sm max-w-md text-balance">New arrivals and essays on watchmaking, four times a year.</h2>
           <NewsletterForm />
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7 lg:pl-10">
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <p className="eyebrow mb-5 text-muted">{col.title}</p>
-              <ul className="space-y-3 text-[0.9375rem] text-ivory-dim">
+              <p className="mb-5 font-display text-base font-medium text-ink">{col.title}</p>
+              <ul className="space-y-3 text-[0.9375rem] text-ink-soft">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="link hover:text-ivory">
+                    <Link href={l.href} className="link hover:text-ink">
                       {l.label}
                     </Link>
                   </li>
@@ -69,25 +68,25 @@ export async function SiteFooter() {
           <div className="col-span-2 sm:col-span-3">
             <div className="grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
               <div>
-                <p className="eyebrow mb-3 text-muted">Boutique</p>
-                <address className="whitespace-pre-line text-sm not-italic leading-relaxed text-ivory-dim">{s.address}</address>
+                <p className="mb-3 font-display text-base font-medium text-ink">Boutique</p>
+                <address className="whitespace-pre-line text-sm not-italic leading-relaxed text-ink-soft">{s.address}</address>
               </div>
               <div>
-                <p className="eyebrow mb-3 text-muted">Client advisors</p>
-                <p className="text-sm leading-relaxed text-ivory-dim">
-                  <a href={`mailto:${s.contactEmail}`} className="link hover:text-ivory">{s.contactEmail}</a>
+                <p className="mb-3 font-display text-base font-medium text-ink">Client advisors</p>
+                <p className="text-sm leading-relaxed text-ink-soft">
+                  <a href={`mailto:${s.contactEmail}`} className="link hover:text-ink">{s.contactEmail}</a>
                   <br />
-                  <a href={`tel:${s.contactPhone.replace(/\s+/g, "")}`} className="link num hover:text-ivory">{s.contactPhone}</a>
+                  <a href={`tel:${s.contactPhone.replace(/\s+/g, "")}`} className="link num hover:text-ink">{s.contactPhone}</a>
                   <br />
-                  <span className="text-muted">{s.hours}</span>
+                  <span className="text-stone">{s.hours}</span>
                 </p>
               </div>
               <div>
-                <p className="eyebrow mb-3 text-muted">Follow</p>
-                <ul className="space-y-1.5 text-sm text-ivory-dim">
+                <p className="mb-3 font-display text-base font-medium text-ink">Follow</p>
+                <ul className="space-y-1.5 text-sm text-ink-soft">
                   {socials.map((x) => (
                     <li key={x.label}>
-                      <a href={x.href} target="_blank" rel="noopener noreferrer" className="link hover:text-ivory">{x.label}</a>
+                      <a href={x.href} target="_blank" rel="noopener noreferrer" className="link hover:text-ink">{x.label}</a>
                     </li>
                   ))}
                 </ul>
@@ -97,15 +96,9 @@ export async function SiteFooter() {
         </nav>
       </div>
 
-      <div className="shell overflow-hidden">
-        <p aria-hidden className="display select-none whitespace-nowrap text-center text-[clamp(3rem,13.6vw,14.5rem)] leading-[0.8] tracking-[0.04em] text-surface-2 uppercase">
-          Échappement
-        </p>
-      </div>
-
-      <div className="shell flex flex-col gap-4 border-t border-line py-7 text-xs leading-relaxed text-muted md:flex-row md:items-center md:justify-between">
+      <div className="shell flex flex-col gap-4 mt-4 border-t border-line py-7 text-sm leading-relaxed text-stone md:flex-row md:items-center md:justify-between">
         <p className="flex items-center gap-3">
-          <EscapeWheel className="size-4 text-gold" />
+          <EscapeWheel className="size-4 text-brass" />
           <span>© 2026 Échappement. A demonstration boutique.</span>
         </p>
         <p className="max-w-2xl md:text-right">

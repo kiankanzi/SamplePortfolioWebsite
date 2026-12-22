@@ -36,8 +36,8 @@ export function ProfileForm({ user }) {
       <Field label="Phone" name="phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={user.phone ?? ""} error={state.fields.phone} />
       <div className="field">
         <span className="field-label">Email</span>
-        <p className="py-2 text-ivory-dim">{user.email}</p>
-        <p className="text-xs text-muted">To change your sign-in email, please contact the concierge.</p>
+        <p className="py-2 text-ink-soft">{user.email}</p>
+        <p className="text-xs text-stone">To change your sign-in email, please contact the concierge.</p>
       </div>
       <FormError message={state.error} />
       <div>
@@ -137,7 +137,7 @@ export function CancelOrderButton({ number }) {
   }
   return (
     <div className="grid gap-3">
-      <button type="button" className="link w-fit text-sm text-ivory-dim hover:text-ivory" onClick={() => setStage("confirm")}>
+      <button type="button" className="link w-fit text-sm text-ink-soft hover:text-ink" onClick={() => setStage("confirm")}>
         Cancel this order
       </button>
       <FormError message={error} />

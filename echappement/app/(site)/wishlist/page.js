@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getWishlist } from "@/services/shop";
 import { ProductCard } from "@/components/product/product-card";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata = { title: "Wishlist", robots: { index: false } };
 
@@ -9,18 +10,21 @@ async function Saved() {
   const items = await getWishlist();
   if (!items.length) {
     return (
-      <div className="border-t border-line py-20">
-        <p className="display display-sm">Nothing saved yet.</p>
-        <p className="mt-4 max-w-md text-ivory-dim">Use the heart on any watch to keep it here. Sign in and your wishlist follows you to every device.</p>
-        <Link href="/watches" className="btn btn-primary mt-10">
-          Explore the watches
-        </Link>
-      </div>
+      <EmptyState
+        title="Nothing saved yet."
+        actions={
+          <Link href="/watches" className="btn btn-primary">
+            Explore the watches
+          </Link>
+        }
+      >
+        Use the heart on any watch to keep it here. Sign in and your wishlist follows you to every device.
+      </EmptyState>
     );
   }
   return (
     <>
-      <p className="text-sm text-muted">
+      <p className="text-sm text-stone">
         {items.length} {items.length === 1 ? "watch" : "watches"} saved
       </p>
       <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-14 xs:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 2xl:grid-cols-4">

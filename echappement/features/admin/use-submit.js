@@ -22,7 +22,7 @@ export function useSubmit() {
 
 export function SaveLine({ busy, error, message, label = "Save", busyLabel = "Saving…", extra = null }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-10 flex flex-wrap items-center gap-4 border-t border-line bg-obsidian/95 px-4 py-4 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
+    <div className="sticky bottom-0 z-10 -mx-4 mt-10 flex flex-wrap items-center gap-4 border-t border-line bg-paper/95 px-4 py-4 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
       <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
         {busy ? busyLabel : label}
       </button>

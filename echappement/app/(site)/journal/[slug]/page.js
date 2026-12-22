@@ -32,21 +32,21 @@ async function Article({ params }) {
   return (
     <article>
       <header className="shell pb-12 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)]">
-        <nav aria-label="Breadcrumb" className="text-xs text-muted">
-          <Link href="/journal" className="link hover:text-ivory">
+        <nav aria-label="Breadcrumb" className="text-xs text-stone">
+          <Link href="/journal" className="link hover:text-ink">
             Journal
           </Link>
         </nav>
-        <p className="eyebrow mt-10 text-gold">
+        <p className="eyebrow mt-10 text-brass">
           {article.category} · {article.readingMinutes} min read
         </p>
         <h1 className="display display-lg mt-5 max-w-5xl text-balance">{article.title}</h1>
         <p className="lede mt-6 max-w-2xl">{article.excerpt}</p>
-        <p className="mt-8 text-xs text-muted">
+        <p className="mt-8 text-xs text-stone">
           By {article.author} · {formatDate(article.publishedAt)}
         </p>
       </header>
-      <div className="relative mx-auto aspect-[16/10] max-w-[104rem] bg-surface">
+      <div className="relative mx-auto aspect-[16/10] max-w-[104rem] tile">
         <Image src={article.coverImage} alt="" fill priority sizes="100vw" className="object-contain" />
       </div>
       <div className="shell py-20">
@@ -58,10 +58,10 @@ async function Article({ params }) {
         <aside className="border-t border-line">
           <Link href={`/journal/${next.slug}`} className="shell group flex flex-wrap items-end justify-between gap-6 py-16">
             <div>
-              <p className="eyebrow text-muted">Next in the journal</p>
-              <p className="display display-sm mt-4 max-w-2xl group-hover:text-gold-soft">{next.title}</p>
+              <p className="eyebrow text-stone">Next in the journal</p>
+              <p className="display display-sm mt-4 max-w-2xl group-hover:text-brass">{next.title}</p>
             </div>
-            <span className="eyebrow text-ivory-dim">Read →</span>
+            <span className="eyebrow text-ink-soft">Read →</span>
           </Link>
         </aside>
       )}

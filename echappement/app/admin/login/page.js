@@ -13,13 +13,13 @@ export default function AdminLoginPage() {
           <Wordmark />
         </Link>
         <h1 className="mt-14 font-display text-4xl">The atelier</h1>
-        <p className="mt-3 text-sm text-ivory-dim">Staff sign-in for the catalogue, orders and clients.</p>
+        <p className="mt-3 text-sm text-ink-soft">Staff sign-in for the catalogue, orders and clients.</p>
         <div className="mt-10">
           <Suspense fallback={<div className="h-64" />}>
             <AdminLoginForm />
           </Suspense>
         </div>
-        <p className="mt-10 text-xs leading-relaxed text-muted">Sessions expire after 30 days. Sign-in attempts are rate-limited and staff sign-ins are recorded in the activity log.</p>
+        <p className="mt-10 text-xs leading-relaxed text-stone">Sessions expire after 30 days. Sign-in attempts are rate-limited and staff sign-ins are recorded in the activity log.</p>
       </div>
     </main>
   );

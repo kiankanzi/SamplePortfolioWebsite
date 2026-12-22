@@ -22,7 +22,7 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
 
   return (
     <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
-      <div className="relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-square lg:aspect-[5/6]">
+      <div className="relative aspect-[4/5] overflow-hidden tile sm:aspect-square lg:aspect-[5/6]">
         {mode === "photo" &&
           images.map((img, i) => (
             <Image
@@ -37,7 +37,7 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
           ))}
         {mode === "3d" && (
           <>
-            {!ready && <p className="eyebrow absolute inset-0 grid place-items-center text-muted">Preparing the 3D model…</p>}
+            {!ready && <p className="absolute inset-0 grid place-items-center text-sm text-stone">Preparing the 3D model…</p>}
             <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
               <WatchStage
                 mode="product"
@@ -49,16 +49,16 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
                 onReady={() => setReady(true)}
               />
             </div>
-            <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs text-muted">Drag to turn · pinch or scroll to zoom</p>
+            <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs text-stone">Drag to turn · pinch or scroll to zoom</p>
           </>
         )}
         {webgl !== false && (
-          <div className="absolute right-3 top-3 flex border border-line bg-obsidian/80" role="group" aria-label="View">
+          <div className="absolute right-3 top-3 flex rounded-sm border border-line bg-paper/90 shadow-soft backdrop-blur-sm" role="group" aria-label="View">
             <button
               type="button"
               onClick={() => setMode("photo")}
               aria-pressed={mode === "photo"}
-              className={`flex h-10 items-center gap-2 px-3 text-xs ${mode === "photo" ? "text-ivory" : "text-muted hover:text-ivory"}`}
+              className={`flex h-10 items-center gap-2 px-3 text-xs ${mode === "photo" ? "text-ink" : "text-stone hover:text-ink"}`}
             >
               <ImageIcon className="size-3.5" aria-hidden /> Stills
             </button>
@@ -66,7 +66,7 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
               type="button"
               onClick={() => setMode("3d")}
               aria-pressed={mode === "3d"}
-              className={`flex h-10 items-center gap-2 border-l border-line px-3 text-xs ${mode === "3d" ? "text-gold" : "text-muted hover:text-ivory"}`}
+              className={`flex h-10 items-center gap-2 border-l border-line px-3 text-xs ${mode === "3d" ? "text-brass" : "text-stone hover:text-ink"}`}
             >
               <Box className="size-3.5" aria-hidden /> 3D
             </button>
@@ -82,7 +82,7 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
                 onClick={() => setIndex(i)}
                 aria-label={`Show image ${i + 1}: ${img.alt}`}
                 aria-current={i === index}
-                className={`relative block aspect-square w-full bg-surface transition-opacity ${i === index ? "outline outline-1 outline-gold" : "opacity-60 hover:opacity-100"}`}
+                className={`relative block aspect-square w-full tile transition-opacity ${i === index ? "outline outline-1 outline-brass" : "opacity-60 hover:opacity-100"}`}
               >
                 <Image src={img.url} alt="" fill sizes="120px" className="object-contain" />
               </button>

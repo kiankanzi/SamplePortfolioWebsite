@@ -7,11 +7,11 @@ export function Field({ label, name, as = "input", error, hint, className = "", 
     <div className={`field ${className}`}>
       <label htmlFor={id} className="field-label">
         {label}
-        {props.required ? "" : <span className="ml-2 normal-case tracking-normal text-graphite">optional</span>}
+        {props.required ? "" : <span className="ml-2 normal-case tracking-normal text-stone">optional</span>}
       </label>
       <Tag id={id} name={name} className={`input ${as === "textarea" ? "min-h-32 resize-y" : ""}`} aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...props} />
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-muted">
+        <p id={`${id}-hint`} className="text-xs text-stone">
           {hint}
         </p>
       )}
