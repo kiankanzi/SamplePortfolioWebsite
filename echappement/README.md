@@ -174,6 +174,31 @@ ratio drops when the frame rate does. Without WebGL, with reduced motion, or on 
 devices (data saver, slow connection, under 4 GB of memory), the homepage shows studio
 stills instead of the live model.
 
+### Motion
+
+- `styles/motion.css` holds every scroll reveal, page opening and route transition. They are CSS
+  (scroll timelines and View Transitions), so nothing listens to scroll. Browsers without a
+  feature, and visitors who ask for reduced motion, get the finished state.
+- The homepage film is `features/home/cinema.js`; its camera positions are in
+  `features/watch3d/cinema-shots.js`.
+- Links to watches, maisons, collections and articles use `components/ui/warm-link.js`, which
+  fetches the page on hover, focus or touch so the transition runs in one piece.
+
+### Complications and the design tool
+
+- `/complications`: the instruments are in `features/complications`; the calendar and moon
+  arithmetic is in `lib/horology.js` (`node scripts/test-horology.mjs`).
+- `/design`: options, link format and matching are in `features/design/design.js`
+  (`node scripts/test-design.mjs`). Shared links store positions in the option lists, so add new
+  options at the **end** of a list. Designs are saved in the visitor's browser, and "Send to an
+  advisor" arrives in **Atelier → Messages**.
+
+### Service pages
+
+`/care`, `/shipping`, `/faq`, `/privacy` and `/terms` describe this demonstration. Have the last
+two reviewed by a lawyer before trading for real, and update the privacy page whenever the code
+starts to store something new.
+
 ### Product images
 
 The studio renders in `public/products` and `public/editorial` are made from the same
@@ -183,9 +208,14 @@ procedural models. To re-render them, start the dev server and run:
 node scripts/render-products.mjs --base=http://localhost:3000            # all four views for every watch
 node scripts/render-products.mjs --only=rolex-submariner-date-126610ln --force
 node scripts/render-products.mjs --angles=none --editorial               # journal covers and posters only
+node scripts/render-products.mjs --angles=none --designs                 # starting points of the design tool
+node scripts/render-plates.mjs --base=http://localhost:3000 --only=maisons --force   # close-ups behind page titles
 ```
 
-In production, `/studio` returns 404 unless `RENDER_STUDIO=1`.
+The close-ups are described in `features/watch3d/plates.js`. A maison or collection without one
+gets a plain opening, so nothing breaks when you add one in the admin.
+
+In production, `/studio` returns 404 unless `RENDER_STUDIO=1` is set for both the build and the server.
 
 ### Shop
 

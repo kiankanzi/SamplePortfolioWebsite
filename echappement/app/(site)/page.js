@@ -10,11 +10,14 @@ async function getHouseWatch(slug) {
   return watch ? { ...watch, caption: dialCaption(watch) } : null;
 }
 
+// Mid-sentence wording that keeps names such as Oystersteel and Cyclops capitalised.
+const inline = (s) => (/^(Oyster|Rolesor|Everose)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+
 function featureChapters(w) {
   return [
     {
       title: "A face built to be read",
-      text: `A ${w.dialColor.toLowerCase()} dial under ${w.crystal.toLowerCase()}. Every marker and hand is shaped so the time can be read at a glance, in any light.`,
+      text: `A ${inline(w.dialColor)} dial under ${inline(w.crystal)}. Every marker and hand is shaped so the time can be read at a glance, in any light.`,
       facts: [
         ["Dial", w.dialColor],
         ["Crystal", w.crystal],
@@ -22,7 +25,7 @@ function featureChapters(w) {
     },
     {
       title: "The case, in profile",
-      text: `${formatMm(w.caseDiameterMm)} of ${w.caseMaterial.toLowerCase()}. Turn the watch on its side and the proportions show: the line of the lugs, the height of the bezel, the guard around the crown.`,
+      text: `${formatMm(w.caseDiameterMm)} of ${inline(w.caseMaterial)}. Turn the watch on its side and the proportions show: the line of the lugs, the height of the bezel, the guard around the crown.`,
       facts: [
         ["Diameter", formatMm(w.caseDiameterMm)],
         ["Thickness", formatMm(w.caseThicknessMm)],

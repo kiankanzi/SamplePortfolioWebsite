@@ -6,6 +6,27 @@
   state, never for large fills. Type pairs a high-contrast Bodoni for display with a quiet
   grotesk for reading and data.
 */
+/*
+  Shown for the moment before the web fonts arrive. Each is a font the visitor already has
+  (Windows and Apple, Linux, Android), given the height and average width of the real one.
+*/
+@font-face {
+  font-family: "Display Standin";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Noto Serif"), local("NotoSerif");
+  size-adjust: 110.5%;
+  ascent-override: 101.8%;
+  descent-override: 36.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Text Standin";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
+  size-adjust: 101.6%;
+  ascent-override: 98.5%;
+  descent-override: 29.8%;
+  line-gap-override: 0%;
+}
+
 @theme {
   --color-obsidian: #101010;
   --color-ink: #0a0a0a;

@@ -9,6 +9,7 @@ import { plateSrc } from "@/features/watch3d/plates";
 import { MOVEMENT_LABELS, formatDate, formatMm, formatPowerReserve, formatPrice, formatWaterResistance } from "@/lib/format";
 import { CollectionGallery } from "./collection-gallery";
 import { MaisonLedger } from "./maison-ledger";
+import { WarmLink } from "@/components/ui/warm-link";
 
 function More({ href, children }) {
   return (
@@ -201,11 +202,11 @@ export function Comparison({ comparison }) {
                 <td className="w-[17%]" />
                 {list.map((p) => (
                   <th key={p.id} scope="col" className="pb-10 pr-8 align-bottom font-normal">
-                    <Link href={`/watches/${p.slug}`} className="group block">
+                    <WarmLink href={`/watches/${p.slug}`} className="group block">
                       <ToScale diameter={p.caseDiameterMm} thickness={p.caseThicknessMm ?? 10} shape={p.appearance?.shape} />
                       <span className="mt-8 block text-xs text-muted">{p.brand.name}</span>
                       <span className="mt-1.5 block font-display text-xl leading-tight transition-colors duration-300 group-hover:text-gold-soft lg:text-2xl">{p.name}</span>
-                    </Link>
+                    </WarmLink>
                   </th>
                 ))}
               </tr>
@@ -238,17 +239,17 @@ export function Journal({ articles }) {
     <section aria-labelledby="journal" className="shell py-28 lg:py-48">
       <Head id="journal" title="Notes from the bench" more={<More href="/journal">Read the journal</More>} />
       <div className="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-16">
-        <Link href={`/journal/${lead.slug}`} className="group block lg:col-span-7">
+        <WarmLink href={`/journal/${lead.slug}`} className="group block lg:col-span-7">
           <span className="sd-unveil relative block aspect-[16/11] overflow-hidden bg-surface">
             <Image src={lead.coverImage} alt="" fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-lux)] group-hover:scale-[1.03]" />
           </span>
           <h3 className="display display-sm mt-7 max-w-[24ch] text-balance transition-colors duration-300 group-hover:text-gold-soft">{lead.title}</h3>
           <span className="mt-4 block max-w-xl text-ivory-dim">{lead.excerpt}</span>
-        </Link>
+        </WarmLink>
         <ul className="lg:col-span-5">
           {rest.slice(0, 4).map((a) => (
             <li key={a.id} className="border-t border-line last:border-b">
-              <Link href={`/journal/${a.slug}`} className="group grid grid-cols-[1fr_6.5rem] items-center gap-6 py-6">
+              <WarmLink href={`/journal/${a.slug}`} className="group grid grid-cols-[1fr_6.5rem] items-center gap-6 py-6">
                 <span>
                   <span className="block text-xs text-muted">
                     {a.category}, {formatDate(a.publishedAt)}
@@ -258,7 +259,7 @@ export function Journal({ articles }) {
                 <span className="relative block aspect-square overflow-hidden bg-surface">
                   <Image src={a.coverImage} alt="" fill sizes="110px" className="object-cover" />
                 </span>
-              </Link>
+              </WarmLink>
             </li>
           ))}
         </ul>

@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { formatPrice, AVAILABILITY_LABELS, formatMm } from "@/lib/format";
 import { WishlistButton } from "./wishlist-button";
 import { CompareToggle } from "./compare-toggle";
-import { SharedWatch } from "@/components/motion/page-transition";
+import { SharedWatch } from "@/components/motion/shared-watch";
+import { WarmLink } from "@/components/ui/warm-link";
 
 /*
   The catalogue card: a still render on graphite, the maison as a small label, the model in
@@ -52,9 +52,9 @@ export function ProductCard({ product, priority = false, shared = true, sizes = 
         <div className="min-w-0">
           <p className="eyebrow text-muted">{product.brand.name}</p>
           <h3 className="mt-2 font-display text-xl leading-tight text-ivory [font-variation-settings:'opsz'_36]">
-            <Link href={`/watches/${product.slug}`} className="after:absolute after:inset-0 after:content-['']">
+            <WarmLink href={`/watches/${product.slug}`} className="after:absolute after:inset-0 after:content-['']">
               {product.name}
-            </Link>
+            </WarmLink>
           </h3>
           <p className="num mt-1.5 text-xs text-muted">
             Ref. {product.reference} · {formatMm(product.caseDiameterMm)}

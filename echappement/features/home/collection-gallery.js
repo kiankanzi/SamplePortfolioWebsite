@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { WarmLink } from "@/components/ui/warm-link";
 
 /*
   Collections pass sideways while the page is scrolled down. CSS does the moving (.travel in
@@ -33,7 +33,7 @@ export function CollectionGallery({ title, collections }) {
           <ul ref={strip} onFocus={onFocus} className="travel-strip flex w-max gap-4 px-[var(--gutter)] lg:gap-6">
             {collections.map((c) => (
               <li key={c.slug} className="w-[74vw] max-w-[24rem] shrink-0 snap-start lg:w-[min(48svh,32vw)] lg:max-w-none">
-                <Link href={`/collections/${c.slug}`} className="group block">
+                <WarmLink href={`/collections/${c.slug}`} className="group block">
                   <span className="relative block aspect-[4/5] overflow-hidden bg-ink">
                     {c.image && <Image src={c.image} alt="" fill sizes="(min-width: 1024px) 62vw, 130vw" className="object-cover object-[80%_50%] transition-transform duration-[1.4s] ease-[var(--ease-lux)] group-hover:scale-[1.04]" />}
                   </span>
@@ -41,7 +41,7 @@ export function CollectionGallery({ title, collections }) {
                     <span className="font-display text-2xl leading-tight transition-colors duration-300 group-hover:text-gold-soft lg:text-3xl">{c.name}</span>
                     <span className="num text-sm text-muted">{c.count}</span>
                   </span>
-                </Link>
+                </WarmLink>
               </li>
             ))}
           </ul>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { WarmLink } from "@/components/ui/warm-link";
 
 /*
   Twelve names and one picture. The picture follows the name under the pointer or the
@@ -21,7 +21,7 @@ export function MaisonLedger({ maisons }) {
       <ul className="border-b border-line lg:col-span-7">
         {maisons.map((m, i) => (
           <li key={m.slug} className="border-t border-line">
-            <Link
+            <WarmLink
               href={`/brands/${m.slug}`}
               onPointerEnter={(e) => e.pointerType === "mouse" && show(i)}
               onFocus={() => show(i)}
@@ -31,7 +31,7 @@ export function MaisonLedger({ maisons }) {
               <span className="shrink-0 text-right text-xs text-muted sm:text-sm">
                 {m.city ?? m.country}, <span className="num">{m.founded}</span>
               </span>
-            </Link>
+            </WarmLink>
           </li>
         ))}
       </ul>

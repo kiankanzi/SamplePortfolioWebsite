@@ -3,7 +3,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
 import { Download, Link2, Shuffle, Trash2, Undo2 } from "lucide-react";
 import { Field, FormError } from "@/components/ui/form";
 import { Words } from "@/components/motion/words";
@@ -12,8 +11,9 @@ import { useInView } from "@/hooks/use-in-view";
 import { useWebGL } from "@/hooks/use-webgl";
 import { postJson } from "@/lib/client-fetch";
 import { formatPrice } from "@/lib/format";
-import { OPTIONS, STARTS, decode, describe, distance, encode, hasBezel, hasInsert, hasStrapTone, optionOf, surprise, toAppearance, widthMm } from "./design";
+import { OPTIONS, STARTS, decode, describe, distance, encode, hasBezel, hasInsert, hasStrapTone, optionOf, startSrc, surprise, toAppearance, widthMm } from "./design";
 import { removeDraft, saveDraft, useDrafts } from "./drafts";
+import { WarmLink } from "@/components/ui/warm-link";
 
 const WatchStage = dynamic(() => import("@/features/watch3d/watch-stage").then((m) => m.WatchStage), { ssr: false, loading: () => null });
 
@@ -126,7 +126,7 @@ export function Designer() {
     <>
       <section ref={box} aria-label="Design tool" className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,34rem)]">
         {/* The watch */}
-        <div className="sticky top-0 z-10 h-[52svh] bg-obsidian pt-[var(--header-h)] lg:z-0 lg:h-[100svh] lg:pt-[calc(var(--header-h)/2)]">
+        <div className="sticky top-0 z-10 h-[52svh] bg-obsidian pt-[var(--header-h)] lg:z-0  lg:h-[100svh]">
           <div className="relative h-full">
             {mounted && webgl && (
               <WatchStage
@@ -169,7 +169,7 @@ export function Designer() {
         </div>
 
         {/* The choices */}
-        <div className="relative border-line px-[var(--gutter)] pb-16 pt-8 lg:min-h-[100svh] lg:border-l lg:px-10 lg:pt-[calc(var(--header-h)+2.5rem)] xl:px-14">
+        <div className="relative px-[var(--gutter)] pb-16 pt-8 lg:min-h-[100svh] lg:before:absolute lg:before:bottom-0 lg:before:left-0 lg:before:top-[calc(var(--header-h)+1rem)] lg:before:w-px lg:before:bg-line lg:px-10 lg:pt-[calc(var(--header-h)+2.5rem)] xl:px-14">
           <p className="eyebrow text-gold">The drawing board</p>
           <h1 className="display display-md mt-4">
             <Words text="Design your own watch" />
@@ -191,8 +191,11 @@ export function Designer() {
                       }}
                       className="group flex h-full w-full items-start gap-4 py-5 pr-4 text-left sm:px-4"
                     >
-                      <Swatch hex={optionOf(s.design, "dial").hex} ring={optionOf(s.design, "metal").hex} on={encode(s.design) === encode(design)} />
-                      <span>
+                      <span className="relative block h-20 w-16 shrink-0 bg-surface">
+                        <Image src={startSrc(s.key)} alt="" fill sizes="96px" className="object-contain" />
+                        <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-gold transition-transform duration-500 ease-[var(--ease-lux)] ${encode(s.design) === encode(design) ? "scale-x-100" : "scale-x-0"}`} />
+                      </span>
+                      <span className="pt-1">
                         <span className="block font-display text-xl leading-tight group-hover:text-gold-soft">{s.name}</span>
                         <span className="mt-1.5 block text-xs leading-relaxed text-muted">{s.note}</span>
                       </span>
@@ -304,12 +307,12 @@ function Tabs({ tab, onChange }) {
   );
 }
 
-function Swatch({ hex, hex2, ring, on }) {
+function Swatch({ hex, hex2, on }) {
   return (
     <span
       aria-hidden
       className={`block size-8 shrink-0 rounded-full border outline outline-offset-[3px] transition-[outline-color] duration-200 ${on ? "outline-gold" : "outline-transparent"}`}
-      style={{ borderColor: ring ?? "rgb(237 233 223 / 0.22)", borderWidth: ring ? 3 : 1, background: hex2 ? `linear-gradient(135deg, ${hex} 50%, ${hex2} 50%)` : (hex ?? "conic-gradient(#ede9df 0 50%, #858585 0)") }}
+      style={{ borderColor: "rgb(237 233 223 / 0.22)", background: hex2 ? `linear-gradient(135deg, ${hex} 50%, ${hex2} 50%)` : (hex ?? "conic-gradient(#ede9df 0 50%, #858585 0)") }}
     />
   );
 }
@@ -387,14 +390,14 @@ function Matches({ design }) {
             ? [0, 1, 2, 3].map((i) => <li key={i} className="skeleton aspect-[4/5]" />)
             : closest.map((w) => (
                 <li key={w.slug} className="animate-fade-up">
-                  <Link href={`/watches/${w.slug}`} className="group block">
+                  <WarmLink href={`/watches/${w.slug}`} className="group block">
                     <span className="relative block aspect-[4/5] bg-surface">
                       <Image src={w.mainImage} alt="" fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-contain" />
                     </span>
                     <span className="mt-4 block text-xs text-muted">{w.brand}</span>
                     <span className="mt-1 block font-display text-xl leading-tight group-hover:text-gold-soft">{w.name}</span>
                     <span className="num mt-1.5 block text-xs text-ivory-dim">{formatPrice(w.priceCents, w.currency)}</span>
-                  </Link>
+                  </WarmLink>
                 </li>
               ))}
         </ul>

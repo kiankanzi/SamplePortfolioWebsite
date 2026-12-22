@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Heart, Search, ShoppingBag, User, X } from "lucide-react";
 import { Wordmark } from "@/components/brand/escape-wheel";
 import { useShopState } from "@/features/shop/shop-provider";
+import { WarmLink } from "@/components/ui/warm-link";
 
 // `from` hides an entry on windows too narrow for it; those pages stay in the footer and menu.
 const PRIMARY = [
@@ -237,10 +238,10 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
           <ul className="space-y-3">
             {categories.map((c) => (
               <li key={c.slug}>
-                <Link href={`/collections/${c.slug}`} onClick={onClose} className="group flex items-baseline justify-between gap-4 text-ivory-dim transition-colors hover:text-ivory">
+                <WarmLink href={`/collections/${c.slug}`} onClick={onClose} className="group flex items-baseline justify-between gap-4 text-ivory-dim transition-colors hover:text-ivory">
                   <span className="font-display text-xl [font-variation-settings:'opsz'_36]">{c.name}</span>
                   <span className="num text-xs text-muted">{c.count}</span>
-                </Link>
+                </WarmLink>
               </li>
             ))}
           </ul>
@@ -250,9 +251,9 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
           <ul className="grid grid-cols-2 gap-x-10 gap-y-3">
             {brands.map((b) => (
               <li key={b.slug}>
-                <Link href={`/brands/${b.slug}`} onClick={onClose} className="link text-[0.95rem] text-ivory-dim transition-colors hover:text-ivory">
+                <WarmLink href={`/brands/${b.slug}`} onClick={onClose} className="link text-[0.95rem] text-ivory-dim transition-colors hover:text-ivory">
                   {b.name}
-                </Link>
+                </WarmLink>
               </li>
             ))}
           </ul>
@@ -261,7 +262,7 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
           </Link>
         </div>
         {signature ? (
-          <Link href={`/watches/${signature.slug}`} onClick={onClose} className="group col-span-4 grid grid-cols-[1fr_auto] items-end gap-6 border-l border-line pl-10">
+          <WarmLink href={`/watches/${signature.slug}`} onClick={onClose} className="group col-span-4 grid grid-cols-[1fr_auto] items-end gap-6 border-l border-line pl-10">
             <div>
               <p className="eyebrow mb-3 text-muted">In the window</p>
               <p className="font-display text-2xl leading-tight [font-variation-settings:'opsz'_48]">{signature.name}</p>
@@ -270,7 +271,7 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
               </span>
             </div>
             <Image src={signature.mainImage} alt="" width={180} height={225} className="h-auto w-[9rem] transition-transform duration-700 group-hover:scale-[1.03]" sizes="160px" />
-          </Link>
+          </WarmLink>
         ) : null}
       </div>
     </div>
@@ -382,7 +383,7 @@ function MobileMenu({ open, brands, onClose, pathname }) {
         <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-ivory-dim">
           {brands.map((b) => (
             <li key={b.slug}>
-              <Link href={`/brands/${b.slug}`} onClick={onClose}>{b.name}</Link>
+              <WarmLink href={`/brands/${b.slug}`} onClick={onClose}>{b.name}</WarmLink>
             </li>
           ))}
         </ul>

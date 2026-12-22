@@ -12,12 +12,3 @@ export function PageTransition({ children }) {
     </ViewTransition>
   );
 }
-
-// The same watch on two pages: its picture travels from the card to the product page.
-export function SharedWatch({ slug, children }) {
-  return (
-    <ViewTransition name={`watch-${slug}`} share="watch-morph" default="none">
-      {children}
-    </ViewTransition>
-  );
-}

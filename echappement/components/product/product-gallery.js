@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Box, Image as ImageIcon } from "lucide-react";
 import { useWebGL } from "@/hooks/use-webgl";
-import { SharedWatch } from "@/components/motion/page-transition";
+import { SharedWatch } from "@/components/motion/shared-watch";
 
 const WatchStage = dynamic(() => import("@/features/watch3d/watch-stage").then((m) => m.WatchStage), { ssr: false });
 

@@ -5,6 +5,7 @@ import { Words } from "@/components/motion/words";
 import { notFound } from "next/navigation";
 import { getArticle, getArticles } from "@/services/catalog";
 import { formatDate } from "@/lib/format";
+import { WarmLink } from "@/components/ui/warm-link";
 
 export async function generateStaticParams() {
   return (await getArticles()).map((a) => ({ slug: a.slug }));
@@ -59,13 +60,13 @@ async function Article({ params }) {
       </div>
       {next && next.slug !== slug && (
         <aside className="border-t border-line">
-          <Link href={`/journal/${next.slug}`} className="shell group flex flex-wrap items-end justify-between gap-6 py-16">
+          <WarmLink href={`/journal/${next.slug}`} className="shell group flex flex-wrap items-end justify-between gap-6 py-16">
             <div>
               <p className="eyebrow text-muted">Next in the journal</p>
               <p className="display display-sm mt-4 max-w-2xl group-hover:text-gold-soft">{next.title}</p>
             </div>
             <span className="eyebrow text-ivory-dim">Read →</span>
-          </Link>
+          </WarmLink>
         </aside>
       )}
     </article>

@@ -180,7 +180,7 @@ async function Related({ product }) {
 
 export default function ProductPage({ params }) {
   return (
-    <Suspense fallback={<div className="shell min-h-screen pt-[calc(var(--header-h)+3rem)]" />}>
+    <Suspense fallback={<div className="shell min-h-[110svh] pt-[calc(var(--header-h)+3rem)]" />}>
       <Product params={params} />
     </Suspense>
   );
