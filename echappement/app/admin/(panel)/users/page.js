@@ -29,11 +29,11 @@ export default async function UsersPage({ searchParams }) {
         }
       />
       <FilterBar>
-        <label className="grid gap-1 text-xs text-muted">
+        <label className="grid gap-1 text-xs text-stone">
           Search
           <input name="q" defaultValue={q} placeholder="Name or email" className={`${inputClass} w-64`} />
         </label>
-        <label className="grid gap-1 text-xs text-muted">
+        <label className="grid gap-1 text-xs text-stone">
           Role
           <select name="role" defaultValue={role} className={selectClass}>
             <option value="">Any role</option>
@@ -60,10 +60,10 @@ export default async function UsersPage({ searchParams }) {
           </thead>
           <tbody>
             {data.rows.map((u) => (
-              <tr key={u.id} className="hover:bg-surface">
+              <tr key={u.id} className="hover:bg-linen">
                 <Td>
                   <span className="block">{u.name}</span>
-                  <span className="text-xs text-muted">
+                  <span className="text-xs text-stone">
                     {u.email}
                     {u.isDemo && " · demo"}
                   </span>
@@ -75,8 +75,8 @@ export default async function UsersPage({ searchParams }) {
                   <StatusBadge value={u.status} />
                 </Td>
                 <Td className="num">{u._count.orders}</Td>
-                <Td className="whitespace-nowrap text-xs text-ivory-dim">{formatDate(u.createdAt)}</Td>
-                <Td className="whitespace-nowrap text-xs text-ivory-dim">{u.lastLoginAt ? formatDate(u.lastLoginAt) : "—"}</Td>
+                <Td className="whitespace-nowrap text-xs text-ink-soft">{formatDate(u.createdAt)}</Td>
+                <Td className="whitespace-nowrap text-xs text-ink-soft">{u.lastLoginAt ? formatDate(u.lastLoginAt) : "—"}</Td>
                 {canWrite && (
                   <Td className="text-right">
                     <UserControls user={{ id: u.id, name: u.name, role: u.role, status: u.status }} self={u.id === me.id} />

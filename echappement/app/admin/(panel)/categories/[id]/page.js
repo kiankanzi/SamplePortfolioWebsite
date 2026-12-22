@@ -15,8 +15,8 @@ export default async function CategoryEditPage({ params }) {
   if (id !== "new" && !category) notFound();
   return (
     <>
-      <p className="mb-6 text-xs text-muted">
-        <Link href="/admin/categories" className="link hover:text-ivory">
+      <p className="mb-6 text-xs text-stone">
+        <Link href="/admin/categories" className="link hover:text-ink">
           Categories
         </Link>
       </p>

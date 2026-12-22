@@ -22,7 +22,7 @@ export default async function AnatomyPage() {
   return (
     <>
       <header className="shell pb-12 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)]">
-        <p className="eyebrow text-gold">Anatomy</p>
+        <p className="eyebrow text-stone">Anatomy</p>
         <h1 className="display display-xl mt-5 max-w-6xl text-balance">Eleven parts, one heartbeat</h1>
         <p className="lede mt-8 max-w-2xl">
           A mechanical watch is a small machine that stores energy and lets it go at a perfectly even pace. Open it below, front
@@ -46,18 +46,18 @@ export default async function AnatomyPage() {
       <section className="shell py-24 lg:py-32" aria-labelledby="energy">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="eyebrow text-muted">How it works</p>
-            <h2 id="energy" className="display display-md mt-5">
+            <p className="eyebrow text-stone">How it works</p>
+            <h2 id="energy" className="display display-md mt-4">
               The path of energy
             </h2>
           </div>
           <ol className="lg:col-span-7 lg:col-start-6">
             {ENERGY.map(([title, text], i) => (
               <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-line py-8 last:border-b">
-                <span className="num font-display text-2xl text-gold">{i + 1}</span>
+                <span className="num font-display text-2xl font-light text-brass">{i + 1}</span>
                 <div>
                   <h3 className="display display-sm">{title}</h3>
-                  <p className="mt-3 text-ivory-dim">{text}</p>
+                  <p className="mt-3 text-ink-soft">{text}</p>
                 </div>
               </li>
             ))}
@@ -65,9 +65,9 @@ export default async function AnatomyPage() {
         </div>
       </section>
 
-      <section className="border-t border-line bg-ink py-24 lg:py-32" aria-labelledby="glossary">
+      <section className="border-t border-line bg-linen py-24 lg:py-32" aria-labelledby="glossary">
         <div className="shell">
-          <p className="eyebrow text-muted">Glossary</p>
+          <p className="eyebrow text-stone">Glossary</p>
           <h2 id="glossary" className="display display-md mt-5">
             The components
           </h2>
@@ -75,12 +75,12 @@ export default async function AnatomyPage() {
             {PARTS.map((p, i) => (
               <div key={p.key} id={p.key} className="scroll-mt-28 border-t border-line py-8">
                 <dt className="flex items-baseline gap-4">
-                  <span className="num eyebrow text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="num eyebrow text-stone">{String(i + 1).padStart(2, "0")}</span>
                   <span className="display display-sm">{p.name}</span>
                 </dt>
                 <dd className="mt-3 pl-10">
-                  <p className="text-sm text-gold-soft">{p.material}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-ivory-dim">{p.description}</p>
+                  <p className="text-sm text-brass">{p.material}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-soft">{p.description}</p>
                 </dd>
               </div>
             ))}

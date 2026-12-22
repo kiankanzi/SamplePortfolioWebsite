@@ -64,7 +64,7 @@ export function ScrollFeature({ watch, chapters, stills }) {
   return (
     <section ref={section} aria-labelledby="feature-title" className="relative h-[340svh] border-t border-line lg:h-[420svh]">
       <div className="sticky top-0 grid h-[100svh] grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-12 lg:grid-rows-1">
-        <div className="relative lg:order-2 lg:col-span-7">
+        <div className="tile relative lg:order-2 lg:col-span-7">
           {stills.map((still, i) => (
             <Image
               key={still.src}
@@ -72,7 +72,7 @@ export function ScrollFeature({ watch, chapters, stills }) {
               alt={i === chapter ? still.alt : ""}
               fill
               sizes="(min-width: 1024px) 58vw, 100vw"
-              className={`object-contain p-6 pt-[calc(var(--header-h)+0.5rem)] ${reduced ? "" : "transition-opacity duration-700"} ${
+              className={`object-contain object-bottom px-6 pt-[calc(var(--header-h)+0.5rem)] ${reduced ? "" : "transition-opacity duration-700"} ${
                 (live && ready) || i !== chapter ? "opacity-0" : "opacity-100"
               }`}
             />
@@ -92,9 +92,9 @@ export function ScrollFeature({ watch, chapters, stills }) {
           )}
         </div>
 
-        <div className="relative z-10 flex flex-col justify-end border-t border-line bg-obsidian/90 px-[var(--gutter)] pb-8 pt-6 lg:order-1 lg:col-span-5 lg:justify-center lg:border-t-0 lg:bg-transparent lg:pl-[max(var(--gutter),calc((100vw-104rem)/2+var(--gutter)))] lg:pr-10">
-          <p className="eyebrow text-gold">
-            {watch.brand.name} · {watch.name}
+        <div className="relative z-10 flex flex-col justify-end border-t border-line bg-paper px-[var(--gutter)] pb-8 pt-6 lg:order-1 lg:col-span-5 lg:justify-center lg:border-t-0 lg:bg-transparent lg:pl-[max(var(--gutter),calc((100vw-104rem)/2+var(--gutter)))] lg:pr-10">
+          <p className="eyebrow text-stone">
+            {watch.brand.name} {watch.name}
           </p>
           <h2 id="feature-title" className="sr-only">
             The {watch.name}, chapter by chapter
@@ -108,16 +108,16 @@ export function ScrollFeature({ watch, chapters, stills }) {
                   i === chapter ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
                 }`}
               >
-                <p className="num text-xs text-muted">
-                  {String(i + 1).padStart(2, "0")} / {String(chapters.length).padStart(2, "0")}
+                <p className="num text-sm text-stone">
+                  {i + 1} of {chapters.length}
                 </p>
                 <p className="display display-md mt-3 text-balance">{c.title}</p>
-                <p className="mt-4 max-w-md text-sm text-ivory-dim sm:text-base">{c.text}</p>
+                <p className="mt-4 max-w-md text-sm text-ink-soft sm:text-base">{c.text}</p>
                 {c.facts && (
                   <dl className="mt-6 grid max-w-md grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-sm">
                     {c.facts.map(([k, v]) => (
                       <div key={k}>
-                        <dt className="text-xs text-muted">{k}</dt>
+                        <dt className="text-xs text-stone">{k}</dt>
                         <dd className="mt-1">{v}</dd>
                       </div>
                     ))}
@@ -132,7 +132,7 @@ export function ScrollFeature({ watch, chapters, stills }) {
             ))}
           </ol>
           <div className="mt-8 h-px w-full max-w-md bg-line" aria-hidden>
-            <div ref={bar} className="h-px origin-left scale-x-0 bg-gold" />
+            <div ref={bar} className="h-px origin-left scale-x-0 bg-brass" />
           </div>
         </div>
       </div>

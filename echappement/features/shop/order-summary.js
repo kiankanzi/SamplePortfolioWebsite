@@ -8,21 +8,21 @@ export function OrderSummary({ totals, currency = "USD", children }) {
     ...(totals.taxCents ? [["Tax", formatPriceExact(totals.taxCents, currency)]] : []),
   ];
   return (
-    <div className="border border-line p-6 sm:p-8">
-      <h2 className="eyebrow text-muted">Summary</h2>
+    <div className="rounded-sm border border-line bg-field p-6 shadow-soft sm:p-8">
+      <h2 className="font-display text-xl font-medium">Order summary</h2>
       <dl className="mt-6 grid gap-3 text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-6">
-            <dt className="text-ivory-dim">{k}</dt>
+            <dt className="text-ink-soft">{k}</dt>
             <dd className="num">{v}</dd>
           </div>
         ))}
         <div className="mt-3 flex items-baseline justify-between gap-6 border-t border-line pt-5">
           <dt>Total</dt>
-          <dd className="num font-display text-2xl">{formatPriceExact(totals.totalCents, currency)}</dd>
+          <dd className="num font-display text-2xl font-medium">{formatPriceExact(totals.totalCents, currency)}</dd>
         </div>
       </dl>
-      <p className="mt-4 text-xs text-muted">Demonstration prices. No payment is taken online.</p>
+      <p className="mt-4 text-sm text-stone">Demonstration prices. No payment is taken online.</p>
       {children}
     </div>
   );

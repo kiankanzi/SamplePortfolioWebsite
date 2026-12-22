@@ -12,31 +12,31 @@ export default async function ContactPage() {
   return (
     <div className="shell grid gap-16 pb-28 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)] lg:grid-cols-12">
       <div className="lg:col-span-5">
-        <p className="eyebrow text-gold">Concierge</p>
+        <p className="eyebrow text-stone">Concierge</p>
         <h1 className="display display-lg mt-5">Speak to an advisor</h1>
         <p className="lede mt-6 max-w-md">About a reference, an order, sizing, or a visit to the salon. Every message is answered by a person.</p>
         <dl className="mt-14 grid gap-8 text-sm">
           <div>
-            <dt className="eyebrow text-muted">Salon</dt>
-            <dd className="mt-2 whitespace-pre-line text-ivory-dim">{s.address}</dd>
+            <dt className="eyebrow text-stone">Salon</dt>
+            <dd className="mt-2 whitespace-pre-line text-ink-soft">{s.address}</dd>
           </div>
           <div>
-            <dt className="eyebrow text-muted">Hours</dt>
-            <dd className="mt-2 text-ivory-dim">{s.hours}</dd>
+            <dt className="eyebrow text-stone">Hours</dt>
+            <dd className="mt-2 text-ink-soft">{s.hours}</dd>
           </div>
           <div>
-            <dt className="eyebrow text-muted">Email</dt>
+            <dt className="eyebrow text-stone">Email</dt>
             <dd className="mt-2">
-              <a href={`mailto:${s.contactEmail}`} className="link-static link text-ivory-dim hover:text-ivory">
+              <a href={`mailto:${s.contactEmail}`} className="link-static link text-ink-soft hover:text-ink">
                 {s.contactEmail}
               </a>
             </dd>
           </div>
           {s.contactPhone && (
             <div>
-              <dt className="eyebrow text-muted">Telephone</dt>
+              <dt className="eyebrow text-stone">Telephone</dt>
               <dd className="mt-2">
-                <a href={`tel:${s.contactPhone.replace(/\s+/g, "")}`} className="link-static link num text-ivory-dim hover:text-ivory">
+                <a href={`tel:${s.contactPhone.replace(/\s+/g, "")}`} className="link-static link num text-ink-soft hover:text-ink">
                   {s.contactPhone}
                 </a>
               </dd>

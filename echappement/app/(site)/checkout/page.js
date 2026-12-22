@@ -7,6 +7,7 @@ import { getSettings } from "@/services/settings";
 import { computeTotals } from "@/services/orders";
 import { CheckoutForm } from "@/features/shop/checkout-form";
 import { OrderSummary } from "@/features/shop/order-summary";
+import { EmptyState } from "@/components/ui/empty-state";
 import { formatPrice, formatPriceExact } from "@/lib/format";
 
 export const metadata = { title: "Checkout", robots: { index: false } };
@@ -17,15 +18,16 @@ async function Checkout() {
   const lines = cart.items.filter((l) => l.available);
   if (!lines.length || cart.items.some((l) => !l.available)) {
     return (
-      <div className="border-t border-line py-20">
-        <p className="display display-sm">{lines.length ? "Your bag needs a look first." : "Your bag is empty."}</p>
-        <p className="mt-4 max-w-md text-ivory-dim">
-          {lines.length ? "Some pieces are no longer available online. Remove them from your bag to continue." : "Add a watch to your bag to reserve it."}
-        </p>
-        <Link href={lines.length ? "/cart" : "/watches"} className="btn btn-primary mt-10">
-          {lines.length ? "Review your bag" : "Explore the watches"}
-        </Link>
-      </div>
+      <EmptyState
+        title={lines.length ? "Your bag needs a look first." : "Your bag is empty."}
+        actions={
+          <Link href={lines.length ? "/cart" : "/watches"} className="btn btn-primary">
+            {lines.length ? "Review your bag" : "Explore the watches"}
+          </Link>
+        }
+      >
+        {lines.length ? "Some pieces are no longer available online. Remove them from your bag to continue." : "Add a watch to your bag to reserve it."}
+      </EmptyState>
     );
   }
   const totals = computeTotals(cart.subtotalCents, settings);
@@ -39,20 +41,20 @@ async function Checkout() {
           <ul className="mb-8 grid gap-5">
             {lines.map(({ product: p, quantity, lineCents }) => (
               <li key={p.id} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4">
-                <span className="relative aspect-[4/5] bg-surface">
+                <span className="relative aspect-[4/5] tile">
                   {p.mainImage && <Image src={p.mainImage} alt="" fill sizes="72px" className="object-contain" />}
                 </span>
                 <span className="min-w-0">
-                  <span className="eyebrow block text-muted">{p.brand.name}</span>
-                  <span className="mt-1 block truncate font-display text-lg">{p.name}</span>
-                  <span className="text-xs text-muted">Qty {quantity}</span>
+                  <span className="block text-sm text-stone">{p.brand.name}</span>
+                  <span className="mt-0.5 block truncate font-display text-lg font-medium">{p.name}</span>
+                  <span className="text-sm text-stone">Qty {quantity}</span>
                 </span>
                 <span className="num text-sm">{formatPrice(lineCents, p.currency)}</span>
               </li>
             ))}
           </ul>
           <OrderSummary totals={totals} currency={settings.currency} />
-          <p className="mt-6 text-xs text-muted">Signed in as {user.email}</p>
+          <p className="mt-6 text-xs text-stone">Signed in as {user.email}</p>
         </div>
       </aside>
     </div>
@@ -62,8 +64,7 @@ async function Checkout() {
 export default function CheckoutPage() {
   return (
     <section className="shell pb-32 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)]">
-      <p className="eyebrow text-gold">Checkout</p>
-      <h1 className="display display-lg mt-5">Reserve your watch</h1>
+      <h1 className="display display-lg">Reserve your watch</h1>
       <div className="mt-14">
         <Suspense fallback={<div className="skeleton h-[40rem]" />}>
           <Checkout />

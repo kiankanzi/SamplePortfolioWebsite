@@ -80,11 +80,11 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-500 ease-[var(--ease-lux)] ${
           hidden && !panel ? "-translate-y-full" : "translate-y-0"
-        } ${solid ? "border-b border-line bg-obsidian/95" : "border-b border-transparent bg-transparent"}`}
+        } ${solid ? "border-b border-line bg-paper/90 backdrop-blur-md" : "border-b border-transparent bg-transparent"}`}
         onMouseLeave={scheduleClose}
       >
         {announcement && (
-          <p className="flex h-[var(--announce-h)] items-center justify-center border-b border-line bg-ink px-4 text-center text-[0.7rem] leading-snug tracking-[0.04em] text-ivory-dim sm:tracking-[0.06em]">
+          <p className="flex h-[var(--announce-h)] items-center justify-center border-b border-line bg-linen px-4 text-center text-[0.8125rem] leading-snug text-ink-soft">
             <span className="line-clamp-2 sm:truncate">{announcement}</span>
           </p>
         )}
@@ -96,7 +96,7 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
           <nav aria-label="Primary" className="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-9">
             <button
               type="button"
-              className={`eyebrow relative py-3 transition-colors hover:text-ivory ${panel === "watches" || pathname.startsWith("/watches") ? "text-ivory" : "text-ivory-dim"}`}
+              className={`eyebrow relative py-3 transition-colors hover:text-ink ${panel === "watches" || pathname.startsWith("/watches") ? "text-ink" : "text-ink-soft"}`}
               aria-expanded={panel === "watches"}
               aria-controls="watches-panel"
               onMouseEnter={openWatches}
@@ -112,11 +112,11 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
                   key={item.href}
                   href={item.href}
                   onMouseEnter={scheduleClose}
-                  className={`eyebrow relative py-3 transition-colors hover:text-ivory ${active ? "text-ivory" : "text-ivory-dim"}`}
+                  className={`eyebrow relative py-3 transition-colors hover:text-ink ${active ? "text-ink" : "text-ink-soft"}`}
                   aria-current={active ? "page" : undefined}
                 >
                   {item.label}
-                  {active ? <span aria-hidden className="absolute inset-x-0 -bottom-0.5 h-px bg-gold" /> : null}
+                  {active ? <span aria-hidden className="absolute inset-x-0 -bottom-0.5 h-px bg-brass" /> : null}
                 </Link>
               );
             })}
@@ -145,10 +145,10 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
               aria-controls="mobile-menu"
               onClick={() => setPanel((p) => (p === "menu" ? null : "menu"))}
             >
-              <span aria-hidden className="eyebrow hidden text-ivory-dim sm:inline">{panel === "menu" ? "Close" : "Menu"}</span>
+              <span aria-hidden className="eyebrow hidden text-ink-soft sm:inline">{panel === "menu" ? "Close" : "Menu"}</span>
               <span aria-hidden className="relative block h-3 w-6">
-                <span className={`absolute left-0 h-px w-6 bg-ivory transition-transform duration-500 ${panel === "menu" ? "top-1.5 rotate-45" : "top-0.5"}`} />
-                <span className={`absolute left-0 h-px bg-ivory transition-all duration-500 ${panel === "menu" ? "top-1.5 w-6 -rotate-45" : "top-2.5 w-4"}`} />
+                <span className={`absolute left-0 h-px w-6 bg-ink transition-transform duration-500 ${panel === "menu" ? "top-1.5 rotate-45" : "top-0.5"}`} />
+                <span className={`absolute left-0 h-px bg-ink transition-all duration-500 ${panel === "menu" ? "top-1.5 w-6 -rotate-45" : "top-2.5 w-4"}`} />
               </span>
             </button>
           </div>
@@ -172,7 +172,7 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
 
 function IconButton({ label, onClick, children }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="grid size-11 place-items-center text-ivory-dim transition-colors hover:text-ivory">
+    <button type="button" onClick={onClick} aria-label={label} className="grid size-11 place-items-center text-ink-soft transition-colors hover:text-ink">
       {children}
     </button>
   );
@@ -180,10 +180,10 @@ function IconButton({ label, onClick, children }) {
 
 function IconLink({ href, label, count, children }) {
   return (
-    <Link href={href} aria-label={count ? `${label}, ${count} item${count === 1 ? "" : "s"}` : label} className="relative grid size-11 place-items-center text-ivory-dim transition-colors hover:text-ivory">
+    <Link href={href} aria-label={count ? `${label}, ${count} item${count === 1 ? "" : "s"}` : label} className="relative grid size-11 place-items-center text-ink-soft transition-colors hover:text-ink">
       {children}
       {count ? (
-        <span className="num absolute right-1 top-1.5 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[0.625rem] font-semibold leading-4 text-obsidian">{count}</span>
+        <span className="num absolute right-1 top-1.5 grid min-w-4 place-items-center rounded-full bg-brass px-1 text-[0.625rem] font-semibold leading-4 text-paper">{count}</span>
       ) : null}
     </Link>
   );
@@ -194,7 +194,7 @@ function AccountLink() {
   return (
     <IconLink href={user ? "/account" : "/login"} label={user ? `Account, ${user.name}` : "Sign in"}>
       <User className="size-[1.15rem]" strokeWidth={1.4} />
-      {user ? <span aria-hidden className="absolute bottom-2 right-2.5 size-1 rounded-full bg-gold" /> : null}
+      {user ? <span aria-hidden className="absolute bottom-2 right-2.5 size-1 rounded-full bg-brass" /> : null}
     </IconLink>
   );
 }
@@ -222,45 +222,45 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
     <div
       id="watches-panel"
       onMouseEnter={onEnter}
-      className={`absolute inset-x-0 top-full hidden border-b border-line bg-obsidian transition-[opacity,visibility,transform] duration-500 ease-[var(--ease-lux)] lg:block ${
+      className={`absolute inset-x-0 top-full hidden border-b border-line bg-paper shadow-soft transition-[opacity,visibility,transform] duration-500 ease-[var(--ease-lux)] lg:block ${
         open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
       }`}
     >
       <div className="shell grid grid-cols-12 gap-10 py-12">
         <div className="col-span-3">
-          <p className="eyebrow mb-6 text-muted">Collections</p>
+          <p className="eyebrow mb-6 text-stone">Collections</p>
           <ul className="space-y-3">
             {categories.map((c) => (
               <li key={c.slug}>
-                <Link href={`/collections/${c.slug}`} onClick={onClose} className="group flex items-baseline justify-between gap-4 text-ivory-dim transition-colors hover:text-ivory">
-                  <span className="font-display text-xl [font-variation-settings:'opsz'_36]">{c.name}</span>
-                  <span className="num text-xs text-muted">{c.count}</span>
+                <Link href={`/collections/${c.slug}`} onClick={onClose} className="group flex items-baseline justify-between gap-4 text-ink-soft transition-colors hover:text-ink">
+                  <span className="font-display text-xl">{c.name}</span>
+                  <span className="num text-xs text-stone">{c.count}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </div>
         <div className="col-span-5">
-          <p className="eyebrow mb-6 text-muted">Maisons</p>
+          <p className="eyebrow mb-6 text-stone">Maisons</p>
           <ul className="grid grid-cols-2 gap-x-10 gap-y-3">
             {brands.map((b) => (
               <li key={b.slug}>
-                <Link href={`/brands/${b.slug}`} onClick={onClose} className="link text-[0.95rem] text-ivory-dim transition-colors hover:text-ivory">
+                <Link href={`/brands/${b.slug}`} onClick={onClose} className="link text-[0.95rem] text-ink-soft transition-colors hover:text-ink">
                   {b.name}
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/watches" onClick={onClose} className="eyebrow mt-10 inline-flex items-center gap-3 text-gold transition-colors hover:text-gold-soft">
+          <Link href="/watches" onClick={onClose} className="eyebrow mt-10 inline-flex items-center gap-3 text-brass transition-colors hover:text-brass">
             All watches <ArrowRight className="size-3.5" strokeWidth={1.5} />
           </Link>
         </div>
         {signature ? (
           <Link href={`/watches/${signature.slug}`} onClick={onClose} className="group col-span-4 grid grid-cols-[1fr_auto] items-end gap-6 border-l border-line pl-10">
             <div>
-              <p className="eyebrow mb-3 text-muted">In the window</p>
-              <p className="font-display text-2xl leading-tight [font-variation-settings:'opsz'_48]">{signature.name}</p>
-              <span className="eyebrow mt-5 inline-flex items-center gap-2 text-gold">
+              <p className="eyebrow mb-3 text-stone">In the window</p>
+              <p className="font-display text-2xl leading-tight">{signature.name}</p>
+              <span className="eyebrow mt-5 inline-flex items-center gap-2 text-brass">
                 Discover <ArrowRight className="size-3.5 transition-transform duration-500 group-hover:translate-x-1" strokeWidth={1.5} />
               </span>
             </div>
@@ -292,12 +292,12 @@ function SearchSheet({ open, onClose }) {
       aria-label="Search the boutique"
       className={`fixed inset-0 z-[60] transition-[opacity,visibility] duration-500 ${open ? "visible opacity-100" : "invisible opacity-0"}`}
     >
-      <button type="button" aria-label="Close search" tabIndex={-1} className="absolute inset-0 bg-ink/80" onClick={onClose} />
-      <div className={`relative border-b border-line bg-obsidian transition-transform duration-700 ease-[var(--ease-lux)] ${open ? "translate-y-0" : "-translate-y-full"}`}>
+      <button type="button" aria-label="Close search" tabIndex={-1} className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]" onClick={onClose} />
+      <div className={`relative border-b border-line bg-paper transition-transform duration-700 ease-[var(--ease-lux)] ${open ? "translate-y-0" : "-translate-y-full"}`}>
         <div className="shell py-8 sm:py-14">
           <div className="flex items-center justify-between">
-            <p className="eyebrow text-muted">Search</p>
-            <button type="button" onClick={onClose} className="-m-2 grid size-11 place-items-center text-ivory-dim hover:text-ivory" aria-label="Close search">
+            <p className="eyebrow text-stone">Search</p>
+            <button type="button" onClick={onClose} className="-m-2 grid size-11 place-items-center text-ink-soft hover:text-ink" aria-label="Close search">
               <X className="size-5" strokeWidth={1.4} />
             </button>
           </div>
@@ -307,23 +307,23 @@ function SearchSheet({ open, onClose }) {
               e.preventDefault();
               go(new FormData(e.currentTarget).get("q") || "");
             }}
-            className="mt-4 flex items-center gap-4 border-b border-line-strong focus-within:border-gold"
+            className="mt-4 flex items-center gap-4 border-b border-line-strong focus-within:border-brass"
           >
-            <Search className="size-6 shrink-0 text-muted" strokeWidth={1.2} />
+            <Search className="size-6 shrink-0 text-stone" strokeWidth={1.2} />
             <input
               ref={input}
               name="q"
               type="search"
               autoComplete="off"
               placeholder="Reference, maison, calibre…"
-              className="h-20 w-full bg-transparent font-display text-3xl outline-none placeholder:text-graphite sm:text-5xl [font-variation-settings:'opsz'_72]"
+              className="h-20 w-full bg-transparent font-display text-3xl font-light tracking-tight outline-none placeholder:text-hush sm:text-5xl"
               aria-label="Search watches"
             />
           </form>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <span className="eyebrow text-muted">Often searched</span>
+            <span className="eyebrow text-stone">Often searched</span>
             {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => go(s)} className="link text-sm text-ivory-dim hover:text-ivory">
+              <button key={s} type="button" onClick={() => go(s)} className="link text-sm text-ink-soft hover:text-ink">
                 {s}
               </button>
             ))}
@@ -349,7 +349,7 @@ function MobileMenu({ open, brands, onClose, pathname }) {
   return (
     <div
       id="mobile-menu"
-      className={`fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 overflow-y-auto bg-obsidian transition-[opacity,visibility] duration-500 lg:hidden ${open ? "visible opacity-100" : "invisible opacity-0"}`}
+      className={`fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 overflow-y-auto bg-paper transition-[opacity,visibility] duration-500 lg:hidden ${open ? "visible opacity-100" : "invisible opacity-0"}`}
       aria-hidden={!open}
       inert={!open}
     >
@@ -361,9 +361,8 @@ function MobileMenu({ open, brands, onClose, pathname }) {
               className="border-b border-line"
               style={{ transition: `opacity .6s ${0.04 * i + 0.1}s, transform .8s ${0.04 * i + 0.1}s var(--ease-lux)`, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(12px)" }}
             >
-              <Link href={l.href} onClick={onClose} className="flex items-baseline gap-5 py-4" aria-current={pathname === l.href ? "page" : undefined}>
-                <span className="num w-6 text-xs text-gold">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-display text-[2rem] leading-none [font-variation-settings:'opsz'_60]">{l.label}</span>
+              <Link href={l.href} onClick={onClose} className="flex items-baseline gap-5 py-4 transition-colors hover:text-brass" aria-current={pathname === l.href ? "page" : undefined}>
+                <span className="font-display text-[2rem] font-light leading-none tracking-tight">{l.label}</span>
               </Link>
             </li>
           ))}
@@ -372,8 +371,8 @@ function MobileMenu({ open, brands, onClose, pathname }) {
           <Link href="/account" onClick={onClose} className="btn btn-outline btn-sm">Account</Link>
           <Link href="/wishlist" onClick={onClose} className="btn btn-outline btn-sm">Wishlist</Link>
         </div>
-        <p className="eyebrow mb-4 mt-10 text-muted">Maisons</p>
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-ivory-dim">
+        <p className="eyebrow mb-4 mt-10 text-stone">Maisons</p>
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-ink-soft">
           {brands.map((b) => (
             <li key={b.slug}>
               <Link href={`/brands/${b.slug}`} onClick={onClose}>{b.name}</Link>

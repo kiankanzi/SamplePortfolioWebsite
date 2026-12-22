@@ -59,8 +59,8 @@ export default async function ProductEditPage({ params }) {
     : { ...BLANK, brandId: options.brands[0]?.id ?? "" };
   return (
     <>
-      <p className="mb-6 text-xs text-muted">
-        <Link href="/admin/products" className="link hover:text-ivory">
+      <p className="mb-6 text-xs text-stone">
+        <Link href="/admin/products" className="link hover:text-ink">
           Products
         </Link>
       </p>

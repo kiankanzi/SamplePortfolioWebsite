@@ -12,14 +12,14 @@ export function Toast() {
         <div
           key={toast.id}
           role={toast.tone === "error" ? "alert" : "status"}
-          className="pointer-events-auto flex max-w-md animate-fade-up items-start gap-4 border border-line-strong bg-surface px-5 py-4 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)]"
+          className="pointer-events-auto flex max-w-md animate-fade-up items-start gap-4 border border-line-strong bg-field px-5 py-4 shadow-float"
         >
           <span
             aria-hidden
-            className={`mt-2 size-1.5 shrink-0 rounded-full ${toast.tone === "error" ? "bg-danger" : toast.tone === "success" ? "bg-gold" : "bg-ivory-dim"}`}
+            className={`mt-2 size-1.5 shrink-0 rounded-full ${toast.tone === "error" ? "bg-danger" : toast.tone === "success" ? "bg-brass" : "bg-ink-soft"}`}
           />
-          <p className="text-sm leading-relaxed text-ivory">{toast.message}</p>
-          <button type="button" onClick={dismissToast} className="-m-1 p-1 text-muted transition-colors hover:text-ivory" aria-label="Dismiss">
+          <p className="text-sm leading-relaxed text-ink">{toast.message}</p>
+          <button type="button" onClick={dismissToast} className="-m-1 p-1 text-stone transition-colors hover:text-ink" aria-label="Dismiss">
             <X className="size-4" strokeWidth={1.5} />
           </button>
         </div>

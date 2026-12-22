@@ -22,12 +22,9 @@ async function Results({ searchParams, basePath, fixed = {}, empty }) {
   const query = parseCatalogQuery(sp, fixed);
   const [result, brands, categories] = await Promise.all([findProducts(query), getBrands(), getCategories()]);
   return (
-    <>
-      <CatalogFilters brands={brands} categories={categories} total={result.total} fixed={fixed} />
-      <div className="mt-10">
-        <ProductGrid products={result.items} empty={empty} />
-      </div>
+    <CatalogFilters brands={brands} categories={categories} total={result.total} fixed={fixed}>
+      <ProductGrid products={result.items} empty={empty} resetHref={basePath === "/search" ? undefined : basePath} />
       <Pagination page={result.page} pages={result.pages} basePath={basePath} params={sp} />
-    </>
+    </CatalogFilters>
   );
 }

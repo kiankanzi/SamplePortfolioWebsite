@@ -21,7 +21,7 @@ function prefersStill() {
 }
 
 /*
-  Opening frame: the house watch, lit like a studio photograph. A still render paints first
+  Opening frame: the house watch, lit like a studio photograph on warm linen. A still render paints first
   (it is the LCP image), then the live model fades in over it once the browser is idle.
 */
 export function HomeHero({ watch, stats }) {
@@ -44,18 +44,50 @@ export function HomeHero({ watch, stats }) {
 
   return (
     <section ref={root} aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      <div className="shell grid min-h-[100svh] grid-cols-1 items-center gap-y-6 pb-24 pt-[calc(var(--header-h)+1rem)] lg:h-[100svh] lg:min-h-[40rem] lg:grid-cols-12 lg:pb-20">
-        <div className="relative z-10 order-2 lg:order-1 lg:col-span-5">
-          <p className="eyebrow animate-fade-up text-gold">Fine watches, explained</p>
-          <h1 id="hero-title" className="display display-xl mt-6 animate-fade-up text-balance [animation-delay:120ms]">
-            Time,
-            <br />
-            taken apart.
+      {/* The watch sits on a lit linen panel that bleeds off the edges, so the cropped bracelet reads as framing. */}
+      <div className="tile relative mt-[var(--header-h)] aspect-[4/5] max-h-[64svh] w-full sm:aspect-[5/4] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:max-h-none lg:w-[56%]">
+        {/* Below the fixed header on desktop; the still and the live model share this box, so they line up when they crossfade. */}
+        <div className="absolute inset-0 lg:top-[var(--header-h)]">
+        <Image
+          src="/editorial/hero.webp"
+          alt={`${watch.brand.name} ${watch.name}, rendered in the studio`}
+          fill
+          priority
+          fetchPriority="high"
+          sizes="(min-width: 1024px) 56vw, 100vw"
+          className={`object-contain object-bottom transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}
+        />
+        {live && (
+          <WatchStage
+            mode="hero"
+            appearance={watch.appearance}
+            sizeMm={watch.caseDiameterMm}
+            caption={watch.caption}
+            active={inView}
+            onReady={() => setTimeout(() => setReady(true), 250)}
+            className={`!absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
+          />
+        )}
+        </div>
+        <Link
+          href={`/watches/${watch.slug}`}
+          className="absolute bottom-5 left-5 z-10 hidden rounded-sm bg-paper/85 px-3.5 py-2 text-sm text-ink-soft backdrop-blur-sm transition-colors hover:text-ink sm:block"
+        >
+          Pictured: {watch.brand.name} {watch.name}
+        </Link>
+      </div>
+
+      <div className="shell relative z-10 grid items-center lg:min-h-[100svh] lg:grid-cols-12">
+        <div className="py-14 sm:py-16 lg:col-span-5 lg:pb-16 lg:pt-[calc(var(--header-h)+3rem)]">
+          <p className="eyebrow animate-fade-up text-stone">Fine watches, explained</p>
+          <h1 id="hero-title" className="display display-xl mt-5 animate-fade-up text-balance [animation-delay:100ms]">
+            <span className="block">Time,</span>
+            <span className="block">taken apart.</span>
           </h1>
-          <p className="lede mt-7 max-w-md animate-fade-up text-pretty [animation-delay:240ms]">
+          <p className="lede mt-7 max-w-md animate-fade-up text-pretty [animation-delay:200ms]">
             Twelve maisons and ninety-six references, each one shown to its last screw. Open the case, follow the energy from mainspring to hands, then choose the watch.
           </p>
-          <div className="mt-10 flex animate-fade-up flex-wrap gap-3 [animation-delay:360ms]">
+          <div className="mt-10 flex animate-fade-up flex-wrap gap-3 [animation-delay:300ms]">
             <Link href="/watches" className="btn btn-primary">
               Explore the watches
             </Link>
@@ -63,46 +95,14 @@ export function HomeHero({ watch, stats }) {
               Open the anatomy
             </Link>
           </div>
-        </div>
-
-        <div className="relative order-1 mx-auto aspect-[4/5] h-[min(50svh,30rem)] max-w-full lg:order-2 lg:col-span-7 lg:h-full lg:max-h-none">
-          <Image
-            src="/editorial/hero.webp"
-            alt={`${watch.brand.name} ${watch.name}, rendered in the studio`}
-            fill
-            priority
-            fetchPriority="high"
-            sizes="(min-width: 1024px) 55vw, 100vw"
-            className={`object-contain transition-opacity duration-1000 ${ready ? "opacity-0" : "opacity-100"}`}
-          />
-          {live && (
-            <WatchStage
-              mode="hero"
-              appearance={watch.appearance}
-              sizeMm={watch.caseDiameterMm}
-              caption={watch.caption}
-              active={inView}
-              onReady={() => setTimeout(() => setReady(true), 250)}
-              className={`!absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="absolute inset-x-0 bottom-0 border-t border-line">
-        <div className="shell flex items-center justify-between gap-6 py-5 text-xs text-muted">
-          <dl className="flex gap-6 sm:gap-10">
+          <dl className="mt-14 flex max-w-md gap-8 border-t border-line pt-6 sm:gap-12">
             {stats.map(([label, value]) => (
-              <div key={label} className="flex items-baseline gap-2">
-                <dt className="sr-only">{label}</dt>
-                <dd className="num font-display text-lg text-ivory">{value}</dd>
-                <span aria-hidden>{label}</span>
+              <div key={label}>
+                <dd className="num font-display text-3xl font-light leading-none">{value}</dd>
+                <dt className="mt-2 text-sm text-stone">{label}</dt>
               </div>
             ))}
           </dl>
-          <Link href={`/watches/${watch.slug}`} className="link hidden hover:text-ivory sm:inline">
-            {watch.brand.name} {watch.name}
-          </Link>
         </div>
       </div>
     </section>
