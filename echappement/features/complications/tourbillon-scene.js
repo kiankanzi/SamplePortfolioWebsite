@@ -202,7 +202,7 @@ export function TourbillonScene({ speed, held, active, onFrame, onReady }) {
     <Canvas
       className="!absolute inset-0 !touch-pan-y"
       frameloop={active ? "always" : "never"}
-      dpr={[1, 1.75]}
+      dpr={[1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 1.75]}
       camera={{ position: [0, 0, 8.4], fov: 24, near: 0.5, far: 30 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={() => onReady?.()}

@@ -20,7 +20,7 @@ export default async function BrandsPage() {
         crumbs={[{ label: "Home", href: "/" }, { label: "Maisons" }]}
       />
       <section className="shell pb-28">
-        <ol className="sd-cards grid border-t border-line md:grid-cols-2">
+        <ol className="grid border-t border-line md:grid-cols-2">
           {brands.map((b) => (
             <li key={b.id} className="group relative border-b border-line md:odd:border-r md:[&:nth-child(odd)]:pr-8 md:[&:nth-child(even)]:pl-8">
               <div className="grid grid-cols-[1fr_auto] items-center gap-6 py-8 sm:py-10">

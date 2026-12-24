@@ -2,13 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
-import { Words } from "@/components/motion/words";
 import { WarmLink } from "@/components/ui/warm-link";
 import { STARTS, startSrc } from "@/features/design/design";
 import { PARTS } from "@/features/watch3d/parts";
 import { plateSrc } from "@/features/watch3d/plates";
 import { MOVEMENT_LABELS, formatDate, formatMm, formatPowerReserve, formatPrice, formatWaterResistance } from "@/lib/format";
-import { CollectionGallery } from "./collection-gallery";
 import { MaisonLedger } from "./maison-ledger";
 
 function More({ href, children, className = "" }) {
@@ -48,18 +46,14 @@ const VIEWS = [
 
 export function Philosophy() {
   return (
-    <section aria-labelledby="philosophy" className="shell py-28 sm:py-44">
+    <section aria-labelledby="philosophy" className="shell py-24 sm:py-40">
       <div className="grid gap-12 lg:grid-cols-12">
         <p className="eyebrow text-stone lg:col-span-3">The house view</p>
         <div className="lg:col-span-9">
-          <Words
-            as="h2"
-            id="philosophy"
-            mode="lit"
-            text="A mechanical watch is a small machine that keeps its own time. We think you should see how."
-            className="display display-xl max-w-5xl text-pretty"
-          />
-          <div className="sd-cards mt-16 grid gap-x-10 gap-y-8 text-ink-soft sm:grid-cols-3 lg:mt-24">
+          <h2 id="philosophy" className="display display-xl max-w-5xl text-pretty">
+            A mechanical watch is a small machine that keeps its own time. We think you should see how.
+          </h2>
+          <div className="mt-16 grid gap-x-10 gap-y-8 text-ink-soft sm:grid-cols-3 lg:mt-24">
             {VIEWS.map(([title, text]) => (
               <div key={title}>
                 <h3 className="font-display text-xl font-medium text-ink">{title}</h3>
@@ -75,24 +69,24 @@ export function Philosophy() {
 
 export function Anatomy() {
   return (
-    <section aria-labelledby="anatomy" className="shell pb-28 sm:pb-40">
+    <section aria-labelledby="anatomy" className="shell pb-20 sm:pb-40">
       <SectionHead id="anatomy" eyebrow="Anatomy" title="What is inside a watch, in the order you would meet it." link={{ href: "/anatomy", label: "Read the full anatomy" }} />
       <div className="mt-16 grid gap-12 lg:grid-cols-12">
-        <div className="tile sd-unveil relative aspect-[4/3] overflow-hidden lg:col-span-7 lg:aspect-auto lg:min-h-[38rem]">
+        <div className="tile relative aspect-[4/3] overflow-hidden lg:col-span-7 lg:aspect-auto lg:min-h-[38rem]">
           <Image
             src={plateSrc("anatomy")}
             alt="A diving watch drawn apart along its axis: crystal, bezel, dial, case and movement"
             fill
             sizes="(min-width: 1024px) 90vw, 170vw"
-            className="sd-drift object-cover object-[82%_50%]"
+            className="object-cover object-[82%_50%]"
           />
         </div>
-        <ol className="sd-rise grid content-start gap-x-10 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+        <ol className="grid grid-cols-2 content-start gap-x-6 sm:gap-x-10 lg:col-span-5 lg:grid-cols-1">
           {PARTS.map((part, i) => (
             <li key={part.key} className="border-b border-line">
-              <Link href={`/anatomy#${part.key}`} className="group flex items-baseline gap-4 py-3">
+              <Link href={`/anatomy#${part.key}`} className="group flex items-baseline gap-3 py-3 sm:gap-4">
                 <span className="num w-6 text-xs text-stone">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-display text-lg transition-[color,translate] duration-300 ease-lux group-hover:translate-x-1 group-hover:text-brass">{part.name}</span>
+                <span className="font-display text-base transition-[color,translate] sm:text-lg duration-300 ease-lux group-hover:translate-x-1 group-hover:text-brass">{part.name}</span>
                 <span className="ml-auto hidden text-right text-xs text-stone sm:inline">{part.short}</span>
               </Link>
             </li>
@@ -107,10 +101,10 @@ export function Anatomy() {
 export function Workshop() {
   return (
     <section aria-label="Try it yourself" className="wash">
-      <div className="shell grid gap-16 py-32 sm:py-40 lg:grid-cols-12 lg:gap-12 lg:py-48">
+      <div className="shell grid gap-16 py-24 sm:py-40 lg:grid-cols-12 lg:gap-12 lg:py-48">
         <div className="lg:col-span-7">
           <Link href="/complications" className="group block">
-            <span className="tile sd-unveil relative block aspect-[4/5] overflow-hidden sm:aspect-[4/3]">
+            <span className="tile relative block aspect-[4/5] overflow-hidden sm:aspect-[4/3]">
               <Image src={plateSrc("complications")} alt="" fill sizes="(min-width: 1024px) 70vw, 150vw" className="zoom object-cover object-[85%_50%]" />
             </span>
             <span className="eyebrow mt-8 block text-stone">Complications</span>
@@ -123,11 +117,11 @@ export function Workshop() {
         </div>
         <div className="lg:col-span-5 lg:mt-44">
           <Link href="/design" className="group block">
-            {/* One watch becomes six as the picture crosses the screen. */}
-            <span className="flip tile relative block aspect-[4/5] overflow-hidden">
-              {STARTS.map((s, i) => (
-                <span key={s.key} className="flip-frame tile absolute inset-0" style={{ "--i": i }}>
-                  <Image src={startSrc(s.key)} alt="" fill sizes="(min-width: 1024px) 38vw, 92vw" className="object-contain" />
+            {/* The same eleven parts, four ways. */}
+            <span className="grid grid-cols-2 gap-3">
+              {STARTS.slice(0, 4).map((d) => (
+                <span key={d.key} className="tile relative aspect-[4/5]">
+                  <Image src={startSrc(d.key)} alt="" fill sizes="(min-width: 1024px) 19vw, 46vw" className="object-contain" />
                 </span>
               ))}
             </span>
@@ -147,27 +141,39 @@ export function Workshop() {
 export function Maisons({ brands }) {
   const maisons = brands.map((b) => ({ slug: b.slug, name: b.name, city: b.city, country: b.country, founded: b.founded, image: plateSrc(`brand-${b.slug}`) }));
   return (
-    <section aria-labelledby="maisons" className="shell py-28 sm:py-40">
+    <section aria-labelledby="maisons" className="shell py-24 sm:py-40">
       <SectionHead id="maisons" eyebrow="The maisons" title="Twelve houses, from Geneva to Tokyo." link={{ href: "/brands", label: "All maisons" }} />
       <MaisonLedger maisons={maisons} />
     </section>
   );
 }
 
+// A strip to swipe on phones, a plain grid on wide screens.
 export function Collections({ categories }) {
   return (
-    <section aria-labelledby="collections" className="pb-10 lg:pb-0">
-      <CollectionGallery
-        title={
-          <>
-            <p className="eyebrow text-stone">Collections</p>
-            <h2 id="collections" className="display display-md mt-3 text-balance">
-              Choose by what the watch is for.
-            </h2>
-          </>
-        }
-        collections={categories.map((c) => ({ slug: c.slug, name: c.name, count: c.productCount, image: plateSrc(`collection-${c.slug}`), fallback: c.preview[0]?.mainImage }))}
-      />
+    <section aria-labelledby="collections" className="pb-10 lg:pb-16">
+      <div className="shell">
+        <SectionHead id="collections" eyebrow="Collections" title="Choose by what the watch is for." />
+      </div>
+      <ul className="no-scrollbar mt-10 flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-4 overflow-x-auto overscroll-x-contain px-[var(--gutter)] lg:shell lg:mt-14 lg:grid lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12 lg:overflow-visible">
+        {categories.map((c) => {
+          const plate = plateSrc(`collection-${c.slug}`);
+          const src = plate ?? c.preview[0]?.mainImage;
+          return (
+            <li key={c.slug} className="w-[70vw] max-w-[20rem] shrink-0 snap-start lg:w-auto lg:max-w-none">
+              <WarmLink href={`/collections/${c.slug}`} className="group block">
+                <span className="tile relative block aspect-[4/5]">
+                  {src && <Image src={src} alt="" fill sizes="(min-width: 1024px) 44vw, 124vw" className={`zoom ${plate ? "object-cover object-[80%_50%]" : "object-contain"}`} />}
+                </span>
+                <span className="mt-4 flex items-baseline justify-between gap-4">
+                  <span className="font-display text-xl leading-tight transition-colors group-hover:text-brass lg:text-2xl">{c.name}</span>
+                  <span className="num text-sm text-stone">{c.productCount}</span>
+                </span>
+              </WarmLink>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -176,7 +182,7 @@ export function BestSellers({ products }) {
   return (
     <section aria-labelledby="sellers" className="shell py-24 sm:py-36">
       <SectionHead id="sellers" eyebrow="Most requested" title="The references clients ask for first." link={{ href: "/watches?sort=best-selling", label: "See every watch" }} />
-      <ul className="sd-cards mt-14 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
+      <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
         {products.map((p) => (
           <li key={p.id}>
             <ProductCard product={p} sizes="(min-width: 1024px) 23vw, 46vw" />
@@ -270,7 +276,7 @@ export function Journal({ articles }) {
     <section aria-labelledby="journal" className="shell py-24 sm:py-36">
       <SectionHead id="journal" eyebrow="Journal" title="Notes from the bench." link={{ href: "/journal", label: "Read the journal" }} />
       {/* One essay leads; the next two sit beside it. */}
-      <ul className="sd-cards mt-14 grid gap-x-10 gap-y-12 lg:grid-cols-12 lg:grid-rows-2 lg:gap-x-14 lg:gap-y-10">
+      <ul className="mt-14 grid gap-x-10 gap-y-12 lg:grid-cols-12 lg:grid-rows-2 lg:gap-x-14 lg:gap-y-10">
         {articles.slice(0, 3).map((a, i) => (
           <li key={a.id} className={i === 0 ? "lg:col-span-7 lg:row-span-2" : "lg:col-span-5"}>
             <WarmLink href={`/journal/${a.slug}`} className={`group block ${i === 0 ? "" : "lg:grid lg:h-full lg:grid-cols-2 lg:items-center lg:gap-7"}`}>

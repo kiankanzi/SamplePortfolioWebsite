@@ -24,7 +24,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${jost.variable} ${hanken.variable} ${bodoni.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${jost.variable} ${hanken.variable} ${bodoni.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -37,7 +37,7 @@ export function Designer() {
   const [ready, setReady] = useState(false);
   const stage = useRef(null);
   const box = useRef(null);
-  const { inView } = useInView(box);
+  const { inView } = useInView(box, { rootMargin: "0px" });
   const webgl = useWebGL();
   const drafts = useDrafts();
   // The panel answers at once; the model follows a moment later when it has to be rebuilt.
@@ -136,7 +136,6 @@ export function Designer() {
                 preset={preset}
                 setPreset={setPreset}
                 glass="simple"
-                spin={false}
                 zoom={false}
                 fov={30}
                 active={inView}

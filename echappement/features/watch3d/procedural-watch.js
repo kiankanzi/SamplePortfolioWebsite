@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { BALANCE_POS, buildWatch } from "./geometry/builders";
+import { buildWatch } from "./geometry/builders";
 import { createMaterials, disposeMaterials } from "./materials";
 import { makeDialTexture, makeInsertTexture } from "./textures";
 import { PARTS } from "./parts";
@@ -30,8 +30,6 @@ import { PARTS } from "./parts";
 const GOLD = new THREE.Color("#b99a65");
 // The parts of an appearance that change geometry; the rest is colour and finish.
 const FORM_KEYS = ["shape", "bezel", "case", "indices", "hands", "subdials", "date", "strap", "crownGuards", "rotor"];
-const ANCHOR_Z = { crystal: 0.45, bezel: 0.36, hands: 0.2, dial: 0.12, case: 0, movement: -0.1, gearTrain: -0.17, caseBack: -0.5 };
-const ANCHOR_REACH = { crystal: 0.74, hands: 0.55, dial: 0.76, movement: 0.78, gearTrain: 0.5 };
 // Setting the time on entry: a pause, then the hands run round.
 const WIND = { delay: 1.1, length: 2.6 };
 
@@ -140,16 +138,6 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
       if (!g) return null;
       const box = new THREE.Box3().setFromObject(g);
       return box.getCenter(new THREE.Vector3());
-    },
-    // The point on a part where a label's line should touch it, at its top (side 1) or bottom (-1).
-    partAnchor(key, side, out) {
-      const g = groups.current[key];
-      if (!g) return null;
-      if (key === "crown") out.set(dims.caseExt.x + 0.1, 0, -0.06);
-      else if (key === "balance") out.set(BALANCE_POS.x * dims.rm, BALANCE_POS.y * dims.rm + side * BALANCE_POS.r * dims.rm, -0.24);
-      else out.set(0, side * (ANCHOR_REACH[key] ?? 0.96) * dims.caseExt.y, ANCHOR_Z[key] ?? 0);
-      g.updateWorldMatrix(true, false);
-      return g.localToWorld(out);
     },
   }));
 

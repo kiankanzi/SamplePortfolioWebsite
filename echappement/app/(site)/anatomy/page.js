@@ -36,8 +36,8 @@ export default async function AnatomyPage() {
             appearance={flagship.appearance}
             sizeMm={flagship.caseDiameterMm}
             caption={dialCaption(flagship)}
-            poster="/editorial/anatomy-exploded.webp"
-            posterAlt="A watch taken apart into its eleven components"
+            poster={flagship.mainImage}
+            posterAlt={`${flagship.brand.name} ${flagship.name}`}
             title="Exploded view"
           />
         </section>
@@ -53,7 +53,7 @@ export default async function AnatomyPage() {
           </div>
           <ol className="lg:col-span-7 lg:col-start-6">
             {ENERGY.map(([title, text], i) => (
-              <li key={title} className="sd-rise grid grid-cols-[3rem_1fr] gap-4 border-t border-line py-8 last:border-b">
+              <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-line py-8 last:border-b">
                 <span className="num font-display text-2xl font-light text-brass">{i + 1}</span>
                 <div>
                   <h3 className="display display-sm">{title}</h3>

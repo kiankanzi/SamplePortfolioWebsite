@@ -48,7 +48,7 @@ async function Table({ searchParams }) {
           .
         </p>
       ) : (
-        <div className="mt-12 overflow-x-auto" data-lenis-prevent>
+        <div className="mt-12 overflow-x-auto">
           <table className="w-full min-w-[36rem] sm:min-w-[44rem] table-fixed border-collapse text-left">
             <caption className="sr-only">Comparison of {products.map((p) => `${p.brand.name} ${p.name}`).join(", ")}</caption>
             <thead>

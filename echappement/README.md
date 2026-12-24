@@ -13,7 +13,8 @@ an advisor arranges payment by hand.
 
 - Next.js 16 App Router (JavaScript), React 19, Cache Components, `output: "standalone"`
 - Tailwind CSS 4
-- Three.js with React Three Fiber and Drei; GSAP with ScrollTrigger; Lenis
+- Three.js with React Three Fiber and Drei, and GSAP for taking the watch apart. Both are
+  downloaded only when a visitor opens a 3D view
 - PostgreSQL with Prisma 7 (`@prisma/adapter-pg`)
 - Zod validation, Lucide icons, Sharp for image optimisation
 - Authentication built in: scrypt password hashes, database sessions in an HttpOnly cookie,
@@ -169,20 +170,42 @@ from `/draco`) can replace the procedural watch. A single mesh can't be taken ap
 model only drives the exploded view once at least three of its named nodes are mapped to
 components in **Atelier → 3D models**. Unmapped models are shown whole.
 
-Three.js loads only on pages that show a live model, and only in the browser. The pixel
-ratio drops when the frame rate does. Without WebGL, with reduced motion, or on low-power
-devices (data saver, slow connection, under 4 GB of memory), the homepage shows studio
-stills instead of the live model.
+### Where 3D runs, and where it doesn't
+
+Live 3D is for turning, opening or building a watch. Everywhere else the site shows studio
+renders of the same models. A new section should follow the same rule.
+
+| Page | 3D starts |
+| --- | --- |
+| 3D Atelier, Design your own | when the page opens: the model is the page |
+| Product, Anatomy, home (featured watch), tourbillon | when the visitor presses the button |
+| Everything else | never |
+
+- `hasWebGL()` (`hooks/use-webgl.js`) starts the graphics driver, so call it when the button is
+  pressed, not when the page loads.
+- `Pace` in `features/watch3d/watch-stage.js` decides when to draw: at full rate while something
+  moves, 16 to 30 times a second at rest, not at all out of view. If frames are late it lowers
+  the resolution.
+- A vertical swipe on a 3D view scrolls the page; a sideways one turns the watch.
 
 ### Motion
 
-- `styles/motion.css` holds every scroll reveal, page opening and route transition. They are CSS
-  (scroll timelines and View Transitions), so nothing listens to scroll. Browsers without a
-  feature, and visitors who ask for reduced motion, get the finished state.
-- The homepage film is `features/home/cinema.js`; its camera positions are in
-  `features/watch3d/cinema-shots.js`.
+- `styles/motion.css` holds all of it: page titles rise once, section heads settle in on wide
+  screens, pages crossfade. Transform and opacity only, no scroll listeners, no loops. Visitors
+  who ask for reduced motion get the finished state.
 - Links to watches, maisons, collections and articles use `components/ui/warm-link.js`, which
   fetches the page on hover, focus or touch so the transition runs in one piece.
+- Scrolling is the browser's own. Links within a page glide with CSS `scroll-behavior`.
+
+### Keeping pages light
+
+- Next preloads every link that is on the page, hidden ones included. Menus, drawers and trays
+  are therefore mounted when someone first reaches for them (`header-client.js`,
+  `mobile-menu.js`, `catalog-filters.js`), not kept in the page closed.
+- `inert` on a large part of the page restyles all of it. Inside a tap, prefer `aria-hidden`
+  plus a focus guard, as in `mobile-menu.js`.
+- Pass client components the fields they use, not whole records.
+- Hover pictures are `display: none` on touch screens, so phones never download them.
 
 ### Complications and the design tool
 
@@ -209,6 +232,7 @@ node scripts/render-products.mjs --base=http://localhost:3000            # all f
 node scripts/render-products.mjs --only=rolex-submariner-date-126610ln --force
 node scripts/render-products.mjs --angles=none --editorial               # journal covers and posters only
 node scripts/render-products.mjs --angles=none --designs                 # starting points of the design tool
+node scripts/render-tourbillon.mjs --base=http://localhost:3000          # the still on the Complications page
 node scripts/render-plates.mjs --base=http://localhost:3000 --only=maisons --force   # close-ups behind page titles
 ```
 

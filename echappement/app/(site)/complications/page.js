@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getProductsWithFunctions } from "@/services/catalog";
 import { PageIntro } from "@/components/layout/page-intro";
-import { Words } from "@/components/motion/words";
 import { LazyInstrument } from "@/features/complications/lazy";
 import { formatPrice } from "@/lib/format";
 
@@ -85,7 +84,7 @@ export default async function ComplicationsPage() {
       {STATIONS.map((s, i) => (
         <section key={s.key} id={s.key} aria-labelledby={`${s.key}-title`} className="relative overflow-x-clip py-24 lg:py-36">
           <div className="shell">
-            <div aria-hidden className="sd-draw h-px bg-line" />
+            <div aria-hidden className="h-px bg-line" />
             <div className="grid gap-14 pt-10 lg:grid-cols-12 lg:gap-10">
               {/* The words stay beside the instrument while it is being used. */}
               <div className={`lg:col-span-5 ${i % 2 ? "lg:order-2 lg:col-start-8" : ""}`}>
@@ -95,7 +94,7 @@ export default async function ComplicationsPage() {
                     {s.name}
                   </p>
                   <h2 id={`${s.key}-title`} className="display display-md mt-6 text-balance">
-                    <Words text={s.line} mode="lit" />
+                    {s.line}
                   </h2>
                   <p className="mt-8 max-w-md text-ink-soft">{s.text}</p>
                   <dl className="mt-8 max-w-md border-l border-brass pl-5">

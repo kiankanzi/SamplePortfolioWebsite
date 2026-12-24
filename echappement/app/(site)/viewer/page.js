@@ -33,6 +33,7 @@ async function Atelier({ searchParams }) {
       <div className="border-y border-line">
         <AnatomyViewer
           key={product.slug}
+          autoStart
           appearance={product.appearance}
           sizeMm={product.caseDiameterMm}
           caption={dialCaption(product)}

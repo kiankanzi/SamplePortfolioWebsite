@@ -14,7 +14,7 @@ const ANGLES = {
   hero: { rotation: [-0.32, -0.5, 0.16], camera: [0, 0, 17] },
   side: { rotation: [-0.08, -1.18, 0.05], camera: [0, 0, 16] },
   back: { rotation: [0.25, Math.PI - 0.35, -0.1], camera: [0, 0, 16.5] },
-  exploded: { rotation: [-0.6, -0.72, 0.22], camera: [0, 0, 24] },
+  exploded: { rotation: [-0.6, -0.72, 0.22], camera: [0, 0, 34] },
 };
 
 function nextFrames(n) {

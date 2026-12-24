@@ -26,7 +26,7 @@ export function CompareTray() {
         open ? "visible translate-y-0 opacity-100 duration-300" : "invisible translate-y-4 opacity-0 duration-200"
       }`}
     >
-      <div className="pointer-events-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-4 rounded-panel border border-line bg-paper/95 py-2 pl-5 pr-2.5 shadow-float backdrop-blur-sm">
+      <div className="pointer-events-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-4 rounded-panel border border-line bg-paper py-2 pl-5 pr-2.5 shadow-float">
         <div className="flex items-center gap-4">
           <span aria-hidden className="flex gap-1.5">
             {Array.from({ length: COMPARE_MAX }, (_, i) => (
@@ -41,9 +41,12 @@ export function CompareTray() {
           <button type="button" onClick={clearCompare} className="chip">
             Clear
           </button>
-          <Link href={`/compare?w=${list.join(",")}`} className="btn btn-primary btn-sm">
-            Compare
-          </Link>
+          {/* Not while the tray is empty: a hidden link would still preload its page. */}
+          {list.length > 0 && (
+            <Link href={`/compare?w=${list.join(",")}`} className="btn btn-primary btn-sm">
+              Compare
+            </Link>
+          )}
         </div>
       </div>
     </div>

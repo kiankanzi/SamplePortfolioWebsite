@@ -2,9 +2,11 @@
 
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
+import { Play } from "lucide-react";
 import { useInView } from "@/hooks/use-in-view";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { useWebGL } from "@/hooks/use-webgl";
+import { hasWebGL } from "@/hooks/use-webgl";
 
 const TourbillonScene = dynamic(() => import("./tourbillon-scene").then((m) => m.TourbillonScene), { ssr: false, loading: () => null });
 
@@ -20,11 +22,12 @@ const POINTS = 90;
   The cage in 3D, and underneath it the reason it exists. An escapement that is slightly out of
   balance runs fast at one angle and slow at the opposite one. Hold it still and the error adds
   up; turn it, and the errors cancel. The figures are an illustration, not a measurement.
+  A still render (made by scripts/render-tourbillon.mjs) stands there until someone starts it.
 */
 export function Tourbillon() {
   const box = useRef(null);
-  const { inView, seen } = useInView(box);
-  const webgl = useWebGL();
+  const { inView } = useInView(box, { rootMargin: "0px" });
+  const [view, setView] = useState("still"); // "still" | "live" | "unavailable"
   const reduced = useReducedMotion();
   const [picked, setSpeed] = useState(null);
   const [held, setHeld] = useState(false);
@@ -50,7 +53,10 @@ export function Tourbillon() {
       average.current.textContent = `${mean >= 0.05 ? "+" : mean <= -0.05 ? "−" : ""}${Math.abs(mean).toFixed(1)}`;
     }
   };
+  // Any of the controls starts the machine, as its own button does.
+  const start = () => setView((v) => (v === "still" ? (hasWebGL() ? "live" : "unavailable") : v));
   const hold = (next) => {
+    start();
     trace.current = { rates: [], sum: 0, time: 0, next: 0 };
     setHeld(next);
   };
@@ -58,10 +64,18 @@ export function Tourbillon() {
   return (
     <div ref={box}>
       <div className="relative mx-auto aspect-square max-w-[36rem]">
-        <div className={`absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}>
-          {seen && webgl && <TourbillonScene speed={speed} held={held} active={inView} onFrame={onFrame} onReady={() => setReady(true)} />}
-        </div>
-        {webgl === false && <p className="absolute inset-0 grid place-items-center px-10 text-center text-sm text-ink-soft">This demonstration needs WebGL, which is switched off in this browser.</p>}
+        <Image src="/editorial/tourbillon.webp" alt="A flying tourbillon: the balance, hairspring and escape wheel in their cage" fill sizes="(min-width: 640px) 36rem, 100vw" className={`object-contain transition-opacity duration-400 ${view === "live" && ready ? "opacity-0" : "opacity-100"}`} />
+        {view === "live" && (
+          <div className={`absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}>
+            <TourbillonScene speed={speed} held={held} active={inView} onFrame={onFrame} onReady={() => setReady(true)} />
+          </div>
+        )}
+        {view === "still" && (
+          <button type="button" onClick={start} className="btn btn-primary !absolute bottom-2 left-1/2 -translate-x-1/2">
+            <Play className="size-4" strokeWidth={1.4} aria-hidden /> Set it running
+          </button>
+        )}
+        {view === "unavailable" && <p role="status" className="absolute inset-x-0 bottom-2 text-center text-sm text-ink-soft">This demonstration needs WebGL, which is switched off in this browser.</p>}
       </div>
       <div className="mx-auto mt-6 max-w-[34rem]">
         <div role="group" aria-label="Speed" className="grid grid-cols-3">
@@ -70,7 +84,10 @@ export function Tourbillon() {
               key={value}
               type="button"
               aria-pressed={speed === value}
-              onClick={() => setSpeed(value)}
+              onClick={() => {
+                start();
+                setSpeed(value);
+              }}
               className={`min-h-12 border px-2 text-xs transition-colors first:rounded-l-control last:rounded-r-control sm:text-sm ${speed === value ? "relative z-10 border-ink bg-ink text-paper" : "-ml-px border-line-strong text-ink-soft first:ml-0 hover:text-ink"}`}
             >
               {name}

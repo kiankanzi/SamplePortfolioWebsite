@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Box, Image as ImageIcon } from "lucide-react";
-import { useWebGL } from "@/hooks/use-webgl";
+import { useInView } from "@/hooks/use-in-view";
+import { hasWebGL } from "@/hooks/use-webgl";
 import { SharedWatch } from "@/components/motion/shared-watch";
 
 const WatchStage = dynamic(() => import("@/features/watch3d/watch-stage").then((m) => m.WatchStage), { ssr: false });
@@ -19,9 +20,12 @@ export function ProductGallery({ slug, images, name, appearance, sizeMm, caption
   const [ready, setReady] = useState(false);
   const explode = useRef(0);
   const swipe = useRef(null);
-  const webgl = useWebGL();
+  const frame = useRef(null);
+  const { inView } = useInView(frame, { rootMargin: "0px" });
+  const [unavailable, setUnavailable] = useState(false);
 
   const show = (view) => {
+    if (view === "3d" && !hasWebGL()) return setUnavailable(true);
     if (view === "photo") setReady(false); // the 3D stage unmounts, and announces itself again next time
     setMode(view);
   };
@@ -41,6 +45,7 @@ export function ProductGallery({ slug, images, name, appearance, sizeMm, caption
   return (
     <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
       <div
+        ref={frame}
         className={`tile relative aspect-[4/5] sm:aspect-square lg:aspect-[5/6] ${mode === "photo" ? "touch-pan-y" : ""}`}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
@@ -73,14 +78,17 @@ export function ProductGallery({ slug, images, name, appearance, sizeMm, caption
                 caption={caption}
                 model3d={model3d?.url ? model3d : null}
                 explode={explode}
+                active={inView}
                 onReady={() => setReady(true)}
               />
             </div>
-            <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-xs text-stone">Drag to turn · pinch or scroll to zoom</p>
+            <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-control bg-paper px-3 py-1.5 text-xs text-ink-soft">Drag to turn · pinch or scroll to zoom</p>
           </>
         )}
-        {webgl !== false && (
-          <div className="absolute right-3 top-3 grid grid-cols-2 rounded-control bg-paper/85 p-1 shadow-soft backdrop-blur-sm" role="group" aria-label="View">
+        {unavailable ? (
+          <p role="status" className="absolute right-4 top-4 text-sm text-ink-soft">3D is switched off in this browser.</p>
+        ) : (
+          <div className="absolute right-3 top-3 grid grid-cols-2 rounded-control bg-paper p-1 shadow-soft" role="group" aria-label="View">
             <span aria-hidden className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[0.3125rem] bg-linen-2 transition-[translate] duration-300 ease-lux ${mode === "3d" ? "translate-x-full" : ""}`} />
             {[
               ["photo", "Stills", ImageIcon],

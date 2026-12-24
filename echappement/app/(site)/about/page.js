@@ -21,7 +21,7 @@ export default async function AboutPage() {
     <>
       <PageIntro plate="about" eyebrow="About" title="Named after the part that keeps time honest" crumbs={[{ label: "Home", href: "/" }, { label: "About" }]} />
       <section className="shell grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
-        <div className="sd-unveil relative aspect-[4/3] tile lg:col-span-6">
+        <div className="tile relative aspect-[4/3] lg:col-span-6">
           <Image src="/editorial/anatomy-exploded.webp" alt="A watch taken apart into its components" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
         </div>
         <div className="prose-lux space-y-5 lg:col-span-5 lg:col-start-8">
@@ -42,7 +42,7 @@ export default async function AboutPage() {
         </div>
       </section>
       <section className="wash py-32 sm:py-40">
-        <div className="sd-cards shell grid gap-10 md:grid-cols-3">
+        <div className="shell grid gap-10 md:grid-cols-3">
           {PRINCIPLES.map(([t, d]) => (
             <div key={t}>
               <h2 className="display display-sm">{t}</h2>

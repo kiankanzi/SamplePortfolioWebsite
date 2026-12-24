@@ -20,6 +20,7 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
   const pathname = usePathname();
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(false); // the drawer is built when it is first reached for
   const [pending, start] = useTransition();
   const panel = useRef(null);
 
@@ -110,7 +111,7 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
   return (
     <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-16">
       <aside aria-label="Filters" className="hidden lg:block">
-        <div className="sticky top-[calc(var(--header-h)+1.5rem)] max-h-[calc(100svh-var(--header-h)-3rem)] overflow-y-auto pb-6 pr-3 no-scrollbar" data-lenis-prevent>
+        <div className="sticky top-[calc(var(--header-h)+1.5rem)] max-h-[calc(100svh-var(--header-h)-3rem)] overflow-y-auto pb-6 pr-3 no-scrollbar">
           <div className="mb-7 flex items-baseline justify-between">
             <h2 className="font-display text-xl font-medium">Filter</h2>
             {activeCount > 0 && (
@@ -144,7 +145,17 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
                   ))}
                 </select>
               </label>
-              <button type="button" onClick={() => setOpen(true)} className="btn btn-outline btn-sm lg:hidden" aria-haspopup="dialog" aria-expanded={open}>
+              <button
+                type="button"
+                onPointerDown={() => setAsked(true)}
+                onClick={() => {
+                  setAsked(true);
+                  setOpen(true);
+                }}
+                className="btn btn-outline btn-sm lg:hidden"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+              >
                 <SlidersHorizontal className="size-3.5" aria-hidden /> Filter{activeCount ? ` (${activeCount})` : ""}
               </button>
             </div>
@@ -177,38 +188,40 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
         <div className={`mt-10 transition-opacity duration-300 ${pending ? "opacity-40" : ""}`} aria-busy={pending || undefined}>{children}</div>
       </div>
 
-      <div
-        className={`fixed inset-0 z-[70] transition-[visibility] duration-300 lg:hidden ${open ? "visible" : "invisible"}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Filter the watches"
-        aria-hidden={!open}
-        inert={!open}
-      >
-        <button type="button" tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/35 backdrop-blur-[2px] transition-opacity duration-300 ease-soft ${open ? "opacity-100" : "opacity-0"}`} />
+      {asked && (
         <div
-          ref={panel}
-          className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-paper shadow-float transition-transform duration-300 ease-lux sm:rounded-l-panel ${open ? "translate-x-0" : "translate-x-full"}`}
+          className={`fixed inset-0 z-[70] transition-[visibility] duration-300 lg:hidden ${open ? "visible" : "invisible"}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter the watches"
+          aria-hidden={!open}
+          inert={!open}
         >
-          <div className="flex items-center justify-between border-b border-line px-6 py-4">
-            <p className="font-display text-xl font-medium">Filter</p>
-            <button type="button" onClick={() => setOpen(false)} className="icon-btn -mr-2" aria-label="Close">
-              <X className="size-5" strokeWidth={1.4} />
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-2" data-lenis-prevent>
-            {facets}
-          </div>
-          <div className="grid grid-cols-2 gap-3 border-t border-line px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
-            <button type="button" className="btn btn-outline" onClick={clearAll}>
-              Clear all
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => setOpen(false)}>
-              {pending ? "Updating…" : `Show ${total} ${total === 1 ? "watch" : "watches"}`}
-            </button>
+          <button type="button" tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/35 transition-opacity duration-300 ease-soft starting:opacity-0 ${open ? "opacity-100" : "opacity-0"}`} />
+          <div
+            ref={panel}
+            className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-paper shadow-float transition-transform duration-300 ease-lux starting:translate-x-full sm:rounded-l-panel ${open ? "translate-x-0" : "translate-x-full"}`}
+          >
+            <div className="flex items-center justify-between border-b border-line px-6 py-4">
+              <p className="font-display text-xl font-medium">Filter</p>
+              <button type="button" onClick={() => setOpen(false)} className="icon-btn -mr-2" aria-label="Close">
+                <X className="size-5" strokeWidth={1.4} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-2">
+              {facets}
+            </div>
+            <div className="grid grid-cols-2 gap-3 border-t border-line px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+              <button type="button" className="btn btn-outline" onClick={clearAll}>
+                Clear all
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => setOpen(false)}>
+                {pending ? "Updating…" : `Show ${total} ${total === 1 ? "watch" : "watches"}`}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

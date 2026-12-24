@@ -38,7 +38,8 @@ export function ProductCard({ product, priority = false, shared = true, sizes = 
           aria-hidden
           fill
           sizes={sizes}
-          className="zoom object-contain opacity-0 group-hover:opacity-100"
+          // Touch screens cannot hover: there the second view is never downloaded.
+          className="zoom hidden object-contain opacity-0 group-hover:opacity-100 [@media(hover:hover)]:block"
         />
       )}
     </div>
@@ -51,7 +52,8 @@ export function ProductCard({ product, priority = false, shared = true, sizes = 
       </div>
       {/* Beside the tile, not in it: the lifted tile is its own layer, and the card's link would cover the button. */}
       <span className="absolute right-1.5 top-1.5 z-10 transition-[translate] duration-300 ease-lux group-hover:-translate-y-1 sm:right-2.5 sm:top-2.5">
-        <WishlistButton product={product} className="bg-paper/80" />
+        {/* Only what the button needs: the whole record would be sent to the browser once per card. */}
+        <WishlistButton product={{ id: product.id, name: product.name }} className="bg-paper/80" />
       </span>
       <div className="mt-4 flex flex-1 flex-col sm:mt-5">
         <p className="text-sm text-stone">{product.brand.name}</p>
