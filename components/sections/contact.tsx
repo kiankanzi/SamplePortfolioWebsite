@@ -25,7 +25,7 @@ export async function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "
           {isPage ? (
             <>
               <div className="enter" style={{ "--i": 3 } as CSSProperties}>
-                <Eyebrow index="05" label="Work with us" />
+                <Eyebrow index="06" label="Work with us" />
               </div>
               <Heading id="contact-title" className="display-xl glow enter-lines mt-6" style={{ "--i": 4 } as CSSProperties}>
                 <Lines lines={t.contact.lines} />
@@ -34,7 +34,7 @@ export async function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "
           ) : (
             <>
               <Reveal>
-                <Eyebrow index="05" label="Work with us" />
+                <Eyebrow index="06" label="Work with us" />
               </Reveal>
               <Reveal as={Heading} id="contact-title" variant="lines" className="display-xl glow mt-6">
                 <Lines lines={t.contact.lines} />

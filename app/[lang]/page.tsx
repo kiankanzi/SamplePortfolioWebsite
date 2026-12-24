@@ -3,6 +3,7 @@ import { Approach } from "@/components/sections/approach";
 import { Brands } from "@/components/sections/brands";
 import { Contact } from "@/components/sections/contact";
 import { Hero } from "@/components/sections/hero";
+import { Planner } from "@/components/sections/planner";
 import { Projects } from "@/components/sections/projects";
 import { Stats } from "@/components/sections/stats";
 
@@ -25,6 +26,9 @@ export default function Home() {
       </Suspense>
       <Suspense>
         <Projects />
+      </Suspense>
+      <Suspense>
+        <Planner />
       </Suspense>
       <Suspense>
         <Approach />

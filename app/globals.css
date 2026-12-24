@@ -761,6 +761,333 @@ body {
   margin: -2.25rem 0 0 -2.25rem;
 }
 
+/* ---------- Project planner (components/sections/planner.tsx) ----------
+   The accordion is native <details>. The preview is one skeleton page; the open row and
+   the ticked extras rearrange it through :has(), without any script. Extras only fade and
+   rise into places of their own, so ticking one never lays the page out again. */
+.plan-row {
+  border-bottom: 1px solid var(--color-line);
+}
+.plan-row > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
+  border-radius: 0.75rem;
+  color: var(--color-muted);
+  font-size: 1.125rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  outline: none;
+  transition: color 0.3s;
+}
+.plan-row > summary::-webkit-details-marker {
+  display: none;
+}
+.plan-row > summary::after {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-inline-end: 0.35rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform 0.4s var(--ease-fluid);
+}
+.plan-row > summary:hover,
+.plan-row[open] > summary {
+  color: var(--color-ink);
+}
+.plan-row > summary:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-accent-bright);
+}
+.plan-row[open] > summary::after {
+  transform: translateY(25%) rotate(225deg);
+}
+.plan-row[open] > .plan-body {
+  padding-bottom: 1.5rem;
+  animation: plan-in 0.4s var(--ease-fluid);
+}
+@keyframes plan-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.pv {
+  --pv-1: color-mix(in srgb, var(--color-over) 9%, transparent);
+  --pv-2: color-mix(in srgb, var(--color-over) 16%, transparent);
+  --pv-3: color-mix(in srgb, var(--color-over) 36%, transparent);
+  display: flex;
+  flex-direction: column;
+  height: 16rem;
+  overflow: hidden;
+  contain: strict;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-stage);
+  background: var(--color-paper);
+  font-size: 0.7rem;
+}
+.pv :is(b, i, u) {
+  display: block;
+  border-radius: 99px;
+  background: var(--pv-1);
+}
+.pv b {
+  background: var(--pv-3);
+}
+.pv u {
+  background: var(--color-accent-strong);
+}
+.pv-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  direction: ltr;
+}
+.pv-bar i {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--pv-2);
+}
+.pv-page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1.6fr) minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.9rem;
+}
+.pv-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 1.5rem;
+}
+.pv-nav b {
+  width: 3.5rem;
+  height: 0.7rem;
+}
+.pv-nav i {
+  width: 2rem;
+  height: 0.4rem;
+}
+.pv-hero {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 1fr 1fr;
+  gap: 0.75rem;
+}
+.pv-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.pv-copy b {
+  width: 90%;
+  height: 0.7rem;
+}
+.pv-copy b + b {
+  width: 60%;
+}
+.pv-copy i {
+  width: 75%;
+  height: 0.4rem;
+}
+.pv-copy u {
+  width: 4.5rem;
+  height: 1.2rem;
+}
+.pv-media,
+.pv-cards i {
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, var(--pv-2), var(--pv-1));
+}
+.pv-media {
+  position: relative;
+}
+.pv-cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.pv-cards i:last-child {
+  display: none;
+}
+
+/* Extras: hidden in place until ticked. */
+.pv-x {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 0.35s var(--ease-fluid),
+    transform 0.35s var(--ease-fluid);
+}
+.pv-lang,
+.pv-search,
+.pv-booking,
+.pv-strip {
+  border: 1px solid var(--color-accent-bright);
+  background: color-mix(in srgb, var(--color-accent-bright) 16%, var(--color-paper));
+  color: var(--color-ink);
+}
+.pv-lang,
+.pv-search {
+  height: 1.5rem;
+  border-radius: 99px;
+}
+.pv-search {
+  margin-inline-start: auto;
+}
+.pv-lang,
+.pv-search {
+  padding: 0 0.7rem;
+  line-height: 1.4rem;
+  white-space: nowrap;
+}
+.pv-view3d {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+  fill: color-mix(in srgb, var(--color-accent-bright) 16%, transparent);
+  stroke: var(--color-accent-bright);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.pv-booking,
+.pv-strip {
+  position: absolute;
+  border-radius: 0.75rem;
+}
+.pv-booking {
+  bottom: 3.6rem;
+  inset-inline-start: 1.6rem;
+  width: 6.2rem;
+  padding: 0.3rem 0.6rem 0.4rem;
+}
+.pv-booking::after {
+  content: "";
+  display: block;
+  height: 2rem;
+  margin-top: 0.15rem;
+  background: radial-gradient(circle, var(--color-accent-bright) 0.12rem, transparent 0.16rem) 0 0 / 1rem 1rem;
+}
+.pv-strip {
+  inset: auto 0.9rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.4rem;
+  padding: 0 0.9rem;
+}
+.pv-strip u {
+  width: 4rem;
+  height: 1.3rem;
+}
+/* On phones the preview stays in view while the rows below it are read. */
+@media (max-width: 63.99rem) and (min-height: 40rem) {
+  .pv {
+    position: sticky;
+    top: 4.75rem;
+    z-index: 1;
+  }
+}
+@media (min-width: 64rem) {
+  .pv {
+    height: auto;
+    min-height: 32rem;
+    font-size: 0.8rem;
+  }
+  .pv-page {
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+  .pv-strip {
+    inset: auto 1.5rem 1.5rem;
+    height: 3.25rem;
+  }
+  .pv-booking {
+    bottom: 6rem;
+    inset-inline-start: 2.5rem;
+    width: 9.2rem;
+    padding: 0.5rem 0.6rem;
+  }
+  .pv-booking::after {
+    height: 4rem;
+  }
+}
+
+/* What each type of site changes in the skeleton. */
+.planner:has([data-plan="shop"][open]) .pv-page {
+  grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.planner:has([data-plan="shop"][open]) .pv-cards i:last-child {
+  display: block;
+}
+.planner:has([data-plan="landing"][open]) :is(.pv-hero, .pv-page) {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.planner:has([data-plan="landing"][open]) .pv-copy {
+  align-items: center;
+}
+.planner:has([data-plan="landing"][open]) .pv-cards {
+  display: none;
+}
+.planner:has([data-plan="app"][open]) .pv-page {
+  grid-template: auto minmax(0, 1fr) minmax(0, 2fr) / minmax(0, 1fr);
+  padding-inline-start: 24%;
+  background: linear-gradient(var(--pv-1), var(--pv-1)) no-repeat;
+  background-size: 20% 100%;
+}
+:root[dir="rtl"] .planner:has([data-plan="app"][open]) .pv-page {
+  background-position: 100% 0;
+}
+.planner:has([data-plan="app"][open]) .pv-cards {
+  order: -1;
+}
+.planner:has([data-plan="app"][open]) .pv-nav {
+  order: -2;
+}
+.planner:has([data-plan="app"][open]) .pv-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+.planner:has([data-plan="app"][open]) .pv-copy {
+  display: none;
+}
+.planner:has([data-plan="app"][open]) :is(.pv-booking, .pv-strip) {
+  inset-inline-start: 24%;
+}
+.planner:has([data-plan="app"][open]) .pv-booking {
+  margin-inline-start: 1rem;
+}
+.planner:has([data-plan="app"][open]) .pv-media {
+  background:
+    linear-gradient(var(--pv-3), var(--pv-3)) 12% 100% / 9% 45%,
+    linear-gradient(var(--pv-3), var(--pv-3)) 36% 100% / 9% 70%,
+    linear-gradient(var(--pv-3), var(--pv-3)) 62% 100% / 9% 55%,
+    linear-gradient(var(--pv-3), var(--pv-3)) 88% 100% / 9% 88%,
+    var(--pv-1);
+  background-repeat: no-repeat;
+}
+
+/* Extras show when ticked in the open row. */
+.planner:has([open] [data-extra="lang"]:checked) .pv-lang,
+.planner:has([open] [data-extra="search"]:checked) .pv-search,
+.planner:has([open] [data-extra="view3d"]:checked) .pv-view3d,
+.planner:has([open] [data-extra="booking"]:checked) .pv-booking,
+.planner:has([open] [data-extra="blog"]:checked) .pv-blog,
+.planner:has([open] [data-extra="pay"]:checked) .pv-pay {
+  opacity: 1;
+  transform: none;
+}
+
 /* ---------- Preloader: the mark fills in as the counter runs, then flies to the logo ---------- */
 #preloader {
   position: fixed;

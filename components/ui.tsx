@@ -46,16 +46,18 @@ export function PillLink({
   children,
   tone = "light",
   className = "",
+  onClick,
 }: {
   href: string;
   children: string;
   tone?: "dark" | "light" | "accent";
   className?: string;
+  onClick?: () => void;
 }) {
   const t = useT();
   const toneClass = tone === "accent" ? "pill-accent" : tone === "dark" ? "pill-dark" : "pill-light";
   return (
-    <Link href={href} className={`pill group ${toneClass} ${className}`}>
+    <Link href={href} onClick={onClick} className={`pill group ${toneClass} ${className}`}>
       <span aria-hidden="true" className="pill-arrow">
         {t.arrow}
       </span>

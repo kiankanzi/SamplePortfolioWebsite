@@ -31,6 +31,10 @@ behind every page and the interface floats above it in liquid glass.
   section (`data-label`), the percentage to the end and the current section; click to jump.
 - **Fluid cards** (`components/fluid.tsx`): cards move with the scroll, settling at the
   middle of the screen and leaning with scroll speed, instead of playing an entrance.
+- **Planner** (`components/sections/planner.tsx`): visitors pick a type of site and its
+  extras, see a first sketch, and carry the plan to the contact form. The accordion is native
+  `<details>` and the preview is CSS only; edit the extras per type in `plans`, their names
+  in `lib/content.ts` (`plan`).
 - **Approach** (`components/sections/approach.tsx`): a pinned 3D story of the three
   project steps, scrubbed by scroll.
 
