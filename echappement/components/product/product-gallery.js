@@ -74,7 +74,7 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
           </>
         )}
         {webgl !== false && (
-          <div className="absolute right-3 top-3 grid grid-cols-2 rounded-control bg-paper/85 p-1 shadow-soft backdrop-blur-sm" role="group" aria-label="View">
+          <div className="absolute right-3 top-3 grid grid-cols-2 rounded-control bg-paper/90 p-1 shadow-soft" role="group" aria-label="View">
             <span aria-hidden className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[0.3125rem] bg-linen-2 transition-[translate] duration-300 ease-lux ${mode === "3d" ? "translate-x-full" : ""}`} />
             {[
               ["photo", "Stills", ImageIcon],

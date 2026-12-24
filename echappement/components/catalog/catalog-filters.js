@@ -185,7 +185,7 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
         aria-hidden={!open}
         inert={!open}
       >
-        <button type="button" tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/35 backdrop-blur-[2px] transition-opacity duration-300 ease-soft ${open ? "opacity-100" : "opacity-0"}`} />
+        <button type="button" tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/35 transition-opacity duration-300 ease-soft ${open ? "opacity-100" : "opacity-0"}`} />
         <div
           ref={panel}
           className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-paper shadow-float transition-transform duration-300 ease-lux sm:rounded-l-panel ${open ? "translate-x-0" : "translate-x-full"}`}

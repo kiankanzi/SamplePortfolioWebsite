@@ -8,7 +8,9 @@ export function useScrollLock(active) {
   useEffect(() => {
     if (!active) return;
     const root = document.documentElement;
-    root.style.setProperty("--scrollbar-w", `${window.innerWidth - root.clientWidth}px`);
+    // Phones have no scrollbar to stand in for, and a variable on the root restyles the whole page.
+    const bar = window.innerWidth - root.clientWidth;
+    if (bar > 0) root.style.setProperty("--scrollbar-w", `${bar}px`);
     root.style.overflow = "hidden";
     window.__lenis?.stop();
     return () => {

@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import gsap from "gsap";
-import { RotateCcw } from "lucide-react";
+import { Box, RotateCcw } from "lucide-react";
 import { PARTS, PART_BY_KEY } from "./parts";
 import { CAMERA_PRESETS } from "./camera-presets";
 import { gltfHasParts } from "./gltf-flags";
@@ -20,13 +19,28 @@ const WatchStage = dynamic(() => import("./watch-stage").then((m) => m.WatchStag
 // Parts that are hidden inside the case: selecting one opens the watch so it can be seen.
 const INTERNAL = new Set(["movement", "gearTrain", "balance"]);
 
+// Eased 0→1 progress on animation frames; returns a function that stops it.
+function animate(duration, onUpdate) {
+  let frame;
+  let start;
+  const step = (now) => {
+    start ??= now;
+    const t = Math.min(1, (now - start) / duration);
+    onUpdate(t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+    if (t < 1) frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(frame);
+}
+
 /*
   The interactive anatomy viewer: orbit and zoom the watch, open and close the exploded view,
   scrub it with the slider, pick any of the eleven components in the canvas or the index,
   and read what it does. Works without WebGL too: the index and descriptions stay usable
-  and a still render stands in for the canvas.
+  and a still render stands in for the canvas. With `onDemand` the still stays, and the 3D bundle
+  isn't downloaded, until the visitor first uses a control.
 */
-export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", model3d = null, poster, posterAlt, title, compact = false }) {
+export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", model3d = null, poster, posterAlt, title, compact = false, onDemand = false }) {
   const root = useRef(null);
   const stage = useRef(null);
   const explode = useRef(0);
@@ -38,6 +52,7 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
   const [hovered, setHovered] = useState(null);
   const [preset, setPreset] = useState("three");
   const [ready, setReady] = useState(false);
+  const [started, setStarted] = useState(!onDemand);
   const { inView, seen } = useInView(root);
   const reduced = useReducedMotion();
   const webgl = useWebGL();
@@ -53,31 +68,28 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
 
   const animateTo = useCallback(
     (to) => {
-      tween.current?.kill();
+      tween.current?.();
+      setStarted(true);
       setOpened(to > 0.5);
       if (reduced) {
         explode.current = to;
         paint(to);
         return;
       }
-      const state = { v: explode.current };
-      tween.current = gsap.to(state, {
-        v: to,
-        duration: 1.6 + Math.abs(to - state.v) * 0.8,
-        ease: "power3.inOut",
-        onUpdate: () => {
-          explode.current = state.v;
-          paint(state.v);
-        },
+      const from = explode.current;
+      tween.current = animate(1400 + Math.abs(to - from) * 600, (t) => {
+        explode.current = from + (to - from) * t;
+        paint(explode.current);
       });
     },
     [paint, reduced],
   );
 
-  useEffect(() => () => tween.current?.kill(), []);
+  useEffect(() => () => tween.current?.(), []);
 
   const select = useCallback(
     (key) => {
+      setStarted(true);
       setSelected((current) => {
         const next = current === key ? null : key;
         if (next && INTERNAL.has(next) && explode.current < 0.6) animateTo(1);
@@ -94,7 +106,8 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
   };
 
   const onSlide = (e) => {
-    tween.current?.kill();
+    tween.current?.();
+    setStarted(true);
     const v = Number(e.target.value) / 100;
     explode.current = v;
     paint(v);
@@ -102,7 +115,7 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
   };
 
   const part = selected ? PART_BY_KEY[selected] : null;
-  const show3d = webgl !== false && seen;
+  const show3d = webgl !== false && seen && started;
 
   return (
     <div ref={root} className={`grid grid-cols-1 gap-px bg-line ${compact ? "" : "lg:grid-cols-[minmax(0,1fr)_23rem]"}`}>
@@ -144,7 +157,7 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
             <div>
               <p className="eyebrow">{title || "Exploded view"}</p>
               <p className="mt-2 font-display text-sm text-ink-soft">
-                {hovered ? PART_BY_KEY[hovered]?.name : webgl === false ? "3D is unavailable on this device" : "Drag to turn · pinch or scroll to zoom"}
+                {hovered ? PART_BY_KEY[hovered]?.name : webgl === false ? "3D is unavailable on this device" : !started ? "A studio still. Open it in 3D to turn it" : !ready ? "Preparing the 3D model…" : "Drag to turn · pinch or scroll to zoom"}
               </p>
             </div>
             <p className="num text-right text-sm text-stone">
@@ -162,7 +175,7 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line px-4 py-4 sm:px-6">
           <button type="button" className="btn btn-primary btn-sm min-w-36" onClick={() => animateTo(opened ? 0 : 1)} disabled={webgl === false}>
-            {opened ? "Assemble" : "Open the watch"}
+            {started ? opened ? "Assemble" : "Open the watch" : <><Box className="size-4" strokeWidth={1.5} aria-hidden /> Open in 3D</>}
           </button>
           <label className="flex min-w-40 flex-1 items-center gap-3">
             <span className="sr-only">Exploded view amount</span>
@@ -182,7 +195,10 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
               <button
                 key={key}
                 type="button"
-                onClick={() => setPreset(key)}
+                onClick={() => {
+                  setStarted(true);
+                  setPreset(key);
+                }}
                 aria-pressed={preset === key}
                 className="chip min-w-11 justify-center px-3!"
               >

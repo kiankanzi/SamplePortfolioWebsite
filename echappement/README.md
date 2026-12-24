@@ -13,7 +13,7 @@ an advisor arranges payment by hand.
 
 - Next.js 16 App Router (JavaScript), React 19, Cache Components, `output: "standalone"`
 - Tailwind CSS 4
-- Three.js with React Three Fiber and Drei; GSAP with ScrollTrigger; Lenis
+- Three.js with React Three Fiber and Drei; Lenis
 - PostgreSQL with Prisma 7 (`@prisma/adapter-pg`)
 - Zod validation, Lucide icons, Sharp for image optimisation
 - Authentication built in: scrypt password hashes, database sessions in an HttpOnly cookie,
@@ -169,10 +169,11 @@ from `/draco`) can replace the procedural watch. A single mesh can't be taken ap
 model only drives the exploded view once at least three of its named nodes are mapped to
 components in **Atelier → 3D models**. Unmapped models are shown whole.
 
-Three.js loads only on pages that show a live model, and only in the browser. The pixel
-ratio drops when the frame rate does. Without WebGL, with reduced motion, or on low-power
-devices (data saver, slow connection, under 4 GB of memory), the homepage shows studio
-stills instead of the live model.
+Live 3D is kept to the places where turning the watch is the point: the 3D atelier, the
+anatomy page (after the first tap on "Open in 3D") and the 3D view of a product. Everything
+else, the homepage included, uses studio stills and never downloads Three.js. The canvas draws
+on demand: at full rate while something moves, a few frames a second at rest, not at all off
+screen. Phones get a lighter build of the watch, and the resolution drops if frames are slow.
 
 ### Product images
 

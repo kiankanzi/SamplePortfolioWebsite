@@ -26,7 +26,7 @@ export function CompareTray() {
         open ? "visible translate-y-0 opacity-100 duration-300" : "invisible translate-y-4 opacity-0 duration-200"
       }`}
     >
-      <div className="pointer-events-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-4 rounded-panel border border-line bg-paper/95 py-2 pl-5 pr-2.5 shadow-float backdrop-blur-sm">
+      <div className="pointer-events-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-4 rounded-panel border border-line bg-paper/[0.97] py-2 pl-5 pr-2.5 shadow-float">
         <div className="flex items-center gap-4">
           <span aria-hidden className="flex gap-1.5">
             {Array.from({ length: COMPARE_MAX }, (_, i) => (

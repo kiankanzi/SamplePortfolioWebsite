@@ -39,6 +39,7 @@ export default async function AnatomyPage() {
             poster="/editorial/anatomy-exploded.webp"
             posterAlt="A watch taken apart into its eleven components"
             title="Exploded view"
+            onDemand
           />
         </section>
       )}

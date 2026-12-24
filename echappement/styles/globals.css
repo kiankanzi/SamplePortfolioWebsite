@@ -229,6 +229,13 @@
   }
 
   /* Lets a cropped bracelet dissolve into the page. An overlay, so the canvas below is never masked. */
+  /* Close-ups run past the edge of their picture: let them dissolve instead of stopping dead. */
+  .feature-still {
+    mask-image: linear-gradient(transparent, #000 9%, #000 86%, transparent);
+    mask-origin: content-box;
+    mask-clip: content-box;
+    mask-repeat: no-repeat;
+  }
   .stage-fade::after {
     content: "";
     position: absolute;

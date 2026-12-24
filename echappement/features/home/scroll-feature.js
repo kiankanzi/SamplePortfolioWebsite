@@ -1,68 +1,47 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useInView } from "@/hooks/use-in-view";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { useWebGL } from "@/hooks/use-webgl";
-
-const WatchStage = dynamic(() => import("@/features/watch3d/watch-stage").then((m) => m.WatchStage), {
-  ssr: false,
-  loading: () => null,
-});
-
-// Where each chapter takes over, as a share of the section's scroll.
-const STARTS = [0, 0.24, 0.48, 0.8];
-const chapterAt = (p) => STARTS.reduce((found, start, i) => (p >= start ? i : found), 0);
-const smooth = (x, a, b) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 /*
-  The house watch, turned by the page: dial, profile, movement, then opened into its parts.
-  The section is tall and the stage is sticky, so it is ordinary scrolling (no scroll-jacking);
-  GSAP only reads progress. Without WebGL, or with reduced motion, four stills take the
-  chapters instead, swapped without movement.
+  The house watch in four chapters: dial, profile, movement, then opened into its parts. The
+  section is tall and the stage is sticky, so it is ordinary scrolling (no scroll-jacking).
+  Four studio stills crossfade as the page moves; the live model waits in the 3D atelier, one
+  link away. The scroll position is only read while the section is near the screen.
 */
 export function ScrollFeature({ watch, chapters, stills }) {
   const section = useRef(null);
-  const progress = useRef(0);
-  const explode = useRef(0);
   const bar = useRef(null);
   const [chapter, setChapter] = useState(0);
-  const [ready, setReady] = useState(false);
-  const { inView, seen } = useInView(section);
-  const reduced = useReducedMotion();
-  const webgl = useWebGL();
-  const live = webgl === true && !reduced;
+  const { inView } = useInView(section);
+  const count = chapters.length;
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const trigger = ScrollTrigger.create({
-      trigger: section.current,
-      start: "top top",
-      end: "bottom bottom",
-      onUpdate: (self) => {
-        const p = self.progress;
-        progress.current = p;
-        explode.current = smooth(p, 0.86, 0.98);
-        if (bar.current) bar.current.style.transform = `scaleX(${p})`;
-        setChapter((c) => {
-          const next = chapterAt(p);
-          return next === c ? c : next;
-        });
-      },
-    });
-    return () => trigger.kill();
-  }, []);
+    if (!inView) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      if (!section.current) return; // leaving the page
+      const rect = section.current.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -rect.top / (rect.height - window.innerHeight)));
+      if (bar.current) bar.current.style.transform = `scaleX(${p})`;
+      setChapter(Math.min(count - 1, Math.floor(p * count)));
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(read);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [inView, count]);
 
   return (
-    <section ref={section} aria-labelledby="feature-title" className="relative h-[340svh] lg:h-[420svh]">
+    <section ref={section} aria-labelledby="feature-title" className="relative h-[260svh] lg:h-[320svh]">
       <div className="sticky top-0 grid h-[100svh] grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-12 lg:grid-rows-1">
         <div className="stage relative lg:order-2 lg:col-span-7">
           {stills.map((still, i) => (
@@ -72,24 +51,9 @@ export function ScrollFeature({ watch, chapters, stills }) {
               alt={i === chapter ? still.alt : ""}
               fill
               sizes="(min-width: 1024px) 58vw, 100vw"
-              className={`object-contain object-bottom px-6 pt-[calc(var(--header-h)+0.5rem)] ${reduced ? "" : "transition-opacity duration-400 ease-soft"} ${
-                (live && ready) || i !== chapter ? "opacity-0" : "opacity-100"
-              }`}
+              className={`feature-still object-contain object-bottom px-6 pt-[calc(var(--header-h)+0.5rem)] transition-[opacity,scale] duration-400 ease-soft ${i === chapter ? "scale-100 opacity-100" : "scale-[0.985] opacity-0"}`}
             />
           ))}
-          {live && seen && (
-            <WatchStage
-              mode="scroll"
-              appearance={watch.appearance}
-              sizeMm={watch.caseDiameterMm}
-              caption={watch.caption}
-              explode={explode}
-              progress={progress}
-              active={inView}
-              onReady={() => setTimeout(() => setReady(true), 250)}
-              className={`!absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}
-            />
-          )}
         </div>
 
         <div className="relative z-10 flex flex-col justify-end px-[var(--gutter)] pb-8 pt-6 lg:order-1 lg:col-span-5 lg:justify-center lg:pl-[max(var(--gutter),calc((100vw-104rem)/2+var(--gutter)))] lg:pr-10">
@@ -104,7 +68,7 @@ export function ScrollFeature({ watch, chapters, stills }) {
               <li
                 key={c.title}
                 aria-current={i === chapter ? "step" : undefined}
-                className={`[grid-area:1/1] ${reduced ? "" : "transition-[opacity,translate] ease-lux"} ${
+                className={`[grid-area:1/1] transition-[opacity,translate] ease-lux ${
                   i === chapter ? "translate-y-0 opacity-100 delay-100 duration-400" : "pointer-events-none translate-y-2 opacity-0 duration-200"
                 }`}
               >
@@ -132,7 +96,7 @@ export function ScrollFeature({ watch, chapters, stills }) {
             ))}
           </ol>
           <div className="mt-8 h-0.5 w-full max-w-md overflow-hidden rounded-full bg-line" aria-hidden>
-            <div ref={bar} className="h-full origin-left scale-x-0 bg-brass" />
+            <div ref={bar} className="h-full origin-left bg-brass" style={{ transform: "scaleX(0)" }} />
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, memo, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -8,6 +8,7 @@ import { ArrowRight, ChevronDown, Heart, Search, ShoppingBag, User, X } from "lu
 import { Wordmark } from "@/components/brand/escape-wheel";
 import { useShopState } from "@/features/shop/shop-provider";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
+import { MobileMenu } from "./mobile-menu";
 
 const PRIMARY = [
   { href: "/brands", label: "Maisons" },
@@ -68,6 +69,9 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
   useScrollLock(panel === "menu" || panel === "search");
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Stable, so opening one panel doesn't re-render the others.
+  const close = useCallback(() => setPanel(null), []);
+  const keepOpen = useCallback(() => clearTimeout(timer.current), []);
   const openWatches = () => {
     clearTimeout(timer.current);
     if (panel !== "watches") openedAt.current = Date.now();
@@ -95,7 +99,7 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
       <header
         className={`fixed inset-x-0 top-0 z-50 pr-[var(--scrollbar-w,0px)] transition-[translate,background-color,border-color,box-shadow] duration-300 ease-lux ${
           hidden && !panel ? "-translate-y-full has-focus-visible:translate-y-0" : "translate-y-0"
-        } ${solid ? "border-b border-line bg-paper/90 shadow-[0_10px_30px_-24px_rgb(60_44_20/0.35)] backdrop-blur-md" : "border-b border-transparent bg-transparent"}`}
+        } ${solid ? "border-b border-line bg-paper/[0.97] shadow-[0_10px_30px_-24px_rgb(60_44_20/0.35)] lg:bg-paper/90 lg:backdrop-blur-md" : "border-b border-transparent bg-transparent"}`}
         onMouseLeave={scheduleClose}
         onBlur={(e) => {
           if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setPanel((p) => (p === "watches" ? null : p));
@@ -108,7 +112,7 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
         )}
         <div className="shell flex h-[var(--nav-h)] items-center justify-between gap-3 sm:gap-6">
           <Link href="/" className="relative z-10 -my-2 min-w-0 py-2" aria-label="Échappement, home">
-            <Wordmark className="gap-2.5 sm:gap-3" text="text-[0.86rem] tracking-[0.2em] sm:text-[1.02rem] sm:tracking-[0.3em]" />
+            <Wordmark className="gap-2.5 sm:gap-3" text="text-[0.86rem] tracking-[0.2em] max-[379px]:text-[0.78rem] max-[379px]:tracking-[0.12em] sm:text-[1.02rem] sm:tracking-[0.3em]" />
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-9">
@@ -178,16 +182,16 @@ function HeaderFrame({ brands, categories, signature, announcement = null, pathn
           brands={brands}
           categories={categories}
           signature={signature}
-          onEnter={openWatches}
-          onClose={() => setPanel(null)}
+          onEnter={keepOpen}
+          onClose={close}
         />
       </header>
 
       {/* The page dims a little behind the open menu. Never catches the pointer. */}
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-40 hidden bg-ink/15 transition-opacity duration-300 ease-soft lg:block ${panel === "watches" ? "opacity-100" : "opacity-0"}`} />
 
-      <SearchSheet open={panel === "search"} onClose={() => setPanel(null)} />
-      <MobileMenu open={panel === "menu"} brands={brands} onClose={() => setPanel(null)} pathname={pathname} />
+      <SearchSheet open={panel === "search"} onClose={close} />
+      <MobileMenu open={panel === "menu"} brands={brands} categories={categories} onClose={close} pathname={pathname} />
     </>
   );
 }
@@ -239,7 +243,9 @@ function BagLink() {
   );
 }
 
-function WatchesPanel({ open, brands, categories, signature, onEnter, onClose }) {
+const WatchesPanel = memo(function WatchesPanel({ open, brands, categories, signature, onEnter, onClose }) {
+  // Linked pages are fetched ahead when the panel opens, not on every page view.
+  const prefetch = open ? null : false;
   return (
     <div
       id="watches-panel"
@@ -254,7 +260,7 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
           <ul className="space-y-3">
             {categories.map((c) => (
               <li key={c.slug}>
-                <Link href={`/collections/${c.slug}`} onClick={onClose} className="group flex items-baseline justify-between gap-4 text-ink-soft transition-colors hover:text-ink">
+                <Link href={`/collections/${c.slug}`} prefetch={prefetch} onClick={onClose} className="group flex items-baseline justify-between gap-4 text-ink-soft transition-colors hover:text-ink">
                   <span className="font-display text-xl transition-[translate] duration-300 ease-lux group-hover:translate-x-1">{c.name}</span>
                   <span className="num text-xs text-stone">{c.count}</span>
                 </Link>
@@ -267,18 +273,18 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
           <ul className="grid grid-cols-2 gap-x-10 gap-y-3">
             {brands.map((b) => (
               <li key={b.slug}>
-                <Link href={`/brands/${b.slug}`} onClick={onClose} className="link text-[0.95rem] text-ink-soft transition-colors hover:text-ink">
+                <Link href={`/brands/${b.slug}`} prefetch={prefetch} onClick={onClose} className="link text-[0.95rem] text-ink-soft transition-colors hover:text-ink">
                   {b.name}
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/watches" onClick={onClose} className="group eyebrow mt-10 inline-flex items-center gap-3 text-brass transition-colors hover:text-ink">
+          <Link href="/watches" prefetch={prefetch} onClick={onClose} className="group eyebrow mt-10 inline-flex items-center gap-3 text-brass transition-colors hover:text-ink">
             All watches <ArrowRight className="size-3.5 transition-transform duration-300 ease-lux group-hover:translate-x-1" strokeWidth={1.5} />
           </Link>
         </div>
         {signature ? (
-          <Link href={`/watches/${signature.slug}`} onClick={onClose} className="group col-span-4 grid grid-cols-[1fr_auto] items-end gap-6 border-l border-line pl-10">
+          <Link href={`/watches/${signature.slug}`} prefetch={prefetch} onClick={onClose} className="group col-span-4 grid grid-cols-[1fr_auto] items-end gap-6 border-l border-line pl-10">
             <div>
               <p className="eyebrow mb-3 text-stone">In the window</p>
               <p className="font-display text-2xl leading-tight">{signature.name}</p>
@@ -292,11 +298,11 @@ function WatchesPanel({ open, brands, categories, signature, onEnter, onClose })
       </div>
     </div>
   );
-}
+});
 
 const SUGGESTIONS = ["Submariner", "Speedmaster", "Royal Oak", "Nautilus", "Grand Seiko", "Chronograph", "Titanium"];
 
-function SearchSheet({ open, onClose }) {
+const SearchSheet = memo(function SearchSheet({ open, onClose }) {
   const router = useRouter();
   const input = useRef(null);
   useEffect(() => {
@@ -321,7 +327,7 @@ function SearchSheet({ open, onClose }) {
       aria-label="Search the boutique"
       className={`fixed inset-0 z-[60] transition-[opacity,visibility] duration-300 ease-soft ${open ? "visible opacity-100" : "invisible opacity-0"}`}
     >
-      <button type="button" aria-label="Close search" tabIndex={-1} className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]" onClick={onClose} />
+      <button type="button" aria-label="Close search" tabIndex={-1} className="absolute inset-0 bg-ink/35 lg:backdrop-blur-[2px]" onClick={onClose} />
       <div className={`relative rounded-b-panel bg-paper shadow-float transition-transform duration-400 ease-lux ${open ? "translate-y-0" : "-translate-y-full"}`}>
         <div className="shell py-8 sm:py-14">
           <div className="flex items-center justify-between">
@@ -362,59 +368,4 @@ function SearchSheet({ open, onClose }) {
       </div>
     </div>
   );
-}
-
-function MobileMenu({ open, brands, onClose, pathname }) {
-  const links = [
-    { href: "/watches", label: "All watches" },
-    { href: "/brands", label: "Maisons" },
-    { href: "/collections/divers", label: "Collections" },
-    { href: "/anatomy", label: "Anatomy" },
-    { href: "/viewer", label: "3D Atelier" },
-    { href: "/compare", label: "Compare" },
-    { href: "/journal", label: "Journal" },
-    { href: "/about", label: "About" },
-    { href: "/contact", label: "Contact" },
-  ];
-  return (
-    <div
-      id="mobile-menu"
-      className={`fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 overflow-y-auto bg-paper overscroll-contain transition-[opacity,visibility] duration-300 ease-soft lg:hidden ${open ? "visible opacity-100" : "invisible opacity-0"}`}
-      aria-hidden={!open}
-      inert={!open}
-    >
-      <nav aria-label="Mobile" className="shell flex min-h-full flex-col pb-10 pt-6">
-        <ol className="border-t border-line">
-          {links.map((l, i) => (
-            <li
-              key={l.href}
-              className="border-b border-line"
-              style={{
-                // Lines follow one another in; on the way out they leave with the sheet.
-                transition: open ? `opacity .3s ${0.025 * i}s var(--ease-soft), transform .4s ${0.025 * i}s var(--ease-lux)` : "opacity 0s .3s, transform 0s .3s",
-                opacity: open ? 1 : 0,
-                transform: open ? "none" : "translateY(10px)",
-              }}
-            >
-              <Link href={l.href} onClick={onClose} className="flex items-baseline gap-5 py-4 transition-colors hover:text-brass active:text-brass aria-[current=page]:text-brass" aria-current={pathname === l.href ? "page" : undefined}>
-                <span className="font-display text-[2rem] font-light leading-none tracking-tight">{l.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-8 grid grid-cols-2 gap-3">
-          <Link href="/account" onClick={onClose} className="btn btn-outline btn-sm">Account</Link>
-          <Link href="/wishlist" onClick={onClose} className="btn btn-outline btn-sm">Wishlist</Link>
-        </div>
-        <p className="eyebrow mb-4 mt-10 text-stone">Maisons</p>
-        <ul className="grid grid-cols-2 gap-x-6 text-[0.9375rem] text-ink-soft">
-          {brands.map((b) => (
-            <li key={b.slug}>
-              <Link href={`/brands/${b.slug}`} onClick={onClose} className="flex min-h-11 items-center transition-colors hover:text-ink active:text-brass">{b.name}</Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-  );
-}
+});

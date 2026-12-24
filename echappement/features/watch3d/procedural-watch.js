@@ -233,6 +233,7 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
         },
         onPointerOut: () => onHover?.(null),
         onClick: (e) => {
+          if (e.delta > 6) return; // the end of a turn, not a tap
           e.stopPropagation();
           const key = pickFrom(e);
           if (key) onPick?.(key);

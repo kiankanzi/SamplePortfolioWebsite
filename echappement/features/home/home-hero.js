@@ -1,52 +1,16 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useInView } from "@/hooks/use-in-view";
-import { useWebGL } from "@/hooks/use-webgl";
-
-const WatchStage = dynamic(() => import("@/features/watch3d/watch-stage").then((m) => m.WatchStage), {
-  ssr: false,
-  loading: () => null,
-});
-
-// Skip the live model on data-saver connections and small, low-memory devices: the still is identical at rest.
-function prefersStill() {
-  const c = navigator.connection;
-  if (c?.saveData) return true;
-  if (/(^|-)2g$/.test(c?.effectiveType ?? "")) return true;
-  return (navigator.deviceMemory ?? 8) < 4;
-}
 
 /*
-  Opening frame: the house watch, lit like a studio photograph on warm linen. A still render paints first
-  (it is the LCP image), then the live model fades in over it once the browser is idle.
+  Opening frame: the house watch, lit like a studio photograph on warm linen. A still, not a live
+  model: it is the first thing every visitor loads, and it looks the same.
 */
 export function HomeHero({ watch, stats }) {
-  const root = useRef(null);
-  const { inView } = useInView(root);
-  const webgl = useWebGL();
-  const [live, setLive] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    if (!webgl || prefersStill()) return;
-    const start = () => setLive(true);
-    if ("requestIdleCallback" in window) {
-      const id = requestIdleCallback(start, { timeout: 2500 });
-      return () => cancelIdleCallback(id);
-    }
-    const id = setTimeout(start, 1200);
-    return () => clearTimeout(id);
-  }, [webgl]);
-
   return (
-    <section ref={root} aria-labelledby="hero-title" className="relative isolate overflow-hidden">
+    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       {/* The watch stands in a pool of light that falls away into the page; the cropped bracelet dissolves with it. */}
       <div className="stage stage-fade relative mt-[var(--header-h)] aspect-[4/5] max-h-[64svh] w-full sm:aspect-[5/4] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:max-h-none lg:w-[58%]">
-        {/* Below the fixed header on desktop; the still and the live model share this box, so they line up when they crossfade. */}
+        {/* Below the fixed header on desktop. */}
         <div className="absolute inset-0 lg:top-[var(--header-h)]">
         <Image
           src="/editorial/hero.webp"
@@ -55,23 +19,12 @@ export function HomeHero({ watch, stats }) {
           priority
           fetchPriority="high"
           sizes="(min-width: 1024px) 58vw, 100vw"
-          className={`object-contain object-bottom transition-opacity duration-400 ${ready ? "opacity-0" : "opacity-100"}`}
+          className="object-contain object-bottom"
         />
-        {live && (
-          <WatchStage
-            mode="hero"
-            appearance={watch.appearance}
-            sizeMm={watch.caseDiameterMm}
-            caption={watch.caption}
-            active={inView}
-            onReady={() => setTimeout(() => setReady(true), 250)}
-            className={`!absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}
-          />
-        )}
         </div>
         <Link
           href={`/watches/${watch.slug}`}
-          className="absolute bottom-5 left-5 z-10 hidden rounded-control bg-paper/80 px-3.5 py-2 text-sm text-ink-soft backdrop-blur-sm transition-colors hover:text-ink sm:block lg:bottom-8 lg:left-auto lg:right-[var(--gutter)]"
+          className="absolute bottom-5 left-5 z-10 hidden rounded-control bg-paper/85 px-3.5 py-2 text-sm text-ink-soft transition-colors hover:text-ink sm:block lg:bottom-8 lg:left-auto lg:right-[var(--gutter)]"
         >
           Pictured: {watch.brand.name} {watch.name}
         </Link>
