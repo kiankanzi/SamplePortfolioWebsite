@@ -118,7 +118,7 @@ export function Chronograph() {
         <p className="num text-center font-display text-5xl leading-none" aria-hidden>
           <span ref={digits}>00:00:00.0</span>
         </p>
-        <p className="mt-4 min-h-12 text-center text-sm text-ivory-dim" aria-live="polite">
+        <p className="mt-4 min-h-12 text-center text-sm text-ink-soft" aria-live="polite">
           {message}
         </p>
         <div className="mt-4 grid grid-cols-3 gap-2">

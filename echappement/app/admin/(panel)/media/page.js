@@ -25,7 +25,7 @@ export default async function MediaPage({ searchParams }) {
       <MediaUploader />
       <nav aria-label="Filter" className="mb-6 flex gap-5 text-sm">
         {Object.entries(KINDS).map(([k, label]) => (
-          <Link key={k} href={`/admin/media${qs({ kind: k })}`} aria-current={k === kind ? "page" : undefined} className={k === kind ? "text-ivory" : "text-muted hover:text-ivory"}>
+          <Link key={k} href={`/admin/media${qs({ kind: k })}`} aria-current={k === kind ? "page" : undefined} className={k === kind ? "text-ink" : "text-stone hover:text-ink"}>
             {label}
           </Link>
         ))}

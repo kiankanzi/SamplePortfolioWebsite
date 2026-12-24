@@ -207,7 +207,7 @@ export function TourbillonScene({ speed, held, active, onFrame, onReady }) {
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={() => onReady?.()}
     >
-      <StudioLights intensity={1.35} />
+      <StudioLights />
       <Mechanism speed={speed} held={held} onFrame={onFrame} />
     </Canvas>
   );

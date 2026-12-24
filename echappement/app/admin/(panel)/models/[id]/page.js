@@ -19,8 +19,8 @@ export default async function ModelEditPage({ params }) {
   if (id !== "new" && !model) notFound();
   return (
     <>
-      <p className="mb-6 text-xs text-muted">
-        <Link href="/admin/models" className="link hover:text-ivory">
+      <p className="mb-6 text-xs text-stone">
+        <Link href="/admin/models" className="link hover:text-ink">
           3D models
         </Link>
       </p>

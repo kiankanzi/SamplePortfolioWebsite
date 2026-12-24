@@ -14,16 +14,16 @@ export function WatchPicker({ products, current }) {
   }, {});
   return (
     <label className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
-      <span className="eyebrow text-muted">Watch</span>
+      <span className="eyebrow text-stone">Watch</span>
       <select
         value={current}
         onChange={(e) => start(() => router.replace(`${pathname}?watch=${e.target.value}`, { scroll: false }))}
-        className={`h-11 w-full min-w-0 max-w-full cursor-pointer sm:w-auto appearance-none border-b border-line-strong bg-transparent pr-6 font-display text-xl text-ivory outline-none focus-visible:border-gold sm:max-w-md ${pending ? "opacity-50" : ""}`}
+        className={`h-11 w-full min-w-0 max-w-full cursor-pointer sm:w-auto appearance-none border-b border-line-strong bg-transparent pr-6 font-display text-xl text-ink outline-none focus-visible:border-brass sm:max-w-md ${pending ? "opacity-50" : ""}`}
       >
         {Object.entries(groups).map(([brand, list]) => (
-          <optgroup key={brand} label={brand} className="bg-obsidian">
+          <optgroup key={brand} label={brand} className="bg-paper">
             {list.map((p) => (
-              <option key={p.slug} value={p.slug} className="bg-obsidian font-sans text-base">
+              <option key={p.slug} value={p.slug} className="bg-paper font-sans text-base">
                 {brand} {p.name}
               </option>
             ))}

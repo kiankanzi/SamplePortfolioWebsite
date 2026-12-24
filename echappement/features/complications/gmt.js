@@ -100,11 +100,11 @@ export function Gmt() {
                   </option>
                 ))}
               </select>
-              <span className={`num font-display text-4xl ${i ? "text-gold-soft" : "text-ivory"}`}>{t ? hhmm(t.minutes) : "––:––"}</span>
+              <span className={`num font-display text-4xl ${i ? "text-brass" : "text-ink"}`}>{t ? hhmm(t.minutes) : "––:––"}</span>
             </label>
           ))}
         </div>
-        <p className="mt-6 min-h-12 text-sm text-ivory-dim">
+        <p className="mt-6 min-h-12 text-sm text-ink-soft">
           {now &&
             (gap === 0
               ? `${name(local)} and ${name(home)} share the same time.`
@@ -112,7 +112,7 @@ export function Gmt() {
         </p>
         <div className="flex items-center justify-between gap-4 border-t border-line pt-5">
           <p className="text-sm">
-            <span className="block text-xs text-muted">Bezel, {bezel === 0 ? "not turned" : `turned ${Math.abs(bezel)} h ${bezel > 0 ? "clockwise" : "anticlockwise"}`}</span>
+            <span className="block text-xs text-stone">Bezel, {bezel === 0 ? "not turned" : `turned ${Math.abs(bezel)} h ${bezel > 0 ? "clockwise" : "anticlockwise"}`}</span>
             <span className="num mt-1 block">A third zone reads {now ? hhmm(third) : "––:––"}</span>
           </p>
           <div className="flex gap-2">

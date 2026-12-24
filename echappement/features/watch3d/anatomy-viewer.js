@@ -106,8 +106,8 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
 
   return (
     <div ref={root} className={`grid grid-cols-1 gap-px bg-line ${compact ? "" : "lg:grid-cols-[minmax(0,1fr)_23rem]"}`}>
-      <div className="relative bg-obsidian">
-        <div className={`relative ${compact ? "aspect-square sm:aspect-[4/3]" : "aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(78vh,52rem)]"}`}>
+      <div className="relative bg-paper">
+        <div className={`tile relative ${compact ? "aspect-square sm:aspect-[4/3]" : "aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(78vh,52rem)]"}`}>
           {poster && (
             <Image
               src={poster}
@@ -143,17 +143,17 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4 sm:p-6">
             <div>
               <p className="eyebrow">{title || "Exploded view"}</p>
-              <p className="mt-2 font-display text-sm text-ivory-dim">
+              <p className="mt-2 font-display text-sm text-ink-soft">
                 {hovered ? PART_BY_KEY[hovered]?.name : webgl === false ? "3D is unavailable on this device" : "Drag to turn · pinch or scroll to zoom"}
               </p>
             </div>
-            <p className="num text-right text-xs tracking-[0.2em] text-muted">
-              OPEN <span ref={readout} className="text-ivory">00%</span>
+            <p className="num text-right text-sm text-stone">
+              Open <span ref={readout} className="font-medium text-ink">00%</span>
             </p>
           </div>
 
           {model3d?.url && !glbUsable && (
-            <p className="absolute inset-x-4 bottom-24 text-xs text-muted sm:inset-x-6">
+            <p className="absolute inset-x-4 bottom-24 text-xs text-stone sm:inset-x-6">
               The uploaded model for this reference is a single mesh, so its parts cannot be separated. The anatomy below uses
               the atelier&rsquo;s reference build.
             </p>
@@ -184,19 +184,19 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
                 type="button"
                 onClick={() => setPreset(key)}
                 aria-pressed={preset === key}
-                className={`px-2 py-1 text-[0.7rem] uppercase tracking-[0.16em] transition-colors ${preset === key ? "text-gold" : "text-muted hover:text-ivory"}`}
+                className={`rounded-full px-3 py-1.5 text-sm transition-colors ${preset === key ? "bg-ink text-paper" : "text-ink-soft hover:bg-ink/5 hover:text-ink"}`}
               >
                 {p.short}
               </button>
             ))}
           </div>
-          <button type="button" onClick={reset} className="inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.16em] text-muted hover:text-ivory">
+          <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink">
             <RotateCcw className="size-3.5" aria-hidden /> Reset
           </button>
         </div>
       </div>
 
-      <aside className="flex flex-col bg-obsidian">
+      <aside className="flex flex-col bg-paper">
         <ol className={`${compact ? "flex overflow-x-auto" : "flex overflow-x-auto lg:block lg:overflow-visible"} border-b border-line`} aria-label="Components">
           {PARTS.map((p, i) => {
             const active = selected === p.key;
@@ -209,12 +209,12 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
                   onMouseLeave={() => setHovered(null)}
                   aria-pressed={active}
                   className={`group flex w-full items-baseline gap-3 border-l px-4 py-2.5 text-left transition-colors lg:px-6 ${
-                    active ? "border-gold bg-ink text-ivory" : "border-transparent text-ivory-dim hover:text-ivory"
+                    active ? "border-ink bg-linen text-ink" : "border-transparent text-ink-soft hover:text-ink"
                   }`}
                 >
-                  <span className="num text-[0.65rem] text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="num text-xs text-stone">{String(i + 1).padStart(2, "0")}</span>
                   <span className="whitespace-nowrap font-display text-base">{p.name}</span>
-                  <span className={`ml-auto hidden text-xs text-muted ${compact ? "" : "lg:inline"}`}>{p.short}</span>
+                  <span className={`ml-auto hidden text-xs text-stone ${compact ? "" : "lg:inline"}`}>{p.short}</span>
                 </button>
               </li>
             );
@@ -225,13 +225,13 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
             <article key={part.key} className="animate-fade-up">
               <p className="eyebrow">Component {String(PARTS.indexOf(part) + 1).padStart(2, "0")} / 11</p>
               <h3 className="display display-sm mt-3">{part.name}</h3>
-              <p className="mt-2 text-sm text-gold-soft">{part.material}</p>
-              <p className="mt-4 text-sm leading-relaxed text-ivory-dim">{part.description}</p>
+              <p className="mt-2 text-sm text-brass">{part.material}</p>
+              <p className="mt-4 text-sm leading-relaxed text-ink-soft">{part.description}</p>
             </article>
           ) : (
             <div>
               <p className="eyebrow">Eleven components</p>
-              <p className="mt-3 text-sm leading-relaxed text-ivory-dim">
+              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
                 Choose a component in the index or on the watch itself. The watch opens front to back, in the order a
                 watchmaker would take it apart: crystal first, case back last.
               </p>

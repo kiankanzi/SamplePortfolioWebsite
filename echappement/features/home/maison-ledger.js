@@ -27,8 +27,8 @@ export function MaisonLedger({ maisons }) {
               onFocus={() => show(i)}
               className="group flex items-baseline justify-between gap-6 py-4 lg:py-[1.15rem]"
             >
-              <span className="font-display text-3xl leading-none transition-colors duration-300 group-hover:text-gold-soft lg:text-[2.75rem]">{m.name}</span>
-              <span className="shrink-0 text-right text-xs text-muted sm:text-sm">
+              <span className="font-display text-3xl font-light leading-none tracking-tight transition-colors duration-300 group-hover:text-brass lg:text-[2.6rem]">{m.name}</span>
+              <span className="shrink-0 text-right text-xs text-stone sm:text-sm">
                 {m.city ?? m.country}, <span className="num">{m.founded}</span>
               </span>
             </WarmLink>
@@ -36,7 +36,7 @@ export function MaisonLedger({ maisons }) {
         ))}
       </ul>
       <div className="hidden lg:col-span-5 lg:block" aria-hidden>
-        <div className="sticky top-[14vh] h-[72vh] overflow-hidden">
+        <div className="tile sticky top-[14vh] h-[72vh] overflow-hidden">
           {maisons.map((m, i) =>
             asked.includes(i) && m.image ? (
               <Image

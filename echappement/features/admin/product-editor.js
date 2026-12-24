@@ -42,8 +42,8 @@ function Section({ title, children, aside }) {
   return (
     <section className="grid gap-6 border-t border-line pt-8 first:border-t-0 first:pt-0 lg:grid-cols-[13rem_1fr] lg:gap-10">
       <div>
-        <h2 className="eyebrow text-muted">{title}</h2>
-        {aside && <p className="mt-3 text-xs leading-relaxed text-muted">{aside}</p>}
+        <h2 className="eyebrow text-stone">{title}</h2>
+        {aside && <p className="mt-3 text-xs leading-relaxed text-stone">{aside}</p>}
       </div>
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">{children}</div>
     </section>
@@ -53,12 +53,12 @@ function Section({ title, children, aside }) {
 function Input({ label: text, error, hint, full, optional, children, id }) {
   return (
     <div className={`grid content-start gap-1 ${full ? "md:col-span-2" : ""}`}>
-      <label htmlFor={id} className="text-xs text-muted">
+      <label htmlFor={id} className="text-xs text-stone">
         {text}
-        {optional && <span className="ml-2 text-muted/70">(optional)</span>}
+        {optional && <span className="ml-2 text-stone/70">(optional)</span>}
       </label>
       {children}
-      {error ? <p className="field-error">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {error ? <p className="field-error">{error}</p> : hint ? <p className="text-xs text-stone">{hint}</p> : null}
     </div>
   );
 }
@@ -141,7 +141,7 @@ export function ProductEditor({ id, initial, options }) {
           />
         </Input>
         <Input label="Brand" id="p-brandId" error={errors.brandId}>
-          <select {...text("brandId")} className="input-box h-10 bg-obsidian text-sm">
+          <select {...text("brandId")} className="input-box h-10 bg-paper text-sm">
             {options.brands.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
@@ -165,13 +165,13 @@ export function ProductEditor({ id, initial, options }) {
           <textarea {...text("description")} className="input-box min-h-40 text-sm" maxLength={6000} rows={7} />
         </Input>
         <fieldset className="md:col-span-2">
-          <legend className="text-xs text-muted">Collections</legend>
+          <legend className="text-xs text-stone">Collections</legend>
           <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
             {options.categories.map((c) => (
               <label key={c.id} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  className="size-4 accent-[var(--color-gold)]"
+                  className="size-4 accent-[var(--color-brass)]"
                   checked={v.categoryIds.includes(c.id)}
                   onChange={(e) => set("categoryIds", e.target.checked ? [...v.categoryIds, c.id] : v.categoryIds.filter((x) => x !== c.id))}
                 />
@@ -190,7 +190,7 @@ export function ProductEditor({ id, initial, options }) {
           <input {...text("stock")} type="number" min={0} />
         </Input>
         <Input label="Availability" id="p-availability" error={errors.availability}>
-          <select {...text("availability")} className="input-box h-10 bg-obsidian text-sm">
+          <select {...text("availability")} className="input-box h-10 bg-paper text-sm">
             {AVAILABILITY.map(([k, l]) => (
               <option key={k} value={k}>
                 {l}
@@ -199,7 +199,7 @@ export function ProductEditor({ id, initial, options }) {
           </select>
         </Input>
         <Input label="Status" id="p-status" error={errors.status}>
-          <select {...text("status")} className="input-box h-10 bg-obsidian text-sm">
+          <select {...text("status")} className="input-box h-10 bg-paper text-sm">
             {STATUS.map(([k, l]) => (
               <option key={k} value={k}>
                 {l}
@@ -208,21 +208,21 @@ export function ProductEditor({ id, initial, options }) {
           </select>
         </Input>
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={v.featured} onChange={(e) => set("featured", e.target.checked)} className="mt-1 size-4 accent-[var(--color-gold)]" />
+          <input type="checkbox" checked={v.featured} onChange={(e) => set("featured", e.target.checked)} className="mt-1 size-4 accent-[var(--color-brass)]" />
           <span>Featured</span>
         </label>
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={v.isDemo} onChange={(e) => set("isDemo", e.target.checked)} className="mt-1 size-4 accent-[var(--color-gold)]" />
+          <input type="checkbox" checked={v.isDemo} onChange={(e) => set("isDemo", e.target.checked)} className="mt-1 size-4 accent-[var(--color-brass)]" />
           <span>
             Demonstration price
-            <span className="mt-1 block text-xs text-muted">Labels the price as fictional on the product page.</span>
+            <span className="mt-1 block text-xs text-stone">Labels the price as fictional on the product page.</span>
           </span>
         </label>
       </Section>
 
       <Section title="Specification">
         <Input label="Movement" id="p-movementType" error={errors.movementType}>
-          <select {...text("movementType")} className="input-box h-10 bg-obsidian text-sm">
+          <select {...text("movementType")} className="input-box h-10 bg-paper text-sm">
             {MOVEMENT.map(([k, l]) => (
               <option key={k} value={k}>
                 {l}
@@ -273,12 +273,12 @@ export function ProductEditor({ id, initial, options }) {
           <ImageField label="Main image" name="mainImage" value={v.mainImage} onChange={(val) => set("mainImage", val)} error={errors.mainImage} hint="Used on cards and as the first view. Empty uses the first gallery image." />
         </div>
         <div className="grid gap-3 md:col-span-2">
-          <span className="text-xs text-muted">Gallery</span>
-          {v.gallery.length === 0 && <p className="text-sm text-muted">No gallery images.</p>}
+          <span className="text-xs text-stone">Gallery</span>
+          {v.gallery.length === 0 && <p className="text-sm text-stone">No gallery images.</p>}
           <ul className="grid gap-3">
             {v.gallery.map((img, i) => (
               <li key={`${img.url}-${i}`} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3">
-                <span className="relative size-14 overflow-hidden border border-line bg-surface">
+                <span className="relative size-14 overflow-hidden border border-line bg-linen">
                   {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of an arbitrary local path */}
                   <img src={img.url} alt="" className="absolute inset-0 size-full object-contain" />
                 </span>
@@ -291,13 +291,13 @@ export function ProductEditor({ id, initial, options }) {
                   className="input-box h-10 text-sm"
                 />
                 <span className="flex gap-1">
-                  <button type="button" onClick={() => moveImage(i, -1)} disabled={i === 0} className="grid size-9 place-items-center text-ivory-dim hover:text-ivory disabled:opacity-30" aria-label="Move up">
+                  <button type="button" onClick={() => moveImage(i, -1)} disabled={i === 0} className="grid size-9 place-items-center text-ink-soft hover:text-ink disabled:opacity-30" aria-label="Move up">
                     <ArrowUp className="size-4" />
                   </button>
-                  <button type="button" onClick={() => moveImage(i, 1)} disabled={i === v.gallery.length - 1} className="grid size-9 place-items-center text-ivory-dim hover:text-ivory disabled:opacity-30" aria-label="Move down">
+                  <button type="button" onClick={() => moveImage(i, 1)} disabled={i === v.gallery.length - 1} className="grid size-9 place-items-center text-ink-soft hover:text-ink disabled:opacity-30" aria-label="Move down">
                     <ArrowDown className="size-4" />
                   </button>
-                  <button type="button" onClick={() => set("gallery", v.gallery.filter((_, j) => j !== i))} className="grid size-9 place-items-center text-ivory-dim hover:text-danger" aria-label="Remove image">
+                  <button type="button" onClick={() => set("gallery", v.gallery.filter((_, j) => j !== i))} className="grid size-9 place-items-center text-ink-soft hover:text-danger" aria-label="Remove image">
                     <X className="size-4" />
                   </button>
                 </span>
@@ -332,9 +332,9 @@ export function ProductEditor({ id, initial, options }) {
             ["hands", HANDS],
             ["strap", STRAPS],
           ].map(([k, list, toLabel]) => (
-            <label key={k} className="grid gap-1 text-xs text-muted">
+            <label key={k} className="grid gap-1 text-xs text-stone">
               {label(k)}
-              <select value={appearance[k]} onChange={(e) => setA(k, e.target.value)} className="input-box h-10 bg-obsidian text-sm text-ivory">
+              <select value={appearance[k]} onChange={(e) => setA(k, e.target.value)} className="input-box h-10 bg-paper text-sm text-ink">
                 {list.map((o) => (
                   <option key={o} value={o}>
                     {toLabel ? toLabel(o) : label(o)}
@@ -343,9 +343,9 @@ export function ProductEditor({ id, initial, options }) {
               </select>
             </label>
           ))}
-          <label className="grid gap-1 text-xs text-muted">
+          <label className="grid gap-1 text-xs text-stone">
             Sub-dials
-            <select value={appearance.subdials} onChange={(e) => setA("subdials", Number(e.target.value))} className="input-box h-10 bg-obsidian text-sm text-ivory">
+            <select value={appearance.subdials} onChange={(e) => setA("subdials", Number(e.target.value))} className="input-box h-10 bg-paper text-sm text-ink">
               {[0, 2, 3].map((n) => (
                 <option key={n} value={n}>
                   {n || "None"}
@@ -361,7 +361,7 @@ export function ProductEditor({ id, initial, options }) {
               ["accent", "Accent"],
               ["strapColor", "Strap"],
             ].map(([k, l]) => (
-              <label key={k} className="grid gap-1 text-xs text-muted">
+              <label key={k} className="grid gap-1 text-xs text-stone">
                 {l}
                 <input type="color" value={appearance[k] ?? "#000000"} onChange={(e) => setA(k, e.target.value)} className="input-box h-10 p-1" />
               </label>
@@ -369,20 +369,20 @@ export function ProductEditor({ id, initial, options }) {
           </div>
           <div className="flex flex-wrap gap-6 text-sm sm:col-span-2">
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={appearance.date} onChange={(e) => setA("date", e.target.checked)} className="size-4 accent-[var(--color-gold)]" />
+              <input type="checkbox" checked={appearance.date} onChange={(e) => setA("date", e.target.checked)} className="size-4 accent-[var(--color-brass)]" />
               Date window
             </label>
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={appearance.crownGuards} onChange={(e) => setA("crownGuards", e.target.checked)} className="size-4 accent-[var(--color-gold)]" />
+              <input type="checkbox" checked={appearance.crownGuards} onChange={(e) => setA("crownGuards", e.target.checked)} className="size-4 accent-[var(--color-brass)]" />
               Crown guards
             </label>
           </div>
           <div className="row-span-4 hidden xl:col-start-3 xl:row-start-1 xl:block">
-            <div className="relative aspect-[4/5] border border-line bg-surface">
+            <div className="relative aspect-[4/5] border border-line bg-linen">
               {preview ? (
                 <WatchStage mode="product" appearance={appearance} sizeMm={Number(v.caseDiameterMm) || 40} caption={MOVEMENT.find(([k]) => k === v.movementType)?.[1]} className="!absolute inset-0" />
               ) : (
-                <button type="button" onClick={() => setPreview(true)} className="absolute inset-0 grid place-items-center text-sm text-ivory-dim hover:text-ivory">
+                <button type="button" onClick={() => setPreview(true)} className="absolute inset-0 grid place-items-center text-sm text-ink-soft hover:text-ink">
                   Show live 3D preview
                 </button>
               )}
@@ -391,7 +391,7 @@ export function ProductEditor({ id, initial, options }) {
           {appearanceError && <p className="field-error sm:col-span-2">{appearanceError}</p>}
         </div>
         <Input label="Uploaded 3D model" id="p-model3dId" error={errors.model3dId} full hint="Optional. Manage files in 3D models.">
-          <select {...text("model3dId")} value={v.model3dId ?? ""} className="input-box h-10 bg-obsidian text-sm">
+          <select {...text("model3dId")} value={v.model3dId ?? ""} className="input-box h-10 bg-paper text-sm">
             <option value="">Procedural model (built from the settings above)</option>
             {options.models.map((m) => (
               <option key={m.id} value={m.id}>
@@ -409,7 +409,7 @@ export function ProductEditor({ id, initial, options }) {
         label={id ? "Save product" : "Create product"}
         extra={
           id ? (
-            <button type="button" onClick={onDelete} disabled={deleting} className="link ml-auto text-sm text-ivory-dim hover:text-danger">
+            <button type="button" onClick={onDelete} disabled={deleting} className="link ml-auto text-sm text-ink-soft hover:text-danger">
               {deleting ? "Deleting…" : "Delete"}
             </button>
           ) : null

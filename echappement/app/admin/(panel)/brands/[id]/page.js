@@ -15,8 +15,8 @@ export default async function BrandEditPage({ params }) {
   if (id !== "new" && !brand) notFound();
   return (
     <>
-      <p className="mb-6 text-xs text-muted">
-        <Link href="/admin/brands" className="link hover:text-ivory">
+      <p className="mb-6 text-xs text-stone">
+        <Link href="/admin/brands" className="link hover:text-ink">
           Brands
         </Link>
       </p>

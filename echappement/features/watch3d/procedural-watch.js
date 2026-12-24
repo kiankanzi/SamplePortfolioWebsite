@@ -68,7 +68,8 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
       metalness: appearance.dialFinish === "sunburst" ? 0.35 : 0.05,
       transparent: appearance.dialFinish === "openworked",
       alphaTest: appearance.dialFinish === "openworked" ? 0.5 : 0,
-      envMapIntensity: 0.55,
+      // The room is bright: a dial keeps its colour only if it mirrors little of it.
+      specularIntensity: 0.2,
     });
     const insertMesh = parts.bezel.find((m) => m.insert);
     if (insertMesh) {
@@ -76,7 +77,7 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
         map: makeInsertTexture({ appearance, r0: insertMesh.insert.r0, r1: insertMesh.insert.r1 }),
         roughness: 0.1,
         metalness: 0,
-        envMapIntensity: 0.75,
+        specularIntensity: 0.2,
       });
     }
     base.gmtHand = new THREE.MeshPhysicalMaterial({ color: appearance.bezelColor2 || "#b4202a", metalness: 0.3, roughness: 0.3 });

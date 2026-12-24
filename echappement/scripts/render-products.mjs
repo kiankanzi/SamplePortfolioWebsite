@@ -52,8 +52,12 @@ async function shoot(page, job) {
   const errors = [];
   const onError = (e) => errors.push(e.message);
   page.on("pageerror", onError);
-  await page.goto(studioUrl({ ...job, angle: job.shots[0].angle }), { waitUntil: "load", timeout: 120000 });
-  await page.waitForSelector('body[data-ready="1"]', { timeout: 120000 });
+  if (page.url() === "about:blank") {
+    await page.goto(studioUrl({ ...job, angle: job.shots[0].angle }), { waitUntil: "load", timeout: 120000 });
+    await page.waitForSelector('body[data-ready="1"]', { timeout: 120000 });
+  } else {
+    await page.evaluate((w) => window.__load(w), { appearance: JSON.stringify(job.appearance), size: job.size, caption: job.caption });
+  }
   for (const shot of job.shots) {
     const dataUrl = await page.evaluate((a) => window.__shoot(a), shot.angle);
     const png = Buffer.from(dataUrl.split(",")[1], "base64");
@@ -127,20 +131,30 @@ async function main() {
   let failed = 0;
   const started = Date.now();
   const worker = async () => {
+    // One page draws many watches, so shaders compile once. It is replaced now and then to free memory.
+    let page = null;
+    let view = null;
+    let uses = 0;
     while (next < jobs.length) {
       const job = jobs[next++];
-      const page = await browser.newPage({ viewport: job.viewport });
       const t = Date.now();
       try {
+        if (!page || uses++ > 15 || view !== job.viewport.width) {
+          await page?.close();
+          page = await browser.newPage({ viewport: job.viewport });
+          view = job.viewport.width;
+          uses = 0;
+        }
         await shoot(page, job);
         console.log(`ok   ${job.label} (${job.shots.length}) ${((Date.now() - t) / 1000).toFixed(1)}s`);
       } catch (err) {
         failed++;
         console.error(`FAIL ${job.label}: ${err.message}`);
-      } finally {
-        await page.close();
+        await page?.close().catch(() => {});
+        page = null;
       }
     }
+    await page?.close();
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
   await browser.close();

@@ -21,26 +21,26 @@ export function CartLine({ line, max }) {
 
   return (
     <li className={`grid grid-cols-[6.5rem_1fr] gap-5 border-t border-line py-8 sm:grid-cols-[9rem_1fr_auto] sm:gap-8 ${pending ? "opacity-60" : ""}`}>
-      <Link href={`/watches/${p.slug}`} className="relative aspect-[4/5] bg-surface">
+      <Link href={`/watches/${p.slug}`} className="relative aspect-[4/5] tile">
         {p.mainImage && <Image src={p.mainImage} alt={`${p.brand.name} ${p.name}`} fill sizes="144px" className="object-contain" />}
       </Link>
       <div className="min-w-0">
-        <p className="eyebrow text-muted">{p.brand.name}</p>
-        <Link href={`/watches/${p.slug}`} className="mt-2 block font-display text-xl leading-tight hover:text-gold-soft sm:text-2xl">
+        <p className="text-sm text-stone">{p.brand.name}</p>
+        <Link href={`/watches/${p.slug}`} className="mt-1 block font-display text-xl font-medium leading-tight hover:text-brass sm:text-2xl">
           {p.name}
         </Link>
-        <p className="mt-2 text-xs text-muted">
+        <p className="mt-2 text-sm text-stone">
           Ref. {p.reference} · {p.caseDiameterMm} mm · {p.caseMaterial}
         </p>
         {line.available ? (
           <div className="mt-5 flex flex-wrap items-center gap-5">
-            <label className="flex items-center gap-3 text-xs text-muted">
+            <label className="flex items-center gap-3 text-sm text-stone">
               Quantity
               <select
                 value={qty}
                 disabled={pending}
                 onChange={(e) => change(Number(e.target.value))}
-                className="input-box h-10 w-20 bg-obsidian px-3 text-sm text-ivory"
+                className="input-box h-10 w-20 px-3 text-sm"
               >
                 {Array.from({ length: limit }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
@@ -49,14 +49,14 @@ export function CartLine({ line, max }) {
                 ))}
               </select>
             </label>
-            <button type="button" disabled={pending} onClick={() => change(0)} className="link text-xs text-ivory-dim hover:text-ivory">
+            <button type="button" disabled={pending} onClick={() => change(0)} className="link text-sm text-ink-soft hover:text-ink">
               Remove
             </button>
           </div>
         ) : (
           <div className="mt-5 flex flex-wrap items-center gap-5">
             <p className="text-xs text-danger">No longer available online. Ask an advisor about sourcing it.</p>
-            <button type="button" disabled={pending} onClick={() => change(0)} className="link text-xs text-ivory-dim hover:text-ivory">
+            <button type="button" disabled={pending} onClick={() => change(0)} className="link text-sm text-ink-soft hover:text-ink">
               Remove
             </button>
           </div>

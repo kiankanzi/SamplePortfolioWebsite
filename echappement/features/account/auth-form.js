@@ -54,9 +54,9 @@ export function AuthForm({ mode }) {
         <button type="submit" className="btn btn-primary btn-block" disabled={state.busy}>
           {state.busy ? (register ? "Creating your account…" : "Signing in…") : register ? "Create account" : "Sign in"}
         </button>
-        <p className="text-sm text-ivory-dim">
+        <p className="text-sm text-ink-soft">
           {register ? "Already a client?" : "New to Échappement?"}{" "}
-          <Link href={otherHref} className="link text-ivory">
+          <Link href={otherHref} className="link text-ink">
             {register ? "Sign in" : "Create an account"}
           </Link>
         </p>

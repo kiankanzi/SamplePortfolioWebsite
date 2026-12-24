@@ -19,7 +19,7 @@ export function UserControls({ user, self }) {
     router.refresh();
   }
 
-  if (self) return <span className="text-xs text-muted">You</span>;
+  if (self) return <span className="text-xs text-stone">You</span>;
   return (
     <div className="flex flex-col items-end gap-1">
       <div className="flex items-center gap-2">
@@ -31,7 +31,7 @@ export function UserControls({ user, self }) {
           value={user.role}
           disabled={busy}
           onChange={(e) => update({ role: e.target.value })}
-          className="input-box h-9 !w-auto bg-obsidian px-2 text-xs text-ivory"
+          className="input-box h-9 !w-auto bg-paper px-2 text-xs text-ink"
         >
           <option value="CUSTOMER">Client</option>
           <option value="STAFF">Staff</option>

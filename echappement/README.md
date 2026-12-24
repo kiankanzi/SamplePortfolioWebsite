@@ -215,6 +215,12 @@ node scripts/render-plates.mjs --base=http://localhost:3000 --only=maisons --for
 The close-ups are described in `features/watch3d/plates.js`. A maison or collection without one
 gets a plain opening, so nothing breaks when you add one in the admin.
 
+The studio is lit for a page of paper and linen (`features/watch3d/studio-lights.js`): a pale
+room, because steel only looks like steel when it mirrors something bright, with dark cards that
+draw the edges. The live 3D scenes use the same light, so change it and re-render together. All
+pages of one browser share a graphics process: to go faster, run the script twice with
+different `--only` lists instead of raising `--concurrency`.
+
 In production, `/studio` returns 404 unless `RENDER_STUDIO=1` is set for both the build and the server.
 
 ### Shop

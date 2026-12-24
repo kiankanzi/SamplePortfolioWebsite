@@ -10,8 +10,6 @@ export default function WatchesPage({ searchParams }) {
   return (
     <>
       <PageIntro
-        plate="watches"
-        short
         eyebrow="The collection"
         title="Every watch in the boutique"
         lede="Twelve maisons, eight references from each. Filter by maison, collection, movement or price. Prices and stock are demonstration values."

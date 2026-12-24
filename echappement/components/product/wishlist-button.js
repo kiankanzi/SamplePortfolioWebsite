@@ -33,7 +33,7 @@ function Button({ saved, busy, onClick, className = "", withLabel, name }) {
       disabled={busy || !onClick}
       aria-pressed={saved}
       aria-label={withLabel ? undefined : saved ? `Remove ${name} from your wishlist` : `Save ${name} to your wishlist`}
-      className={`inline-flex items-center gap-2 transition-colors ${saved ? "text-gold" : "text-ivory-dim hover:text-ivory"} ${className}`}
+      className={`inline-flex items-center gap-2 transition-colors ${saved ? "text-brass" : "text-ink-soft hover:text-ink"} ${className}`}
     >
       <Heart className="size-[1.1rem]" strokeWidth={1.4} fill={saved ? "currentColor" : "none"} aria-hidden />
       {withLabel && <span className="eyebrow">{saved ? "Saved" : "Save"}</span>}

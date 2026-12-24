@@ -76,41 +76,58 @@ async function shootPlate(key, { gl, scene, camera, size }, samples) {
 
 function Studio() {
   const params = useSearchParams();
+  // The watch comes from the address, or from window.__load once the page is up.
+  const [loaded, setLoaded] = useState(null);
+  const source = loaded?.appearance ?? params.get("a");
   const appearance = useMemo(() => {
     try {
-      return normalizeAppearance(JSON.parse(params.get("a") || "{}"));
+      return normalizeAppearance(JSON.parse(source || "{}"));
     } catch {
       return normalizeAppearance({});
     }
-  }, [params]);
+  }, [source]);
   const [angleKey, setAngleKey] = useState(ANGLES[params.get("angle")] ? params.get("angle") : "hero");
   const plate = PLATES[params.get("plate")] ? params.get("plate") : null;
   const three = useRef(null);
   const angle = plate ? { rotation: PLATES[plate].turn, camera: [0, 0, 17] } : ANGLES[angleKey];
-  const size = Number(params.get("size") || 40);
-  const caption = params.get("caption") || "";
+  const size = Number(loaded?.size ?? params.get("size") ?? 40);
+  const caption = loaded?.caption ?? params.get("caption") ?? "";
   const explode = useRef(Number(params.get("explode") || PLATES[plate]?.open || (angleKey === "exploded" ? 1 : 0)));
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
-    // window.__shoot(angle) turns the watch, waits for fresh frames and returns a PNG with alpha.
+    // window.__shoot(angle) turns the watch, asks for fresh frames and returns a PNG with alpha.
     window.__shoot = async (key) => {
       if (!ANGLES[key]) throw new Error(`Unknown angle ${key}`);
       setAngleKey(key);
       explode.current = key === "exploded" ? 1 : 0;
-      await nextFrames(4);
-      await new Promise((r) => setTimeout(r, 120));
-      await nextFrames(2);
+      await new Promise((r) => setTimeout(r, 60));
+      three.current.invalidate(3);
+      await nextFrames(5);
       return document.querySelector("canvas").toDataURL("image/png");
+    };
+    // window.__load(watch) swaps the watch; the compiled shaders stay, which is most of the wait.
+    window.__load = async (next) => {
+      setLoaded(next);
+      await new Promise((r) => setTimeout(r, 60));
     };
     // window.__plate(samples) renders the plate named in the address.
     window.__plate = (samples) => shootPlate(plate, three.current, samples);
     // Give textures and the environment a few frames, then signal the renderer script.
-    const id = setTimeout(() => {
-      document.body.dataset.ready = "1";
-    }, 1200);
-    return () => clearTimeout(id);
+    // The stage only draws when asked to, so a page waiting its turn costs nothing.
+    let live = true;
+    (async () => {
+      for (let i = 0; i < 4; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        three.current.invalidate(2);
+        await nextFrames(3);
+      }
+      if (live) document.body.dataset.ready = "1";
+    })();
+    return () => {
+      live = false;
+    };
   }, [ready, plate]);
 
   return (
@@ -125,8 +142,9 @@ function Studio() {
         initialRotation={angle.rotation}
         cameraPosition={angle.camera}
         quality={params.get("q") === "low" ? "low" : "high"}
-        // Plates move in close: a finer dial, and glass that costs one pass instead of two.
-        {...(plate ? { glass: "simple", dialSize: 2048 } : null)}
+        // Clear glass, so the print on the dial stays sharp; plates move in close and need a finer dial.
+        glass="simple"
+        dialSize={plate ? 2048 : 1024}
         onReady={(state) => {
           three.current = state;
           setReady(true);

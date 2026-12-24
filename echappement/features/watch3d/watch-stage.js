@@ -231,7 +231,7 @@ export const WatchStage = forwardRef(function WatchStage(
   return (
     <Canvas
       className={className}
-      frameloop={active ? "always" : "never"}
+      frameloop={studio ? "demand" : active ? "always" : "never"}
       dpr={studio ? 1 : [1, dpr]}
       camera={{ position: initialCamera, fov, near: 0.1, far: 100 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: studio }}

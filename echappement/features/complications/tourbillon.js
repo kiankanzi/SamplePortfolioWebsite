@@ -61,7 +61,7 @@ export function Tourbillon() {
         <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
           {seen && webgl && <TourbillonScene speed={speed} held={held} active={inView} onFrame={onFrame} onReady={() => setReady(true)} />}
         </div>
-        {webgl === false && <p className="absolute inset-0 grid place-items-center px-10 text-center text-sm text-ivory-dim">This demonstration needs WebGL, which is switched off in this browser.</p>}
+        {webgl === false && <p className="absolute inset-0 grid place-items-center px-10 text-center text-sm text-ink-soft">This demonstration needs WebGL, which is switched off in this browser.</p>}
       </div>
       <div className="mx-auto mt-6 max-w-[34rem]">
         <div role="group" aria-label="Speed" className="grid grid-cols-3">
@@ -71,7 +71,7 @@ export function Tourbillon() {
               type="button"
               aria-pressed={speed === value}
               onClick={() => setSpeed(value)}
-              className={`min-h-12 border px-2 text-xs transition-colors sm:text-sm ${speed === value ? "relative z-10 border-gold text-ivory" : "-ml-px border-line text-muted first:ml-0 hover:text-ivory"}`}
+              className={`min-h-12 border px-2 text-xs transition-colors sm:text-sm ${speed === value ? "relative z-10 border-ink bg-ink text-paper" : "-ml-px border-line-strong text-ink-soft first:ml-0 hover:text-ink"}`}
             >
               {name}
             </button>
@@ -79,10 +79,10 @@ export function Tourbillon() {
         </div>
         <div className="mt-8 border-t border-line pt-6">
           <div className="flex items-end justify-between gap-6">
-            <p className="text-sm text-ivory-dim">
-              <span className="block text-xs text-muted">Average error from gravity</span>
+            <p className="text-sm text-ink-soft">
+              <span className="block text-xs text-stone">Average error from gravity</span>
               <span className="num mt-1 block">
-                <span ref={average} className="font-display text-4xl text-ivory">
+                <span ref={average} className="font-display text-4xl text-ink">
                   0.0
                 </span>{" "}
                 s a day
@@ -93,10 +93,10 @@ export function Tourbillon() {
             </button>
           </div>
           <svg viewBox="0 0 300 60" className="mt-5 w-full" aria-hidden preserveAspectRatio="none">
-            <path d="M0 30H300" stroke="#ede9df" strokeOpacity=".2" vectorEffect="non-scaling-stroke" />
-            <path ref={line} fill="none" stroke="#b99a65" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <path d="M0 30H300" stroke="#25211c" strokeOpacity=".2" vectorEffect="non-scaling-stroke" />
+            <path ref={line} fill="none" stroke="#85662b" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           </svg>
-          <p className="mt-4 min-h-12 text-sm text-ivory-dim">
+          <p className="mt-4 min-h-12 text-sm text-ink-soft">
             {held
               ? "Held still, like an ordinary escapement: the same angle, the same error, all day long."
               : "Turning: the error swings from fast to slow once a minute, and the average settles at zero."}

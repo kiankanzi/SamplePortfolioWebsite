@@ -20,8 +20,8 @@ export default async function AboutPage() {
   return (
     <>
       <PageIntro plate="about" eyebrow="About" title="Named after the part that keeps time honest" crumbs={[{ label: "Home", href: "/" }, { label: "About" }]} />
-      <section className="shell grid gap-12 py-20 lg:grid-cols-12 lg:py-32">
-        <div className="sd-unveil relative aspect-[4/3] bg-surface lg:col-span-6">
+      <section className="shell grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
+        <div className="sd-unveil relative aspect-[4/3] tile lg:col-span-6">
           <Image src="/editorial/anatomy-exploded.webp" alt="A watch taken apart into its components" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
         </div>
         <div className="prose-lux space-y-5 lg:col-span-5 lg:col-start-8">
@@ -41,12 +41,12 @@ export default async function AboutPage() {
           </p>
         </div>
       </section>
-      <section className="border-t border-line bg-ink py-24">
-        <div className="shell sd-cards grid gap-10 md:grid-cols-3">
+      <section className="border-t border-line bg-linen py-24">
+        <div className="sd-cards shell grid gap-10 md:grid-cols-3">
           {PRINCIPLES.map(([t, d]) => (
             <div key={t} className="border-t border-line pt-6">
               <h2 className="display display-sm">{t}</h2>
-              <p className="mt-4 text-sm leading-relaxed text-ivory-dim">{d}</p>
+              <p className="mt-4 text-sm leading-relaxed text-ink-soft">{d}</p>
             </div>
           ))}
         </div>

@@ -5,6 +5,7 @@ import { getSettings } from "@/services/settings";
 import { computeTotals } from "@/services/orders";
 import { CartLine } from "@/features/shop/cart-line";
 import { OrderSummary } from "@/features/shop/order-summary";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata = { title: "Your bag", robots: { index: false } };
 
@@ -12,25 +13,28 @@ async function Bag() {
   const [cart, settings] = await Promise.all([getCart(), getSettings()]);
   if (!cart.items.length) {
     return (
-      <div className="border-t border-line py-20">
-        <p className="display display-sm">Your bag is empty.</p>
-        <p className="mt-4 max-w-md text-ivory-dim">Watches you add appear here and are kept for you when you sign in on another device.</p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/watches" className="btn btn-primary">
-            Explore the watches
-          </Link>
-          <Link href="/wishlist" className="btn btn-outline">
-            Your wishlist
-          </Link>
-        </div>
-      </div>
+      <EmptyState
+        title="Your bag is empty."
+        actions={
+          <>
+            <Link href="/watches" className="btn btn-primary">
+              Explore the watches
+            </Link>
+            <Link href="/wishlist" className="btn btn-outline">
+              Your wishlist
+            </Link>
+          </>
+        }
+      >
+        Watches you add appear here, and are kept for you when you sign in on another device.
+      </EmptyState>
     );
   }
   const totals = computeTotals(cart.subtotalCents, settings);
   const blocked = cart.items.some((l) => !l.available);
   return (
     <div className="grid gap-12 lg:grid-cols-12">
-      <ul className="border-b border-line lg:col-span-8">
+      <ul className="border-b border-line lg:col-span-8" aria-label="Items in your bag">
         {cart.items.map((line) => (
           <CartLine key={line.product.id} line={line} max={MAX_PER_ITEM} />
         ))}
@@ -48,7 +52,7 @@ async function Bag() {
                 Continue to checkout
               </Link>
             )}
-            <p className="mt-5 text-xs leading-relaxed text-muted">
+            <p className="mt-5 text-xs leading-relaxed text-stone">
               Checkout reserves the watches for you. A client advisor then confirms payment and insured delivery with you directly. Up to {MAX_PER_ITEM} of any reference per client.
             </p>
           </OrderSummary>

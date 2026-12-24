@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { PageIntro } from "@/components/layout/page-intro";
 import { getFeaturedProducts, getProduct, getProductIndex } from "@/services/catalog";
+import { PageIntro } from "@/components/layout/page-intro";
 import { dialCaption, formatPrice } from "@/lib/format";
 import { AnatomyViewer } from "@/features/watch3d/anatomy-viewer";
 import { WatchPicker } from "@/features/watch3d/watch-picker";
@@ -17,15 +17,15 @@ async function Atelier({ searchParams }) {
   const requested = typeof sp.watch === "string" ? sp.watch : null;
   const slug = index.some((p) => p.slug === requested) ? requested : (featured[0]?.slug ?? index[0]?.slug);
   const product = slug ? await getProduct(slug) : null;
-  if (!product) return <p className="shell py-20 text-ivory-dim">The catalogue is empty.</p>;
+  if (!product) return <p className="shell py-20 text-ink-soft">The catalogue is empty.</p>;
   return (
     <>
       <div className="shell flex flex-wrap items-end justify-between gap-6 pb-6">
         <WatchPicker products={index} current={product.slug} />
-        <p className="text-sm text-ivory-dim">
+        <p className="text-sm text-ink-soft">
           <span className="num">{formatPrice(product.priceCents)}</span>
-          <span className="mx-3 text-muted">·</span>
-          <Link href={`/watches/${product.slug}`} className="link-static link hover:text-ivory">
+          <span className="mx-3 text-stone">·</span>
+          <Link href={`/watches/${product.slug}`} className="link-static link hover:text-ink">
             View this watch
           </Link>
         </p>
@@ -54,7 +54,7 @@ export default function ViewerPage({ searchParams }) {
         title="Open any watch on the bench"
         lede="Every reference in the boutique is built as eleven separate components. Turn it, zoom in, open it front to back and read what each part does. The models are interpretations for study, not replicas of the maisons’ calibres."
       />
-      <Suspense fallback={<div className="aspect-[4/3] border-y border-line bg-obsidian" />}>
+      <Suspense fallback={<div className="skeleton aspect-[4/3] border-y border-line" aria-hidden />}>
         <Atelier searchParams={searchParams} />
       </Suspense>
       <section className="shell grid gap-10 py-20 md:grid-cols-3">
@@ -65,7 +65,7 @@ export default function ViewerPage({ searchParams }) {
         ].map(([t, d]) => (
           <div key={t} className="border-t border-line pt-6">
             <h2 className="display display-sm">{t}</h2>
-            <p className="mt-3 text-sm text-ivory-dim">{d}</p>
+            <p className="mt-3 text-sm text-ink-soft">{d}</p>
           </div>
         ))}
       </section>

@@ -30,14 +30,14 @@ export default async function BrandsPage() {
           </thead>
           <tbody>
             {brands.map((b) => (
-              <tr key={b.id} className="hover:bg-surface">
-                <Td className="num text-muted">{b.sortOrder}</Td>
+              <tr key={b.id} className="hover:bg-linen">
+                <Td className="num text-stone">{b.sortOrder}</Td>
                 <Td>
                   <Link href={`/admin/brands/${b.id}`} className="link">
                     {b.name}
                   </Link>
                 </Td>
-                <Td className="text-ivory-dim">{[b.city, b.country].filter(Boolean).join(", ")}</Td>
+                <Td className="text-ink-soft">{[b.city, b.country].filter(Boolean).join(", ")}</Td>
                 <Td className="num">{b.founded}</Td>
                 <Td className="num">{b._count.products}</Td>
                 <Td className="text-right">{b.featured && <Badge tone="gold">Featured</Badge>}</Td>

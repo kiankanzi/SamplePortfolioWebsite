@@ -74,11 +74,11 @@ export default async function PrivacyPage() {
       body: (
         <>
           <p>
-            You can change your name, telephone number and password in <Link href="/account" className="link link-static text-ivory">your account</Link>. For a copy of everything we hold, a correction, or to have it deleted, write to{" "}
-            <a href={`mailto:${s.contactEmail}`} className="link link-static text-ivory">
+            You can change your name, telephone number and password in <Link href="/account" className="link link-static text-ink">your account</Link>. For a copy of everything we hold, a correction, or to have it deleted, write to{" "}
+            <a href={`mailto:${s.contactEmail}`} className="link link-static text-ink">
               {s.contactEmail}
             </a>{" "}
-            or use the <Link href="/contact?subject=My%20personal%20data" className="link link-static text-ivory">contact form</Link>.
+            or use the <Link href="/contact?subject=My%20personal%20data" className="link link-static text-ink">contact form</Link>.
           </p>
           <p>Accounts and orders are kept until you ask us to remove them. Messages are kept for as long as the conversation needs them.</p>
         </>

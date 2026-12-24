@@ -35,8 +35,9 @@ export function CheckoutForm({ user, total }) {
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-14">
       <fieldset className="grid gap-8">
-        <legend className="eyebrow mb-8 text-muted">
-          <span className="num mr-3 text-gold">01</span>Delivery
+        <legend className="mb-8 flex items-center gap-3 font-display text-2xl font-medium">
+          <span aria-hidden className="num grid size-8 place-items-center rounded-full border border-line-strong text-sm font-normal">1</span>
+          Delivery
         </legend>
         <div className="grid gap-8 sm:grid-cols-2">
           <Field label="Recipient" name="name" autoComplete="name" required maxLength={120} defaultValue={user.name} error={err.name} />
@@ -53,12 +54,13 @@ export function CheckoutForm({ user, total }) {
       </fieldset>
 
       <fieldset>
-        <legend className="eyebrow mb-8 text-muted">
-          <span className="num mr-3 text-gold">02</span>Payment
+        <legend className="mb-8 flex items-center gap-3 font-display text-2xl font-medium">
+          <span aria-hidden className="num grid size-8 place-items-center rounded-full border border-line-strong text-sm font-normal">2</span>
+          Payment
         </legend>
-        <div className="border border-line p-6">
-          <p className="font-display text-xl">Advisor-assisted payment</p>
-          <p className="mt-3 text-sm leading-relaxed text-ivory-dim">
+        <div className="rounded-sm border border-line bg-field p-6">
+          <p className="font-display text-xl font-medium">Advisor-assisted payment</p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
             No card is taken on this site. Placing the order reserves the watches for you; a client advisor then contacts you to arrange bank transfer or
             payment in the boutique, and insured delivery. The order stays unpaid until the advisor confirms payment.
           </p>
@@ -66,11 +68,11 @@ export function CheckoutForm({ user, total }) {
       </fieldset>
 
       <div className="grid gap-6">
-        <label className="flex items-start gap-4 text-sm text-ivory-dim">
-          <input type="checkbox" name="acceptTerms" className="mt-1 size-4 shrink-0 accent-[var(--color-gold)]" aria-invalid={err.acceptTerms ? true : undefined} />
+        <label className="flex items-start gap-4 text-sm text-ink-soft">
+          <input type="checkbox" name="acceptTerms" className="mt-1 size-4 shrink-0 accent-[var(--color-ink)]" aria-invalid={err.acceptTerms ? true : undefined} />
           <span>
             I understand this is a demonstration store: prices are fictional, nothing is charged, and no watch will be shipped. See{" "}
-            <Link href="/about" className="link text-ivory">
+            <Link href="/about" className="link text-ink">
               about this store
             </Link>
             .

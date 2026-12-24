@@ -8,7 +8,7 @@
     look    what the camera aims at, in watch units from the centre of the dial
     frame   where the watch sits on screen, as a share of the width and height from the centre
     open    0 assembled … 1 every component apart
-    light   exposure, 1 = studio, 0 = dark
+    light   exposure, 1 = studio
     room    how far the studio is turned around the watch, which places the highlights
 
   Landscape and portrait screens are framed separately; a phone is not a cropped desktop.
@@ -25,16 +25,16 @@ export const SHOTS = {
     { at: [0.37, 0.47], turn: [-0.16, -1.24, 0.05], dist: 10.6, look: [0.2, 0], frame: [0.18, 0], open: 0, light: 1, room: 0.5 },
     { at: [0.57, 0.69], turn: [0.18, Math.PI + 0.42, -0.06], dist: 8.6, look: [0, 0], frame: [-0.21, 0], open: 0, light: 1.15, room: 0 },
     { at: [0.81, 0.94], turn: [-0.26, TAU - 1.0, 0.08], dist: 19.5, look: [0, 0], frame: [0.13, 0], open: 1, light: 1.1, room: 0.15 },
-    { at: [1, 1], turn: [-0.1, TAU, 0], dist: 15, look: [0, 0], frame: [0, 0], open: 0, light: 0.12, room: 0 },
+    { at: [1, 1], turn: [-0.1, TAU, 0], dist: 15, look: [0, 0], frame: [0, 0], open: 0, light: 1, room: 0 },
   ],
   portrait: [
-    { at: [0, 0.02], ...HERO_STILL, dist: 27, look: [0, 0], frame: [0, -0.19], open: 0, light: 1, room: 0 },
+    { at: [0, 0.02], ...HERO_STILL, dist: 32, look: [0, 0], frame: [0, -0.185], open: 0, light: 1, room: 0 },
     { at: [0.15, 0.28], turn: [-0.62, -0.34, 0.2], dist: 13, look: [0.1, 0.1], frame: [0, -0.2], open: 0, light: 1, room: 0.25 },
     { at: [0.37, 0.47], turn: [-0.16, -1.24, 0.05], dist: 18, look: [0, 0], frame: [0, -0.19], open: 0, light: 1, room: 0.5 },
     { at: [0.57, 0.69], turn: [0.18, Math.PI + 0.42, -0.06], dist: 17.5, look: [0, 0], frame: [0, -0.19], open: 0, light: 1.15, room: 0 },
     // Laid on its side and opened upward: a tall stack, with the bracelet leaving left and right.
     { at: [0.81, 0.94], turn: [-1.2, TAU - 0.12, 1.42], dist: 35, look: [0, 0], frame: [0, -0.16], open: 1, light: 1.1, room: 0.15 },
-    { at: [1, 1], turn: [-0.1, TAU, 0], dist: 24, look: [0, 0], frame: [0, 0], open: 0, light: 0.12, room: 0 },
+    { at: [1, 1], turn: [-0.1, TAU, 0], dist: 24, look: [0, 0], frame: [0, 0], open: 0, light: 1, room: 0 },
   ],
 };
 

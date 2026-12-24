@@ -57,10 +57,10 @@ export default async function ShippingPage() {
       body: (
         <>
           <p>
-            Until payment is confirmed you can cancel an order yourself, in one step, from <Link href="/account" className="link link-static text-ivory">your account</Link>. The watches go back into stock at once.
+            Until payment is confirmed you can cancel an order yourself, in one step, from <Link href="/account" className="link link-static text-ink">your account</Link>. The watches go back into stock at once.
           </p>
           <p>
-            After that, <Link href="/contact?subject=Changing%20an%20order" className="link link-static text-ivory">write to an advisor</Link>, who can stop an order that has not left the building.
+            After that, <Link href="/contact?subject=Changing%20an%20order" className="link link-static text-ink">write to an advisor</Link>, who can stop an order that has not left the building.
           </p>
         </>
       ),

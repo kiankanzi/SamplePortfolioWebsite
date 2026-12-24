@@ -72,7 +72,7 @@ const SECTIONS = [
       <>
         <p>Oils dry and seals harden. Most makers advise a full service every five to ten years, depending on the movement and how you wear it. Go sooner if the watch gains or loses noticeably more than it did, stops before its power reserve is used up, or shows mist under the crystal.</p>
         <p>
-          Ask for the maison’s own service or an authorised workshop, and keep the paperwork with the watch. For a view of the parts involved, see <Link href="/anatomy" className="link link-static text-ivory">the anatomy of a watch</Link>.
+          Ask for the maison’s own service or an authorised workshop, and keep the paperwork with the watch. For a view of the parts involved, see <Link href="/anatomy" className="link link-static text-ink">the anatomy of a watch</Link>.
         </p>
       </>
     ),

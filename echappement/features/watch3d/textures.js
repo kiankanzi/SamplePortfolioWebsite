@@ -364,7 +364,20 @@ export function makeDialTexture(opts) {
   const ctx = c.getContext("2d");
   drawDial(ctx, S, opts);
   const texture = toTexture(c);
-  // Repaint once web fonts are ready so numerals use the real typefaces.
+  // The dial numerals are set in Bodoni, which the interface itself no longer uses, so ask
+  // for it explicitly; then repaint once web fonts are ready so numerals use the real typefaces.
+  if (typeof document !== "undefined" && document.fonts?.load) {
+    const bodoni = getComputedStyle(document.documentElement).getPropertyValue("--font-bodoni").trim();
+    if (bodoni) {
+      document.fonts
+        .load(`500 32px ${bodoni}`)
+        .then(() => {
+          drawDial(ctx, S, opts);
+          texture.needsUpdate = true;
+        })
+        .catch(() => {});
+    }
+  }
   if (typeof document !== "undefined" && document.fonts?.status !== "loaded") {
     document.fonts.ready.then(() => {
       drawDial(ctx, S, opts);

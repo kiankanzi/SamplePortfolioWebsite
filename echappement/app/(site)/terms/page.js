@@ -47,7 +47,7 @@ const SECTIONS = [
     title: "Articles and advice",
     body: (
       <p>
-        The journal, the <Link href="/care" className="link link-static text-ivory">care guide</Link> and the working demonstrations are general information. For your own watch, follow the manual or ask a watchmaker.
+        The journal, the <Link href="/care" className="link link-static text-ink">care guide</Link> and the working demonstrations are general information. For your own watch, follow the manual or ask a watchmaker.
       </p>
     ),
   },

@@ -11,8 +11,8 @@ export const at = (deg, r) => [f(Math.sin((deg * Math.PI) / 180) * r), f(-Math.c
 export function Instrument({ label, children, className = "" }) {
   return (
     <div className={`instrument relative aspect-square w-full ${className}`}>
-      <div aria-hidden className="absolute inset-0 rounded-full [background:conic-gradient(from_210deg,#5d5f62,#d9dadb_12%,#6d6f72_24%,#3a3b3d_38%,#aeb0b2_52%,#55575a_64%,#e4e4e2_78%,#4a4b4d_90%,#5d5f62)]" />
-      <div aria-hidden className="absolute inset-[1.1%] rounded-full [background:conic-gradient(from_30deg,#2c2d2f,#77797c_14%,#38393b_30%,#8f9194_46%,#2f3032_60%,#6b6d70_76%,#2c2d2f)]" />
+      <div aria-hidden className="absolute inset-0 rounded-full [background:conic-gradient(from_210deg,#a3a19d,#f1f0ec_12%,#b1afab_24%,#83817d_38%,#dddbd6_52%,#97958f_64%,#f6f5f1_78%,#8f8d88_90%,#a3a19d)]" />
+      <div aria-hidden className="absolute inset-[1.1%] rounded-full [background:conic-gradient(from_30deg,#7d7b77,#c9c7c2_14%,#8b8985_30%,#e3e1dc_46%,#75736f_60%,#bdbbb6_76%,#7d7b77)]" />
       <svg viewBox="-200 -200 400 400" role="img" aria-label={label} className="absolute inset-[3.2%] h-[93.6%] w-[93.6%] overflow-visible">
         <defs>
           <radialGradient id="lacquer" cx="38%" cy="28%" r="85%">
@@ -65,7 +65,7 @@ export function Ticks({ count, r, len = 6, strong, strongLen = 12, width = 0.8, 
 
 export function Numerals({ items, r, size = 14, serif = false, radial = false, color = "#ede9df", opacity = 1 }) {
   return (
-    <g fill={color} opacity={opacity} fontSize={size} textAnchor="middle" className={serif ? "font-display" : "font-sans"} style={{ fontVariantNumeric: "lining-nums tabular-nums" }}>
+    <g fill={color} opacity={opacity} fontSize={size} textAnchor="middle" className={serif ? "[font-family:var(--font-bodoni),serif]" : "font-sans"} style={{ fontVariantNumeric: "lining-nums tabular-nums" }}>
       {items.map(([label, deg]) => {
         const [x, y] = at(deg, r);
         const turn = deg > 90 && deg < 270 ? deg + 180 : deg;

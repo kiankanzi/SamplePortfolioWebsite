@@ -28,22 +28,25 @@ const LABELS = {
   crystal: ["up", 34],
   bezel: ["down", 34],
   hands: ["up", 118],
-  dial: ["down", 34],
-  case: ["up", 78],
+  dial: ["down", 146],
+  case: ["up", 42],
   crown: ["up", 34],
   movement: ["down", 96],
-  gearTrain: ["down", 52],
-  balance: ["down", 118],
-  caseBack: ["down", 34],
+  gearTrain: ["down", 96],
+  balance: ["down", 152],
+  caseBack: ["down", 12],
 };
-const LABELLED = PARTS.filter((p) => LABELS[p.key]).map((p) => ({ ...p, side: LABELS[p.key][0], line: LABELS[p.key][1] }));
+const LABELLED = PARTS.map((p, i) => ({ ...p, number: i + 1 }))
+  .filter((p) => LABELS[p.key])
+  .map((p) => ({ ...p, side: LABELS[p.key][0], line: LABELS[p.key][1] }));
 // Where each scene's text sits, so it never covers the watch (see the frames in cinema-shots.js).
 const PLACE = ["", "lg:justify-self-start", "lg:justify-self-start", "lg:justify-self-end", "lg:justify-self-start lg:!self-end lg:pb-24"];
 
 /*
-  The opening film. A still render paints first (it is the LCP image), then the live watch
-  fades in over it in exactly the same pose. Scrolling plays the film: dial, profile, movement,
-  every part in the air, and back together.
+  The opening film. It begins as the homepage's hero: text on paper, the house watch on a lit
+  linen panel. As the page scrolls the panel opens to fill the screen. A still render paints
+  first (it is the LCP image), then the live watch fades in over it in exactly the same pose.
+  Scrolling plays the film: dial, profile, movement, every part in the air, and back together.
 
   The section is tall and its stage is sticky, so this is ordinary scrolling: the page is never
   held or hijacked, and GSAP ScrollTrigger only reports progress. Without WebGL, on data-saver,
@@ -109,13 +112,15 @@ export function Cinema({ watch, stats, chapters, stills }) {
     } ${PLACE[i]}`;
 
   return (
-    <section ref={section} aria-labelledby="hero-title" className="relative h-[560svh] lg:h-[640svh]">
+    <section ref={section} aria-labelledby="hero-title" className="film relative h-[560svh] lg:h-[640svh]">
       <div className="sticky top-0 isolate h-[100svh] overflow-hidden">
+        {/* The lit panel, which opens to the whole screen (styles/motion.css). */}
+        <div aria-hidden className="film-room tile absolute inset-0 -z-20" />
         {/* Stage */}
         <div className="absolute inset-0 -z-10" aria-hidden={live && ready ? true : undefined}>
           {/* Same pose, size and position as the first shot, in both framings. */}
           <div
-            className={`absolute left-1/2 top-[31%] aspect-[4/5] h-[63%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-1000 landscape:left-[70%] landscape:top-1/2 landscape:h-full ${
+            className={`absolute left-1/2 top-[31.5%] aspect-[4/5] h-[53.1%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-1000 landscape:left-[70%] landscape:top-1/2 landscape:h-full ${
               (live && ready) || scene > 0 ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -151,9 +156,8 @@ export function Cinema({ watch, stats, chapters, stills }) {
             />
           )}
         </div>
-        {/* Phones: the header and the text sit over a ceiling and a floor of obsidian. */}
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-obsidian from-30% to-transparent landscape:hidden" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[62%] bg-linear-to-t from-obsidian from-45% to-transparent landscape:hidden" />
+        {/* Phones: the text sits on a floor of paper. */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-linear-to-t from-paper from-80% to-paper/0 landscape:hidden" />
 
         {/* Names of the parts, carried by the parts themselves. */}
         <div aria-hidden className={`absolute inset-0 -z-10 transition-opacity duration-500 ${scene === 4 && live ? "opacity-100" : "opacity-0"}`}>
@@ -166,12 +170,12 @@ export function Cinema({ watch, stats, chapters, stills }) {
               data-side={p.side}
               className="group absolute left-0 top-0 hidden opacity-0 transition-opacity duration-500 data-on:opacity-100 lg:block"
             >
-              <span className="absolute left-0 w-px bg-linear-to-t from-gold to-gold/20 group-data-[side=down]:top-0 group-data-[side=up]:bottom-0" style={{ height: p.line }} />
+              <span className="absolute left-0 w-px bg-linear-to-t from-ink/70 to-ink/20 group-data-[side=down]:top-0 group-data-[side=up]:bottom-0" style={{ height: p.line }} />
               <span
-                className="absolute left-0 flex -translate-x-1/2 items-baseline gap-2 whitespace-nowrap text-sm text-ivory"
+                className="absolute left-0 flex -translate-x-1/2 items-baseline gap-2 whitespace-nowrap text-sm text-ink"
                 style={{ [p.side === "down" ? "top" : "bottom"]: p.line + 6 }}
               >
-                <span className="num text-[0.65rem] text-gold">{String(PARTS.indexOf(p) + 1).padStart(2, "0")}</span>
+                <span className="num text-xs text-stone">{String(p.number).padStart(2, "0")}</span>
                 {p.name}
               </span>
             </div>
@@ -181,14 +185,14 @@ export function Cinema({ watch, stats, chapters, stills }) {
         <div className="shell grid h-full grid-cols-1 pb-24 pt-[calc(var(--header-h)+1rem)]">
           {/* Scene 0: the title */}
           <div className={text(0)}>
-            <p className="eyebrow text-gold">Fine watches, explained</p>
-            <h1 id="hero-title" className="display display-xl words-rise mt-5 lg:mt-7" style={{ "--at": "120ms" }}>
+            <p className="eyebrow text-stone">Fine watches, explained</p>
+            <h1 id="hero-title" className="display display-xl words-rise mt-4 lg:mt-5" style={{ "--at": "120ms" }}>
               {["Time,", "taken", "apart."].map((w, i) => (
                 <span key={w}>
                   <span className="w" style={{ "--i": i * 1.6 }}>
                     <span>{w}</span>
                   </span>
-                  {i < 2 ? <br className={i === 1 ? "hidden lg:inline" : ""} /> : null}{" "}
+                  {i === 0 ? <br /> : null}{" "}
                 </span>
               ))}
             </h1>
@@ -208,16 +212,16 @@ export function Cinema({ watch, stats, chapters, stills }) {
           {/* Scenes 1–4 */}
           {chapters.map((c, i) => (
             <div key={c.title} className={`${text(i + 1)} max-w-md`}>
-              <p className="eyebrow text-gold">
+              <p className="eyebrow text-stone">
                 {watch.brand.name} · {watch.name}
               </p>
               <h2 className="display display-md mt-4 text-balance lg:mt-6">{c.title}</h2>
-              <p className="mt-4 text-sm text-ivory-dim sm:text-base lg:mt-6">{c.text}</p>
+              <p className="mt-4 text-sm text-ink-soft sm:text-base lg:mt-6">{c.text}</p>
               {c.facts && (
                 <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-4 text-sm lg:mt-8 lg:pt-5">
                   {c.facts.map(([k, v]) => (
                     <div key={k}>
-                      <dt className="text-xs text-muted">{k}</dt>
+                      <dt className="text-xs text-stone">{k}</dt>
                       <dd className="mt-1">{v}</dd>
                     </div>
                   ))}
@@ -234,20 +238,20 @@ export function Cinema({ watch, stats, chapters, stills }) {
 
         {/* Floor: facts and the cue to scroll, only under the title */}
         <div className={`absolute inset-x-0 bottom-0 transition-opacity duration-500 ${scene === 0 ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-          <div className="shell flex items-center justify-between gap-6 border-t border-line py-5 text-xs text-muted">
+          <div className="shell flex items-center justify-between gap-6 border-t border-line py-5 text-xs text-stone">
             <dl className="flex gap-6 sm:gap-10">
               {stats.map(([label, value], i) => (
                 <div key={label} className={`flex items-baseline gap-2 ${i === 2 ? "max-sm:hidden" : ""}`}>
                   <dt className="sr-only">{label}</dt>
-                  <dd className="num font-display text-lg leading-none text-ivory">{value}</dd>
+                  <dd className="num font-display text-lg leading-none text-ink">{value}</dd>
                   <span aria-hidden>{label}</span>
                 </div>
               ))}
             </dl>
-            <button type="button" onClick={() => goTo(1)} tabIndex={scene === 0 ? undefined : -1} className="scroll-cue eyebrow -my-3 flex items-center gap-4 py-3 text-ivory-dim hover:text-ivory">
+            <button type="button" onClick={() => goTo(1)} tabIndex={scene === 0 ? undefined : -1} className="scroll-cue eyebrow -my-3 flex items-center gap-4 py-3 text-ink-soft hover:text-ink">
               Scroll
               <span aria-hidden className="relative block h-8 w-px overflow-hidden bg-line-strong">
-                <span className="absolute inset-0 bg-gold" />
+                <span className="absolute inset-0 bg-brass" />
               </span>
             </button>
           </div>
@@ -256,14 +260,14 @@ export function Cinema({ watch, stats, chapters, stills }) {
         {/* Chapter rail */}
         <nav aria-label="Film chapters" className="absolute right-[calc(var(--gutter)/2)] top-1/2 hidden -translate-y-1/2 lg:block">
           <span aria-hidden className="absolute bottom-4 right-0 top-4 w-px bg-line">
-            <span ref={rail} className="block h-full w-px origin-top bg-gold" style={{ transform: "scaleY(0)" }} />
+            <span ref={rail} className="block h-full w-px origin-top bg-brass" style={{ transform: "scaleY(0)" }} />
           </span>
           <ol>
             {["Opening", "Dial", "Case", "Movement", "Components"].map((label, i) => (
               <li key={label}>
                 <button type="button" onClick={() => goTo(i)} aria-current={scene === i ? "step" : undefined} className="group flex h-11 w-full items-center justify-end gap-3 pl-6">
-                  <span className={`text-xs transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 opacity-0 ${scene === i ? "text-ivory" : "text-ivory-dim"}`}>{label}</span>
-                  <span aria-hidden className={`block h-px transition-[width,background-color] duration-300 ${scene === i ? "w-5 bg-gold" : "w-2.5 bg-muted"}`} />
+                  <span className={`text-xs transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 opacity-0 ${scene === i ? "text-ink" : "text-ink-soft"}`}>{label}</span>
+                  <span aria-hidden className={`block h-px transition-[width,background-color] duration-300 ${scene === i ? "w-5 bg-brass" : "w-2.5 bg-stone"}`} />
                 </button>
               </li>
             ))}

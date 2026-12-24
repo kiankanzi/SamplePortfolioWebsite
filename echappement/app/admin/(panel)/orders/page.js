@@ -20,11 +20,11 @@ export default async function OrdersPage({ searchParams }) {
     <>
       <PageHeader eyebrow="Boutique" title="Orders" description="Every reservation, from placement to delivery. Payment is confirmed here by an advisor; nothing is marked paid automatically." />
       <FilterBar>
-        <label className="grid gap-1 text-xs text-muted">
+        <label className="grid gap-1 text-xs text-stone">
           Search
           <input name="q" defaultValue={q} placeholder="Order number or email" className={`${inputClass} w-64`} />
         </label>
-        <label className="grid gap-1 text-xs text-muted">
+        <label className="grid gap-1 text-xs text-stone">
           Status
           <select name="status" defaultValue={status} className={selectClass}>
             <option value="">Any status</option>
@@ -51,16 +51,16 @@ export default async function OrdersPage({ searchParams }) {
           </thead>
           <tbody>
             {data.rows.map((o) => (
-              <tr key={o.id} className="hover:bg-surface">
+              <tr key={o.id} className="hover:bg-linen">
                 <Td>
                   <Link href={`/admin/orders/${o.id}`} className="num link whitespace-nowrap">
                     {o.number}
                   </Link>
                 </Td>
-                <Td className="whitespace-nowrap text-xs text-ivory-dim">{formatDateTime(o.createdAt)}</Td>
-                <Td className="max-w-56 truncate text-ivory-dim">
+                <Td className="whitespace-nowrap text-xs text-ink-soft">{formatDateTime(o.createdAt)}</Td>
+                <Td className="max-w-56 truncate text-ink-soft">
                   {o.email}
-                  {o.isDemo && <span className="ml-2 text-xs text-muted">demo</span>}
+                  {o.isDemo && <span className="ml-2 text-xs text-stone">demo</span>}
                 </Td>
                 <Td className="num">{o._count.items}</Td>
                 <Td>

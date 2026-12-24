@@ -153,6 +153,18 @@
       animation-range: cover calc(26% + 9% * var(--i)) cover calc(28% + 9% * var(--i));
     }
 
+    /* The film: the hero's linen panel opens to fill the screen as the first shot begins. */
+    .film {
+      view-timeline: --film block;
+    }
+    @media (width >= 64rem) {
+      .film-room {
+        animation: film-room linear both;
+        animation-timeline: --film;
+        animation-range: contain 1% contain 11%;
+      }
+    }
+
     /* Page openings: the picture eases back as the title scrolls away. */
     .sd-leave {
       animation: sd-leave linear both;
@@ -192,7 +204,7 @@
 }
 @keyframes sd-lit {
   from {
-    opacity: 0.16;
+    opacity: 0.22;
   }
 }
 @keyframes travel {
@@ -206,6 +218,14 @@
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes film-room {
+  from {
+    clip-path: inset(0 0 0 44%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 @keyframes sd-leave {

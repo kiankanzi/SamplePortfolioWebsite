@@ -59,10 +59,10 @@ export function ResourceForm({ fields, initial = {}, url, method = "POST", redir
           if (f.type === "checkbox") {
             return (
               <label key={f.name} className={`flex items-start gap-3 text-sm ${span}`}>
-                <input type="checkbox" name={f.name} checked={Boolean(values[f.name])} onChange={(e) => set(f.name, e.target.checked)} className="mt-1 size-4 accent-[var(--color-gold)]" />
+                <input type="checkbox" name={f.name} checked={Boolean(values[f.name])} onChange={(e) => set(f.name, e.target.checked)} className="mt-1 size-4 accent-[var(--color-brass)]" />
                 <span>
                   {f.label}
-                  {f.hint && <span className="mt-1 block text-xs text-muted">{f.hint}</span>}
+                  {f.hint && <span className="mt-1 block text-xs text-stone">{f.hint}</span>}
                 </span>
               </label>
             );
@@ -79,14 +79,14 @@ export function ResourceForm({ fields, initial = {}, url, method = "POST", redir
           };
           return (
             <div key={f.name} className={`grid content-start gap-1 ${span}`}>
-              <label htmlFor={common.id} className="text-xs text-muted">
+              <label htmlFor={common.id} className="text-xs text-stone">
                 {f.label}
-                {!f.required && f.type !== "color" && <span className="ml-2 text-graphite">optional</span>}
+                {!f.required && f.type !== "color" && <span className="ml-2 text-stone">optional</span>}
               </label>
               {f.type === "textarea" ? (
                 <textarea {...common} rows={f.rows ?? 5} />
               ) : f.type === "select" ? (
-                <select {...common} className={`${common.className} bg-obsidian`}>
+                <select {...common} className={`${common.className} bg-paper`}>
                   {f.options.map(([v, l]) => (
                     <option key={v} value={v}>
                       {l}
@@ -96,7 +96,7 @@ export function ResourceForm({ fields, initial = {}, url, method = "POST", redir
               ) : (
                 <input {...common} type={f.type === "number" ? "number" : f.type === "color" ? "color" : f.type ?? "text"} step={f.step} min={f.min} />
               )}
-              {err ? <p className="field-error">{err}</p> : f.hint ? <p className="text-xs text-muted">{f.hint}</p> : null}
+              {err ? <p className="field-error">{err}</p> : f.hint ? <p className="text-xs text-stone">{f.hint}</p> : null}
             </div>
           );
         })}
@@ -107,7 +107,7 @@ export function ResourceForm({ fields, initial = {}, url, method = "POST", redir
         message={message}
         extra={
           deleteUrl ? (
-            <button type="button" onClick={onDelete} disabled={deleting} className="link ml-auto text-sm text-ivory-dim hover:text-danger">
+            <button type="button" onClick={onDelete} disabled={deleting} className="link ml-auto text-sm text-ink-soft hover:text-danger">
               {deleting ? "Deleting…" : "Delete"}
             </button>
           ) : null

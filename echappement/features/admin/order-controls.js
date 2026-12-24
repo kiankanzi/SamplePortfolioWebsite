@@ -28,10 +28,10 @@ export function OrderControls({ order, next }) {
 
   return (
     <form onSubmit={onSubmit} className="grid gap-5 border border-line p-5">
-      <h2 className="eyebrow text-muted">Update</h2>
-      <label className="grid gap-1 text-xs text-muted">
+      <h2 className="eyebrow text-stone">Update</h2>
+      <label className="grid gap-1 text-xs text-stone">
         Move to
-        <select name="status" defaultValue="" className="input-box h-10 bg-obsidian text-sm text-ivory" disabled={!next.length}>
+        <select name="status" defaultValue="" className="input-box h-10 bg-paper text-sm text-ink" disabled={!next.length}>
           <option value="">{next.length ? "Keep current status" : "Final status"}</option>
           {next.map((s) => (
             <option key={s} value={s}>
@@ -40,9 +40,9 @@ export function OrderControls({ order, next }) {
           ))}
         </select>
       </label>
-      <label className="grid gap-1 text-xs text-muted">
+      <label className="grid gap-1 text-xs text-stone">
         Payment
-        <select name="paymentStatus" defaultValue={order.paymentStatus} className="input-box h-10 bg-obsidian text-sm text-ivory">
+        <select name="paymentStatus" defaultValue={order.paymentStatus} className="input-box h-10 bg-paper text-sm text-ink">
           {PAYMENT.map((s) => (
             <option key={s} value={s}>
               {PAYMENT_STATUS_LABELS[s]}
@@ -50,15 +50,15 @@ export function OrderControls({ order, next }) {
           ))}
         </select>
       </label>
-      <label className="grid gap-1 text-xs text-muted">
+      <label className="grid gap-1 text-xs text-stone">
         Payment reference
         <input name="paymentReference" defaultValue={order.paymentReference} maxLength={120} className="input-box h-10 text-sm" placeholder="Bank transfer or receipt number" />
       </label>
-      <label className="grid gap-1 text-xs text-muted">
+      <label className="grid gap-1 text-xs text-stone">
         Note for the history
         <textarea name="note" rows={3} maxLength={1000} className="input-box text-sm" placeholder="Visible to staff and the client" />
       </label>
-      <p className="text-xs leading-relaxed text-muted">Cancelling, or refunding before shipping, returns the pieces to stock.</p>
+      <p className="text-xs leading-relaxed text-stone">Cancelling, or refunding before shipping, returns the pieces to stock.</p>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
           {busy ? "Saving…" : "Save"}

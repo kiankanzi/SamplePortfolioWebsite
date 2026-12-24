@@ -126,7 +126,7 @@ export function Designer() {
     <>
       <section ref={box} aria-label="Design tool" className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,34rem)]">
         {/* The watch */}
-        <div className="sticky top-0 z-10 h-[52svh] bg-obsidian pt-[var(--header-h)] lg:z-0  lg:h-[100svh]">
+        <div className="sticky top-0 z-10 h-[52svh] tile pt-[var(--header-h)] lg:z-0 lg:h-[100svh]">
           <div className="relative h-full">
             {mounted && webgl && (
               <WatchStage
@@ -151,16 +151,16 @@ export function Designer() {
               />
             )}
             {webgl === false && (
-              <p className="absolute inset-0 m-auto h-fit max-w-xs text-center text-sm text-ivory-dim">The live model needs WebGL, which is switched off in this browser. You can still choose parts and send the design to an advisor.</p>
+              <p className="absolute inset-0 m-auto h-fit max-w-xs text-center text-sm text-ink-soft">The live model needs WebGL, which is switched off in this browser. You can still choose parts and send the design to an advisor.</p>
             )}
-            <div className="absolute inset-y-0 left-[calc(var(--gutter)-0.75rem)] flex flex-col justify-center" role="group" aria-label="View">
+            <div className="absolute inset-y-0 left-[calc(var(--gutter)-0.75rem)] flex flex-col items-start justify-center gap-1" role="group" aria-label="View">
               {[
                 ["three", "¾"],
                 ["front", "Front"],
                 ["side", "Side"],
                 ["back", "Back"],
               ].map(([key, label]) => (
-                <button key={key} type="button" aria-pressed={preset === key} aria-label={key === "three" ? "Three-quarter view" : undefined} onClick={() => setPreset(key)} className={`min-h-11 min-w-11 px-3 text-left text-xs transition-colors ${preset === key ? "text-gold-soft" : "text-muted hover:text-ivory"}`}>
+                <button key={key} type="button" aria-pressed={preset === key} aria-label={key === "three" ? "Three-quarter view" : undefined} onClick={() => setPreset(key)} className={`min-h-10 min-w-11 rounded-full px-3 text-left text-sm transition-colors ${preset === key ? "bg-ink text-paper" : "text-ink-soft hover:bg-ink/5 hover:text-ink"}`}>
                   {label}
                 </button>
               ))}
@@ -169,8 +169,8 @@ export function Designer() {
         </div>
 
         {/* The choices */}
-        <div className="relative px-[var(--gutter)] pb-16 pt-8 lg:min-h-[100svh] lg:before:absolute lg:before:bottom-0 lg:before:left-0 lg:before:top-[calc(var(--header-h)+1rem)] lg:before:w-px lg:before:bg-line lg:px-10 lg:pt-[calc(var(--header-h)+2.5rem)] xl:px-14">
-          <p className="eyebrow text-gold">The drawing board</p>
+        <div className="relative px-[var(--gutter)] pb-16 pt-8 lg:min-h-[100svh] lg:px-10 lg:pt-[calc(var(--header-h)+2.5rem)] xl:px-14">
+          <p className="eyebrow text-stone">The drawing board</p>
           <h1 className="display display-md mt-4">
             <Words text="Design your own watch" />
           </h1>
@@ -181,7 +181,7 @@ export function Designer() {
             {tab === "start" && (
               <ul className="grid gap-px bg-line sm:grid-cols-2">
                 {STARTS.map((s) => (
-                  <li key={s.name} className="bg-obsidian">
+                  <li key={s.name} className="bg-paper">
                     <button
                       type="button"
                       aria-pressed={encode(s.design) === encode(design)}
@@ -191,13 +191,13 @@ export function Designer() {
                       }}
                       className="group flex h-full w-full items-start gap-4 py-5 pr-4 text-left sm:px-4"
                     >
-                      <span className="relative block h-20 w-16 shrink-0 bg-surface">
+                      <span className="relative block h-20 w-16 shrink-0 tile">
                         <Image src={startSrc(s.key)} alt="" fill sizes="96px" className="object-contain" />
-                        <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-gold transition-transform duration-500 ease-[var(--ease-lux)] ${encode(s.design) === encode(design) ? "scale-x-100" : "scale-x-0"}`} />
+                        <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-brass transition-transform duration-500 ease-[var(--ease-lux)] ${encode(s.design) === encode(design) ? "scale-x-100" : "scale-x-0"}`} />
                       </span>
                       <span className="pt-1">
-                        <span className="block font-display text-xl leading-tight group-hover:text-gold-soft">{s.name}</span>
-                        <span className="mt-1.5 block text-xs leading-relaxed text-muted">{s.note}</span>
+                        <span className="block font-display text-xl leading-tight group-hover:text-brass">{s.name}</span>
+                        <span className="mt-1.5 block text-xs leading-relaxed text-stone">{s.note}</span>
                       </span>
                     </button>
                   </li>
@@ -209,7 +209,7 @@ export function Designer() {
                 <Choice k="shape" legend="Shape" design={design} set={set} />
                 <Choice k="size" legend="Width" design={design} set={set} text={(o) => `${Math.round(o.value * optionOf(design, "shape").width)} mm`} now={`${widthMm(design)} mm`} />
                 <Choice k="metal" legend="Metal" design={design} set={set} swatch />
-                {hasBezel(design) ? <Choice k="bezel" legend="Bezel" design={design} set={set} /> : <p className="border-t border-line py-5 text-sm text-muted">This case has its own bezel. Round cases offer seven.</p>}
+                {hasBezel(design) ? <Choice k="bezel" legend="Bezel" design={design} set={set} /> : <p className="border-t border-line py-5 text-sm text-stone">This case has its own bezel. Round cases offer seven.</p>}
                 {hasInsert(design) && <Choice k="insert" legend="Bezel colour" design={design} set={set} swatch />}
               </>
             )}
@@ -232,7 +232,7 @@ export function Designer() {
             {tab === "strap" && (
               <>
                 <Choice k="strap" legend="Type" design={design} set={set} />
-                {hasStrapTone(design) ? <Choice k="strapTone" legend="Colour" design={design} set={set} swatch /> : <p className="border-t border-line py-5 text-sm text-muted">Bracelets follow the metal of the case: {optionOf(design, "metal").label.toLowerCase()}.</p>}
+                {hasStrapTone(design) ? <Choice k="strapTone" legend="Colour" design={design} set={set} swatch /> : <p className="border-t border-line py-5 text-sm text-stone">Bracelets follow the metal of the case: {optionOf(design, "metal").label.toLowerCase()}.</p>}
               </>
             )}
           </div>
@@ -297,10 +297,10 @@ function Tabs({ tab, onChange }) {
           aria-controls="design-panel"
           tabIndex={tab === t.key ? 0 : -1}
           onClick={() => onChange(t.key)}
-          className={`relative min-h-12 px-1 text-sm transition-colors ${tab === t.key ? "text-ivory" : "text-muted hover:text-ivory"}`}
+          className={`relative min-h-12 px-1 text-sm transition-colors ${tab === t.key ? "text-ink" : "text-stone hover:text-ink"}`}
         >
           {t.label}
-          <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-gold transition-transform duration-500 ease-[var(--ease-lux)] ${tab === t.key ? "scale-x-100" : "scale-x-0"}`} />
+          <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-brass transition-transform duration-500 ease-[var(--ease-lux)] ${tab === t.key ? "scale-x-100" : "scale-x-0"}`} />
         </button>
       ))}
     </div>
@@ -311,8 +311,8 @@ function Swatch({ hex, hex2, on }) {
   return (
     <span
       aria-hidden
-      className={`block size-8 shrink-0 rounded-full border outline outline-offset-[3px] transition-[outline-color] duration-200 ${on ? "outline-gold" : "outline-transparent"}`}
-      style={{ borderColor: "rgb(237 233 223 / 0.22)", background: hex2 ? `linear-gradient(135deg, ${hex} 50%, ${hex2} 50%)` : (hex ?? "conic-gradient(#ede9df 0 50%, #858585 0)") }}
+      className={`block size-8 shrink-0 rounded-full border outline outline-offset-[3px] transition-[outline-color] duration-200 ${on ? "outline-brass" : "outline-transparent"}`}
+      style={{ borderColor: "rgb(37 33 28 / 0.25)", background: hex2 ? `linear-gradient(135deg, ${hex} 50%, ${hex2} 50%)` : (hex ?? "conic-gradient(#ede9df 0 50%, #858585 0)") }}
     />
   );
 }
@@ -322,8 +322,8 @@ function Choice({ k, legend, design, set, swatch = false, text = (o) => o.label,
   const options = OPTIONS[k];
   return (
     <fieldset className="border-t border-line py-5 first:border-t-0 first:pt-0">
-      <legend className="float-left text-sm text-ivory-dim">{legend}</legend>
-      <p aria-hidden className="float-right text-sm text-ivory">
+      <legend className="float-left text-sm text-ink-soft">{legend}</legend>
+      <p aria-hidden className="float-right text-sm text-ink">
         {now ?? text(options[design[k]])}
       </p>
       <div className={`clear-both flex flex-wrap pt-3.5 ${swatch ? "-mx-1.5 gap-y-1" : "gap-2"}`}>
@@ -331,12 +331,12 @@ function Choice({ k, legend, design, set, swatch = false, text = (o) => o.label,
           <label key={o.label} title={swatch ? o.label : undefined} className="relative">
             <input type="radio" name={`design-${k}`} checked={design[k] === i} onChange={() => set(k, i)} className="peer absolute inset-0 size-full cursor-pointer opacity-0" />
             {swatch ? (
-              <span className="grid size-11 place-items-center rounded-full peer-focus-visible:outline peer-focus-visible:outline-ivory">
+              <span className="grid size-11 place-items-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-brass">
                 <Swatch hex={o.hex} hex2={o.hex2} on={design[k] === i} />
                 <span className="sr-only">{o.label}</span>
               </span>
             ) : (
-              <span className="flex min-h-11 items-center border border-line px-3.5 text-sm text-ivory-dim transition-colors peer-checked:border-gold peer-checked:text-ivory peer-hover:text-ivory peer-focus-visible:outline peer-focus-visible:outline-ivory">{text(o)}</span>
+              <span className="flex min-h-11 items-center rounded-[2px] border border-line-strong px-3.5 text-sm text-ink-soft transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-hover:border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass">{text(o)}</span>
             )}
           </label>
         ))}
@@ -347,7 +347,7 @@ function Choice({ k, legend, design, set, swatch = false, text = (o) => o.label,
 
 function Tool({ icon: Icon, label, ...props }) {
   return (
-    <button type="button" {...props} className="flex min-h-16 flex-col items-center justify-center gap-2 border border-line text-ivory-dim transition-colors enabled:hover:border-ivory enabled:hover:text-ivory disabled:opacity-40">
+    <button type="button" {...props} className="flex min-h-16 flex-col items-center justify-center gap-2 rounded-[2px] border border-line-strong text-ink-soft transition-colors enabled:hover:border-ink enabled:hover:text-ink disabled:opacity-40">
       <Icon className="size-4" strokeWidth={1.5} aria-hidden />
       {label}
     </button>
@@ -383,7 +383,7 @@ function Matches({ design }) {
           <h2 id="closest" className="display display-md lg:col-span-6">
             Closest in the boutique
           </h2>
-          <p className="max-w-md text-ivory-dim lg:col-span-5 lg:col-start-8">Your design is a drawing, not a product. These are real references that come nearest to it in shape, colour and character. The list follows every change you make.</p>
+          <p className="max-w-md text-ink-soft lg:col-span-5 lg:col-start-8">Your design is a drawing, not a product. These are real references that come nearest to it in shape, colour and character. The list follows every change you make.</p>
         </div>
         <ul className="mt-14 grid min-h-[22rem] grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-8" aria-live="polite">
           {looks === null
@@ -391,12 +391,12 @@ function Matches({ design }) {
             : closest.map((w) => (
                 <li key={w.slug} className="animate-fade-up">
                   <WarmLink href={`/watches/${w.slug}`} className="group block">
-                    <span className="relative block aspect-[4/5] bg-surface">
+                    <span className="relative block aspect-[4/5] tile">
                       <Image src={w.mainImage} alt="" fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-contain" />
                     </span>
-                    <span className="mt-4 block text-xs text-muted">{w.brand}</span>
-                    <span className="mt-1 block font-display text-xl leading-tight group-hover:text-gold-soft">{w.name}</span>
-                    <span className="num mt-1.5 block text-xs text-ivory-dim">{formatPrice(w.priceCents, w.currency)}</span>
+                    <span className="mt-4 block text-xs text-stone">{w.brand}</span>
+                    <span className="mt-1 block font-display text-xl leading-tight group-hover:text-brass">{w.name}</span>
+                    <span className="num mt-1.5 block text-xs text-ink-soft">{formatPrice(w.priceCents, w.currency)}</span>
                   </WarmLink>
                 </li>
               ))}
@@ -413,7 +413,7 @@ function Drafts({ drafts, onOpen }) {
         <h2 id="drafts" className="display display-sm">
           Saved designs
         </h2>
-        <p className="mt-3 text-sm text-muted">Kept in this browser only.</p>
+        <p className="mt-3 text-sm text-stone">Kept in this browser only.</p>
         <ul className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
           {drafts.map((d) => (
             <li key={d.id} className="relative">
@@ -421,13 +421,13 @@ function Drafts({ drafts, onOpen }) {
                 {d.thumb?.startsWith("data:image/") ? (
                   // A data URL made in this browser: nothing for the image optimizer to do.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={d.thumb} alt="" width={200} height={200} className="aspect-square w-full bg-surface object-cover" />
+                  <img src={d.thumb} alt="" width={200} height={200} className="aspect-square w-full tile object-cover" />
                 ) : (
-                  <span className="block aspect-square bg-surface" />
+                  <span className="block aspect-square tile" />
                 )}
-                <span className="mt-3 block truncate pr-10 text-sm group-hover:text-gold-soft">{d.name}</span>
+                <span className="mt-3 block truncate pr-10 text-sm group-hover:text-brass">{d.name}</span>
               </button>
-              <button type="button" onClick={() => removeDraft(d.id)} aria-label={`Delete ${d.name}`} className="absolute -bottom-3 right-0 grid size-11 place-items-center text-muted hover:text-ivory">
+              <button type="button" onClick={() => removeDraft(d.id)} aria-label={`Delete ${d.name}`} className="absolute -bottom-3 right-0 grid size-11 place-items-center text-stone hover:text-ink">
                 <Trash2 className="size-4" strokeWidth={1.4} />
               </button>
             </li>
@@ -450,18 +450,18 @@ function Advisor({ design, name, link }) {
     setState(res.ok ? { status: "sent", fields: {}, error: null } : { status: "idle", fields: res.fields ?? {}, error: res.error });
   }
   return (
-    <section id="advisor" aria-labelledby="advisor-title" className="border-t border-line bg-ink py-24 lg:py-32">
+    <section id="advisor" aria-labelledby="advisor-title" className="border-t border-line bg-linen py-24 lg:py-32">
       <div className="shell grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <h2 id="advisor-title" className="display display-md text-balance">
             Show it to an advisor
           </h2>
-          <p className="mt-6 max-w-md text-ivory-dim">We don’t build watches to order. An advisor will read your design as a description of your taste, and answer with watches you can really wear.</p>
+          <p className="mt-6 max-w-md text-ink-soft">We don’t build watches to order. An advisor will read your design as a description of your taste, and answer with watches you can really wear.</p>
           <dl className="mt-10 max-w-lg text-sm">
             <div className="border-t border-line py-3.5 font-display text-2xl">{name}</div>
             {rows.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[6rem_1fr] gap-4 border-t border-line py-3">
-                <dt className="text-muted">{k}</dt>
+                <dt className="text-stone">{k}</dt>
                 <dd>{v}</dd>
               </div>
             ))}
@@ -469,9 +469,9 @@ function Advisor({ design, name, link }) {
         </div>
         <div className="lg:col-span-5 lg:col-start-8">
           {state.status === "sent" ? (
-            <div role="status" className="border-t border-gold pt-8">
+            <div role="status" className="border-t border-brass pt-8">
               <p className="display display-sm">Your design is with the concierge.</p>
-              <p className="mt-4 text-ivory-dim">An advisor will reply by email within one business day.</p>
+              <p className="mt-4 text-ink-soft">An advisor will reply by email within one business day.</p>
               <button type="button" className="link link-static mt-8 text-sm" onClick={() => setState({ status: "idle", fields: {}, error: null })}>
                 Send another
               </button>

@@ -37,7 +37,7 @@ export function MoonPhase() {
           <MoonGlobe phase={phase} className="mx-auto w-40 sm:w-full" />
           <figcaption className="mt-5">
             <span className="block font-display text-2xl">{phaseName(phase)}</span>
-            <span className="num mt-1 block text-xs text-muted">{Math.round(lit * 100)}% lit</span>
+            <span className="num mt-1 block text-xs text-stone">{Math.round(lit * 100)}% lit</span>
           </figcaption>
         </figure>
         <Instrument label={`Moon-phase dial showing: ${phaseName(((shown % 1) + 1) % 1)}`}>
@@ -109,7 +109,7 @@ export function MoonPhase() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div role="group" aria-label="Moon gear" className="flex">
               {[59, 135].map((n) => (
-                <button key={n} type="button" aria-pressed={teeth === n} onClick={() => setTeeth(n)} className={`num min-h-11 border px-4 text-sm transition-colors ${teeth === n ? "border-gold text-ivory" : "border-line text-muted hover:text-ivory"}`}>
+                <button key={n} type="button" aria-pressed={teeth === n} onClick={() => setTeeth(n)} className={`num min-h-11 border px-4 text-sm transition-colors ${teeth === n ? "border-ink bg-ink text-paper" : "border-line-strong text-ink-soft hover:text-ink"}`}>
                   {n} teeth
                 </button>
               ))}
@@ -117,7 +117,7 @@ export function MoonPhase() {
             <span className="num text-sm">{years === 0 ? "Just set" : `${years} ${years === 1 ? "year" : "years"} without setting`}</span>
           </div>
           <input type="range" min={0} max={40} step={1} value={years} onChange={(e) => setYears(Number(e.target.value))} aria-label="Years since the moon was set" aria-valuetext={`${years} years`} className="range-lux mt-4 w-full" />
-          <p className="mt-4 min-h-12 text-sm text-ivory-dim" aria-live="polite">
+          <p className="mt-4 min-h-12 text-sm text-ink-soft" aria-live="polite">
             {Math.abs(drift) < 0.05
               ? `A ${teeth}-tooth moon is one day out after about ${spare < 10 ? spare.toFixed(1) : Math.round(spare)} years.`
               : `The dial is now ${Math.abs(drift).toFixed(1)} days ${drift > 0 ? "ahead of" : "behind"} the sky.${Math.abs(drift) >= 1 ? " Compare the two moons above." : ""}`}

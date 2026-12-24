@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { circlePath, extents, outlinesFor, planarUV, shapeFromPoints } from "./shapes";
 import { escapeWheelShape, extrudeZ, gearShape, latheZ, merge, placed, roundedProfile, screwGeometry, smoothPolygon, sweep, swizzle } from "./primitives";
 import { dateLayout, subdialLayout } from "../textures";
@@ -440,8 +441,8 @@ function buildCase(a, { R, rd, round, caseExt, strapWidth }, outlines) {
     s.lineTo(tip + 0.02, -0.2);
     s.bezierCurveTo(tip - 0.1, -0.3, R * 1.0, -0.36, R * 0.7, Z.caseBottom + 0.06);
     s.closePath();
-    const lug = extrudeZ(s, lugW, -lugW / 2, { bevel: 0.03, bevelSegments: 3, curveSegments: 16 });
-    swizzle(lug, (x, y, z) => [z, x, y]);
+    // Smooth along the curve, crisp at the edges.
+    const lug = toCreasedNormals(swizzle(extrudeZ(s, lugW, -lugW / 2, { bevel: 0.03, bevelSegments: 3, curveSegments: 16 }), (x, y, z) => [z, x, y]), 0.42);
     const xOff = strapWidth / 2 + lugW / 2;
     const lugs = [];
     for (const sx of [-1, 1]) {
@@ -462,6 +463,8 @@ function buildCase(a, { R, rd, round, caseExt, strapWidth }, outlines) {
       guard.closePath();
       const gg = extrudeZ(guard, 0.12, -0.06, { bevel: 0.02 });
       swizzle(gg, (x, y, z) => [x + R * 0.94, z, y - 0.08]);
+      flipWinding(gg);
+      gg.computeVertexNormals();
       const guards = [placed(gg.clone(), { position: [0, R * 0.2, 0] }), placed(gg.clone(), { position: [0, -R * 0.2, 0] })];
       out.push(mesh(merge(guards), "brushed"));
     }
@@ -748,7 +751,7 @@ function buildStrap(a, { R, round, caseExt, strapWidth }) {
   // Bracelets. Per row: [offset across, width, material, length factor, phase].
   const rows = {
     oyster: [[-0.335, 0.31, "brushed", 1], [0.335, 0.31, "brushed", 1], [0, 0.34, "center", 1]],
-    jubilee: [[-0.37, 0.24, "brushed", 1], [0.37, 0.24, "brushed", 1], [-0.125, 0.2, "center", 0.46, 0], [0.125, 0.2, "center", 0.46, 0], [0, 0.18, "center", 0.46, 0.5]],
+    jubilee: [[-0.37, 0.24, "brushed", 1], [0.37, 0.24, "brushed", 1], [-0.125, 0.2, "center", 0.5, 0], [0.125, 0.2, "center", 0.5, 0], [0, 0.18, "center", 0.5, 0.25], [-0.125, 0.2, "center", 0.5, 0.5], [0.125, 0.2, "center", 0.5, 0.5], [0, 0.18, "center", 0.5, 0.75]],
     integrated: [[-0.32, 0.36, "brushed", 1], [0.32, 0.36, "brushed", 1], [0, 0.24, "center", 0.5, 0.25]],
   }[a.strap] ?? [];
   const integrated = a.strap === "integrated";
@@ -765,10 +768,12 @@ function buildStrap(a, { R, round, caseExt, strapWidth }) {
   byMat.brushed.push(linkSegment(at, 0, endLen, 0, 1, thick * 1.08, profiles.brushed, 4));
 
   const count = Math.floor((length - endLen) / linkLen);
+  // The pins and plates under the links, so no daylight shows between them.
+  byMat.brushed.push(linkSegment(at, endLen, endLen + count * linkLen, 0, 0.9, thick * 0.4, profiles.brushed, count));
   for (let i = 0; i < count; i++) {
     const base = endLen + gap + i * linkLen;
     for (const [off, w, mat, lf, phase = 0] of rows) {
-      const len = linkLen * lf - gap;
+      const len = linkLen * lf - (a.strap === "jubilee" && mat === "center" ? 0.014 : gap);
       const s0 = base + linkLen * phase;
       if (s0 + len > length) continue;
       byMat[mat].push(linkSegment(at, s0, s0 + len, off, w * 0.97, thick * (mat === "center" ? 1.06 : 1), profiles[mat], lf < 0.6 ? 2 : 4));
@@ -780,7 +785,8 @@ function buildStrap(a, { R, round, caseExt, strapWidth }) {
   return halves;
 }
 
-// Mirroring flips triangle winding; swap two vertices per triangle to restore it.
+// Mirroring flips triangle winding; swap two vertices per triangle to restore it. The
+// normals are mirrored already, and stay smooth.
 function flipWinding(g) {
   if (g.index) {
     const idx = g.index.array;
@@ -790,7 +796,6 @@ function flipWinding(g) {
       idx[i + 2] = t;
     }
     g.index.needsUpdate = true;
-    g.computeVertexNormals();
     return;
   }
   const pos = g.attributes.position;
@@ -807,5 +812,4 @@ function flipWinding(g) {
       }
     }
   }
-  g.computeVertexNormals();
 }

@@ -88,12 +88,12 @@ export function PerpetualCalendar() {
 
       <div className="mx-auto mt-10 max-w-[34rem]">
         <p className="text-center">
-          <span className="block text-sm text-muted">{DAYS[weekday(now)]}</span>
+          <span className="block text-sm text-stone">{DAYS[weekday(now)]}</span>
           <span className="num mt-1 block font-display text-4xl leading-tight sm:text-5xl" aria-live={holding ? "off" : "polite"}>
             {text(now)}
           </span>
         </p>
-        <p className="mt-3 min-h-10 text-center text-sm text-ivory-dim">
+        <p className="mt-3 min-h-10 text-center text-sm text-ink-soft">
           {from && now.d === 1 && skipped > 0 ? `At midnight the date jumped ${skipped === 1 ? "one day" : `${["", "", "two", "three"][skipped]} days`} on its own.` : from ? "" : "Hold the button to let the days run."}
         </p>
         <button type="button" className="btn btn-primary btn-block mt-3 touch-manipulation select-none" onClick={() => step.current()} onPointerDown={() => setHolding(true)}>
@@ -101,30 +101,30 @@ export function PerpetualCalendar() {
         </button>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {JUMPS.map(([name, make]) => (
-            <button key={name} type="button" className="num min-h-11 border border-line px-2 py-2 text-xs text-ivory-dim transition-colors hover:border-ivory hover:text-ivory" onClick={() => go(make(now.y === 2100 ? 2027 : now.y))}>
+            <button key={name} type="button" className="num min-h-11 rounded-[2px] border border-line-strong px-2 py-2 text-xs text-ink-soft transition-colors hover:border-ink hover:text-ink" onClick={() => go(make(now.y === 2100 ? 2027 : now.y))}>
               {name}
             </button>
           ))}
         </div>
 
         <table className="mt-10 w-full text-left text-sm">
-          <caption className="pb-4 text-left text-ivory-dim">
-            Tomorrow is the <span className="num text-ivory">{shown.sky.d}</span>. Left alone overnight, each watch would show:
+          <caption className="pb-4 text-left text-ink-soft">
+            Tomorrow is the <span className="num text-ink">{shown.sky.d}</span>. Left alone overnight, each watch would show:
           </caption>
           <tbody>
             {rows.map(([name, note, d]) => (
               <tr key={name} className="border-t border-line">
                 <th scope="row" className="py-3.5 pr-4 font-normal">
                   {name}
-                  <span className="block text-xs text-muted">{note}</span>
+                  <span className="block text-xs text-stone">{note}</span>
                 </th>
                 <td className="num py-3.5 text-right font-display text-2xl">{d}</td>
-                <td className={`w-28 py-3.5 pl-4 text-right text-xs ${d === shown.sky.d ? "text-gold-soft" : "text-danger"}`}>{d === shown.sky.d ? "Correct" : "Set by hand"}</td>
+                <td className={`w-28 py-3.5 pl-4 text-right text-xs ${d === shown.sky.d ? "text-brass" : "text-danger"}`}>{d === shown.sky.d ? "Correct" : "Set by hand"}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-4 min-h-10 text-xs leading-relaxed text-muted">
+        <p className="mt-4 min-h-10 text-xs leading-relaxed text-stone">
           {shown.perpetual !== shown.sky.d
             ? "2100 is divided by four but is not a leap year. The cam inside does not know that, so every perpetual calendar will need one correction."
             : "The month cam turns once in four years. Notches of different depths tell a lever how far to push the date."}

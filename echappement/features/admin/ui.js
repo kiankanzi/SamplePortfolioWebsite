@@ -7,9 +7,9 @@ export function PageHeader({ eyebrow, title, children, description }) {
   return (
     <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
       <div className="min-w-0">
-        {eyebrow && <p className="eyebrow text-muted">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow text-stone">{eyebrow}</p>}
         <h1 className="mt-3 font-display text-4xl leading-none sm:text-5xl">{title}</h1>
-        {description && <p className="mt-4 max-w-2xl text-sm text-ivory-dim">{description}</p>}
+        {description && <p className="mt-4 max-w-2xl text-sm text-ink-soft">{description}</p>}
       </div>
       {children && <div className="flex flex-wrap gap-3">{children}</div>}
     </header>
@@ -17,11 +17,11 @@ export function PageHeader({ eyebrow, title, children, description }) {
 }
 
 const TONES = {
-  gold: "border-gold/50 text-gold-soft",
+  gold: "border-brass/50 text-brass",
   green: "border-success/50 text-success",
   red: "border-danger/50 text-danger",
-  muted: "border-line-strong text-muted",
-  ivory: "border-line-strong text-ivory-dim",
+  muted: "border-line-strong text-stone",
+  ivory: "border-line-strong text-ink-soft",
 };
 
 export function Badge({ tone = "muted", children }) {
@@ -47,7 +47,7 @@ export function Table({ children, className = "" }) {
 }
 
 export function Th({ children, className = "" }) {
-  return <th scope="col" className={`border-b border-line bg-surface px-4 py-3 text-[0.68rem] font-medium uppercase tracking-[0.14em] text-muted ${className}`}>{children}</th>;
+  return <th scope="col" className={`border-b border-line bg-linen px-4 py-3 text-[0.68rem] font-medium uppercase tracking-[0.14em] text-stone ${className}`}>{children}</th>;
 }
 
 export function Td({ children, className = "" }) {
@@ -55,7 +55,7 @@ export function Td({ children, className = "" }) {
 }
 
 export function Empty({ children }) {
-  return <p className="border border-dashed border-line-strong px-6 py-14 text-center text-sm text-muted">{children}</p>;
+  return <p className="border border-dashed border-line-strong px-6 py-14 text-center text-sm text-stone">{children}</p>;
 }
 
 // GET form filters: work without JavaScript, keep state in the URL.
@@ -71,10 +71,10 @@ export function FilterBar({ children, action }) {
 }
 
 export function Pager({ page, pages, total, href }) {
-  if (pages <= 1) return <p className="mt-4 text-xs text-muted">{total} in total</p>;
+  if (pages <= 1) return <p className="mt-4 text-xs text-stone">{total} in total</p>;
   return (
     <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-4 text-sm">
-      <p className="text-xs text-muted">
+      <p className="text-xs text-stone">
         Page {page} of {pages} · {total} in total
       </p>
       <div className="flex gap-2">
@@ -99,5 +99,5 @@ export function qs(params) {
   return s ? `?${s}` : "";
 }
 
-export const selectClass = "input-box h-10 !w-auto bg-obsidian px-3 text-sm text-ivory";
+export const selectClass = "input-box h-10 !w-auto bg-paper px-3 text-sm text-ink";
 export const inputClass = "input-box h-10 text-sm";

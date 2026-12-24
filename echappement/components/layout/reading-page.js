@@ -11,16 +11,16 @@ export function ReadingPage({ intro, updated, sections, children }) {
       <div className="shell grid gap-14 border-t border-line pb-28 pt-14 lg:grid-cols-12 lg:pb-40 lg:pt-20">
         <nav aria-label="On this page" className="lg:col-span-4">
           <div className="lg:sticky lg:top-[calc(var(--nav-h)+3rem)]">
-            <ol className="grid gap-1 text-ivory-dim">
+            <ol className="grid gap-1 text-ink-soft">
               {sections.map((s) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} className="inline-flex min-h-9 items-center hover:text-ivory">
+                  <a href={`#${s.id}`} className="inline-flex min-h-9 items-center hover:text-ink">
                     <span className="link">{s.title}</span>
                   </a>
                 </li>
               ))}
             </ol>
-            {updated && <p className="mt-8 text-xs text-muted">Last changed {updated}</p>}
+            {updated && <p className="mt-8 text-xs text-stone">Last changed {updated}</p>}
           </div>
         </nav>
         <div className="lg:col-span-7 lg:col-start-6">
@@ -44,8 +44,8 @@ export function Rows({ rows }) {
     <dl className="mt-2">
       {rows.map(([k, v]) => (
         <div key={k} className="grid gap-1.5 border-t border-line py-4 last:border-b sm:grid-cols-[11rem_1fr] sm:gap-6">
-          <dt className="text-ivory">{k}</dt>
-          <dd className="text-ivory-dim">{v}</dd>
+          <dt className="text-ink">{k}</dt>
+          <dd className="text-ink-soft">{v}</dd>
         </div>
       ))}
     </dl>

@@ -72,8 +72,8 @@ export default async function ComplicationsPage() {
           <ol className="flex flex-wrap gap-x-7 gap-y-2 text-sm">
             {STATIONS.map((s, i) => (
               <li key={s.key}>
-                <a href={`#${s.key}`} className="flex min-h-11 items-center gap-2.5 text-ivory-dim hover:text-ivory">
-                  <span className="num text-xs text-gold">{String(i + 1).padStart(2, "0")}</span>
+                <a href={`#${s.key}`} className="flex min-h-11 items-center gap-2.5 text-ink-soft hover:text-ink">
+                  <span className="num text-xs text-brass">{String(i + 1).padStart(2, "0")}</span>
                   <span className="link">{s.name}</span>
                 </a>
               </li>
@@ -90,17 +90,17 @@ export default async function ComplicationsPage() {
               {/* The words stay beside the instrument while it is being used. */}
               <div className={`lg:col-span-5 ${i % 2 ? "lg:order-2 lg:col-start-8" : ""}`}>
                 <div className="lg:sticky lg:top-[calc(var(--nav-h)+3rem)]">
-                  <p className="eyebrow text-gold">
+                  <p className="eyebrow text-stone">
                     <span className="num mr-3">{String(i + 1).padStart(2, "0")}</span>
                     {s.name}
                   </p>
                   <h2 id={`${s.key}-title`} className="display display-md mt-6 text-balance">
                     <Words text={s.line} mode="lit" />
                   </h2>
-                  <p className="mt-8 max-w-md text-ivory-dim">{s.text}</p>
-                  <dl className="mt-8 max-w-md border-l border-gold pl-5">
-                    <dt className="text-sm text-ivory">{s.note[0]}</dt>
-                    <dd className="mt-1.5 text-sm text-ivory-dim">{s.note[1]}</dd>
+                  <p className="mt-8 max-w-md text-ink-soft">{s.text}</p>
+                  <dl className="mt-8 max-w-md border-l border-brass pl-5">
+                    <dt className="text-sm text-ink">{s.note[0]}</dt>
+                    <dd className="mt-1.5 text-sm text-ink-soft">{s.note[1]}</dd>
                   </dl>
                 </div>
               </div>
@@ -112,7 +112,7 @@ export default async function ComplicationsPage() {
             {watches[i].length > 0 && (
               <div className="mt-20">
                 <div className="flex flex-wrap items-baseline justify-between gap-4 border-t border-line pt-5">
-                  <h3 className="text-sm text-ivory-dim">In the boutique</h3>
+                  <h3 className="text-sm text-ink-soft">In the boutique</h3>
                   {s.all && (
                     <Link href={s.all.href} className="link inline-flex items-center gap-2 text-sm">
                       {s.all.label} <ArrowUpRight className="size-4" aria-hidden />
@@ -123,13 +123,13 @@ export default async function ComplicationsPage() {
                   {watches[i].map((p) => (
                     <li key={p.id}>
                       <Link href={`/watches/${p.slug}`} className="group flex items-center gap-5">
-                        <span className="relative block aspect-[4/5] w-24 shrink-0 bg-surface">
+                        <span className="relative block aspect-[4/5] w-24 shrink-0 tile">
                           <Image src={p.mainImage} alt="" fill sizes="96px" className="object-contain" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-xs text-muted">{p.brand.name}</span>
-                          <span className="mt-1 block font-display text-lg leading-tight group-hover:text-gold-soft">{p.name}</span>
-                          <span className="num mt-1.5 block text-xs text-ivory-dim">{formatPrice(p.priceCents, p.currency)}</span>
+                          <span className="block text-xs text-stone">{p.brand.name}</span>
+                          <span className="mt-1 block font-display text-lg leading-tight group-hover:text-brass">{p.name}</span>
+                          <span className="num mt-1.5 block text-xs text-ink-soft">{formatPrice(p.priceCents, p.currency)}</span>
                         </span>
                       </Link>
                     </li>
@@ -141,7 +141,7 @@ export default async function ComplicationsPage() {
         </section>
       ))}
 
-      <section className="border-t border-line bg-ink py-24 lg:py-32">
+      <section className="border-t border-line bg-linen py-24 lg:py-32">
         <div className="shell flex flex-wrap items-end justify-between gap-8">
           <h2 className="display display-md max-w-2xl text-balance">Seen one you would wear? An advisor can tell you how it is to live with.</h2>
           <div className="flex flex-wrap gap-3">

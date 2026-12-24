@@ -11,19 +11,19 @@
     room    how far the studio is turned, which places the highlights
     light   exposure
 */
-const low = { turn: [-0.76, -0.3, 0.52], dist: 5.4, frame: [0.2, 0.02], lens: 0.13, room: 0.3, light: 1.05 };
-const crown = { turn: [-0.2, -1.02, 0.12], dist: 6.2, frame: [0.16, 0], lens: 0.12, room: 0.4, light: 1 };
-const wide = { turn: [-0.5, -0.62, 0.3], dist: 8.6, frame: [0.21, 0.02], lens: 0.13, room: -0.4, light: 1.05 };
-const flat = { turn: [-0.74, -0.18, -0.22], dist: 6.6, frame: [0.24, -0.02], lens: 0.1, room: 0.1, light: 1 };
+const low = { turn: [-0.76, -0.3, 0.52], dist: 5.4, frame: [0.2, 0.02], lens: 0.13, room: 0.3, light: 0.92 };
+const crown = { turn: [-0.2, -1.02, 0.12], dist: 6.2, frame: [0.16, 0], lens: 0.12, room: 0.4, light: 0.9 };
+const wide = { turn: [-0.5, -0.62, 0.3], dist: 8.6, frame: [0.21, 0.02], lens: 0.13, room: -0.4, light: 0.92 };
+const flat = { turn: [-0.74, -0.18, -0.22], dist: 6.6, frame: [0.24, -0.02], lens: 0.1, room: 0.1, light: 0.88 };
 
 export const PLATES = {
   // Pages
   watches: { ...low, watch: "omega-speedmaster-moonwatch-professional-310-30-42-50-01-001", aim: [-0.5, 0.1, 0.16] },
   maisons: { ...flat, watch: "patek-philippe-nautilus-5811-1g-001", aim: [0.2, 0.3, 0.16], dist: 7.4 },
-  journal: { turn: [0.5, Math.PI + 0.5, 0.35], watch: "rolex-submariner-date-126610ln", aim: [-0.35, -0.5, -0.26], dist: 4.6, frame: [0.18, 0.02], lens: 0.12, room: -0.1, light: 1.25 },
+  journal: { turn: [0.5, Math.PI + 0.5, 0.35], watch: "rolex-submariner-date-126610ln", aim: [-0.35, -0.5, -0.26], dist: 4.6, frame: [0.18, 0.02], lens: 0.12, room: -0.1, light: 0.95 },
   about: { ...wide, watch: "audemars-piguet-royal-oak-jumbo-extra-thin-16202st", aim: [0.5, 0.7, 0.3], dist: 6.4 },
-  anatomy: { turn: [-0.55, -0.95, 0.2], watch: "rolex-submariner-date-126610ln", aim: [0, 0.2, 0.9], dist: 15.5, frame: [0.17, 0], lens: 0.22, room: 0.1, light: 1.15, open: 1 },
-  complications: { ...low, watch: "audemars-piguet-royal-oak-perpetual-calendar-26579ce", aim: [0.1, 0.25, 0.16], dist: 5.8, room: 0.5, light: 1.5 },
+  anatomy: { turn: [-0.55, -0.95, 0.2], watch: "rolex-submariner-date-126610ln", aim: [0, 0.2, 0.9], dist: 15.5, frame: [0.17, 0], lens: 0.22, room: 0.1, light: 0.95, open: 1 },
+  complications: { ...low, watch: "audemars-piguet-royal-oak-perpetual-calendar-26579ce", aim: [0.1, 0.25, 0.16], dist: 5.8, room: 0.5, light: 1 },
   care: { ...crown, watch: "rolex-gmt-master-ii-126710blro", aim: [2.0, 0, -0.05] },
 
   // Collections

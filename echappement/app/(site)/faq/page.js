@@ -7,7 +7,7 @@ export const metadata = {
 };
 
 const A = ({ href, children }) => (
-  <Link href={href} className="link link-static text-ivory">
+  <Link href={href} className="link link-static text-ink">
     {children}
   </Link>
 );
@@ -68,11 +68,11 @@ export default function FaqPage() {
           <div className="border-b border-line">
             {g.items.map(([q, a]) => (
               <details key={q} className="faq group border-t border-line">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg text-ivory transition-colors hover:text-gold-soft [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg text-ink transition-colors hover:text-brass [&::-webkit-details-marker]:hidden">
                   {q}
                   <span aria-hidden className="relative block size-3 shrink-0">
-                    <span className="absolute inset-x-0 top-1/2 h-px bg-gold" />
-                    <span className="absolute inset-y-0 left-1/2 w-px bg-gold transition-transform duration-300 ease-[var(--ease-lux)] group-open:scale-y-0" />
+                    <span className="absolute inset-x-0 top-1/2 h-px bg-brass" />
+                    <span className="absolute inset-y-0 left-1/2 w-px bg-brass transition-transform duration-300 ease-[var(--ease-lux)] group-open:scale-y-0" />
                   </span>
                 </summary>
                 <p className="pb-7 pr-8">{a}</p>

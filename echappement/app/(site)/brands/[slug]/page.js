@@ -28,10 +28,10 @@ async function BrandHeader({ params }) {
         crumbs={[{ label: "Home", href: "/" }, { label: "Maisons", href: "/brands" }, { label: brand.name }]}
       />
       {paragraphs.length > 0 && (
-        <section className="shell grid gap-10 border-t border-line py-16 lg:grid-cols-12 lg:py-24" aria-label={`About ${brand.name}`}>
+        <section className="shell grid gap-10 py-16 lg:grid-cols-12 lg:py-24" aria-label={`About ${brand.name}`}>
           <div className="lg:col-span-4">
-            <p className="eyebrow text-muted">History</p>
-            <p className="display display-sm mt-5 max-w-sm text-ivory-dim">&ldquo;{brand.tagline}&rdquo;</p>
+            <p className="eyebrow text-stone">History</p>
+            <p className="display display-sm mt-5 max-w-sm text-ink-soft">&ldquo;{brand.tagline}&rdquo;</p>
           </div>
           <div className="prose-lux space-y-5 lg:col-span-7 lg:col-start-6">
             {paragraphs.map((p, i) => (
@@ -48,7 +48,7 @@ async function BrandCatalog({ params, searchParams }) {
   const { slug } = await params;
   return (
     <section className="shell pb-28 pt-8" aria-label="Watches">
-      <h2 className="eyebrow mb-6 text-muted">The references</h2>
+      <h2 className="eyebrow mb-6 text-stone">The references</h2>
       <CatalogSection searchParams={searchParams} basePath={`/brands/${slug}`} fixed={{ brand: slug }} />
     </section>
   );

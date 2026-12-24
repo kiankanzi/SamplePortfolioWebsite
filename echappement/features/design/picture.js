@@ -23,7 +23,7 @@ export function thumbnail(stage) {
   const c = document.createElement("canvas");
   c.width = c.height = 200;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#161616";
+  ctx.fillStyle = "#f3eee5";
   ctx.fillRect(0, 0, 200, 200);
   ctx.drawImage(photograph(stage, 200), 0, 0);
   return c.toDataURL("image/webp", 0.8);
@@ -40,31 +40,31 @@ export async function card(stage, design, name) {
   const fonts = getComputedStyle(document.documentElement);
   const display = fonts.getPropertyValue("--font-display") || "serif";
   const sans = fonts.getPropertyValue("--font-sans") || "sans-serif";
-  ctx.fillStyle = "#101010";
+  ctx.fillStyle = "#fbf8f3";
   ctx.fillRect(0, 0, W, H);
   ctx.drawImage(photograph(stage, 1140), 30, 20);
-  // The strap runs out of the frame; let it fall into the dark instead of being cut.
+  // The strap runs out of the frame; let it fade into the paper instead of being cut.
   const fade = ctx.createLinearGradient(0, 880, 0, 1160);
-  fade.addColorStop(0, "rgb(16 16 16 / 0)");
-  fade.addColorStop(1, "#101010");
+  fade.addColorStop(0, "rgb(251 248 243 / 0)");
+  fade.addColorStop(1, "#fbf8f3");
   ctx.fillStyle = fade;
   ctx.fillRect(0, 880, W, 300);
-  ctx.fillStyle = "#ede9df";
-  ctx.font = `400 84px ${display}`;
+  ctx.fillStyle = "#25211c";
+  ctx.font = `300 84px ${display}`;
   ctx.fillText(name, 80, 1240, W - 160);
   const rows = describe(design);
   rows.forEach(([k, v], i) => {
     const x = i % 2 ? 620 : 80;
     const y = 1310 + Math.floor(i / 2) * 66;
-    ctx.fillStyle = "#858585";
+    ctx.fillStyle = "#6f6657";
     ctx.font = `400 20px ${sans}`;
     ctx.fillText(k, x, y);
-    ctx.fillStyle = "#c9c5bb";
+    ctx.fillStyle = "#5a5248";
     ctx.font = `400 24px ${sans}`;
     ctx.fillText(v, x, y + 30, 500);
   });
-  ctx.fillStyle = "#b99a65";
-  ctx.font = `400 24px ${display}`;
+  ctx.fillStyle = "#85662b";
+  ctx.font = `500 24px ${display}`;
   ctx.letterSpacing = "8px";
   ctx.fillText("ÉCHAPPEMENT", 80, H - 50);
   return new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error("No picture"))), "image/png"));

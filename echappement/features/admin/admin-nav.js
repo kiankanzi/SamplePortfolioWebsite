@@ -40,12 +40,12 @@ export function AdminNav({ user, unread = 0 }) {
             href={n.href}
             aria-current={active(n) ? "page" : undefined}
             className={`flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
-              active(n) ? "bg-surface-2 text-ivory" : "text-ivory-dim hover:bg-surface hover:text-ivory"
+              active(n) ? "bg-linen-2 text-ink" : "text-ink-soft hover:bg-linen hover:text-ink"
             }`}
           >
-            <n.icon className={`size-4 ${active(n) ? "text-gold" : ""}`} strokeWidth={1.5} aria-hidden />
+            <n.icon className={`size-4 ${active(n) ? "text-brass" : ""}`} strokeWidth={1.5} aria-hidden />
             {n.label}
-            {n.href === "/admin/messages" && unread > 0 && <span className="num ml-auto text-xs text-gold">{unread}</span>}
+            {n.href === "/admin/messages" && unread > 0 && <span className="num ml-auto text-xs text-brass">{unread}</span>}
           </Link>
         </li>
       ))}
@@ -54,7 +54,7 @@ export function AdminNav({ user, unread = 0 }) {
 
   return (
     <>
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-obsidian px-4 lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-paper px-4 lg:hidden">
         <Link href="/admin" aria-label="Dashboard">
           <Wordmark className="gap-2.5" text="text-[0.86rem] tracking-[0.22em]" />
         </Link>
@@ -65,18 +65,18 @@ export function AdminNav({ user, unread = 0 }) {
       <nav
         id="admin-drawer"
         aria-label="Atelier"
-        className={`fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto bg-obsidian p-4 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-line lg:p-5 ${open ? "block" : "hidden"}`}
+        className={`fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto bg-paper p-4 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-line lg:p-5 ${open ? "block" : "hidden"}`}
       >
         <Link href="/admin" className="mb-10 hidden px-3 pt-2 lg:block" aria-label="Dashboard">
           <Wordmark className="gap-2.5" text="text-[0.84rem] tracking-[0.22em]" />
-          <span className="eyebrow mt-3 block text-[0.6rem] text-muted">Atelier</span>
+          <span className="eyebrow mt-3 block text-[0.6rem] text-stone">Atelier</span>
         </Link>
         {list}
-        <div className="mt-10 border-t border-line px-3 pt-6 text-xs text-muted">
-          <p className="truncate text-ivory-dim">{user.name}</p>
+        <div className="mt-10 border-t border-line px-3 pt-6 text-xs text-stone">
+          <p className="truncate text-ink-soft">{user.name}</p>
           <p className="mt-1">{user.role === "ADMIN" ? "Administrator" : "Staff"}</p>
           <div className="mt-5 flex gap-4">
-            <Link href="/" className="link hover:text-ivory">
+            <Link href="/" className="link hover:text-ink">
               View store
             </Link>
             <SignOut />
@@ -93,7 +93,7 @@ function SignOut() {
     <button
       type="button"
       disabled={busy}
-      className="link hover:text-ivory"
+      className="link hover:text-ink"
       onClick={async () => {
         setBusy(true);
         await fetch("/api/auth/logout", { method: "POST" });

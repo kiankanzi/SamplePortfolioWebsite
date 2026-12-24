@@ -16,10 +16,10 @@ export function CompareToggle({ slug, name, className = "" }) {
         const r = toggleCompare(slug);
         if (r === "full") notify(`You can compare up to ${COMPARE_MAX} watches. Remove one first.`);
       }}
-      className={`inline-flex min-h-8 items-center gap-2 transition-colors ${on ? "text-gold" : "text-muted hover:text-ivory"} ${className}`}
+      className={`inline-flex min-h-8 items-center gap-2 transition-colors ${on ? "text-brass" : "text-stone hover:text-ink"} ${className}`}
     >
       {on ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
-      <span className="eyebrow text-[0.62rem]">{on ? "Comparing" : "Compare"}</span>
+      <span className="text-sm">{on ? "Comparing" : "Compare"}</span>
       <span className="sr-only">{name}</span>
     </button>
   );
