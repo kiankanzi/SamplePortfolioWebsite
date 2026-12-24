@@ -210,7 +210,7 @@ const fa = {
         category: "سینی | پلتفرم تهیه غذای آنلاین",
         year: "1405",
         stack: "Next.js · React",
-        url: "https://sini-five.vercel.app/",
+        url: "https://sini-app.vercel.app/",
       },
     ] as Project[],
   },
@@ -459,7 +459,7 @@ const en: Content = {
         category: "Food & Beverage",
         year: "2026",
         stack: "Next.js · React",
-        url: "https://sini-five.vercel.app/",
+        url: "https://sini-app.vercel.app/",
       },
       {
         slug: "echappement",
