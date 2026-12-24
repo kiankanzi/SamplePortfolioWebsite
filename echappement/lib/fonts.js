@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 // builds need no network access to a font service.
 // Newsreader, in its large display cut, sets headlines and names; Hanken Grotesk sets
 // everything that is read or pressed.
+// The Newsreader file is cut down to weights 300 to 450, Latin letters and one set of kerning
+// for all weights, because every page waits for it.
 export const newsreader = localFont({
   src: [{ path: "../styles/fonts/NewsreaderDisplay-Variable.woff2", style: "normal", weight: "300 450" }],
   variable: "--font-newsreader",
