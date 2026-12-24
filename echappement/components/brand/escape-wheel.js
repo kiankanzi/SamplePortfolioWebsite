@@ -58,7 +58,7 @@ export function Wordmark({ className = "", text = "text-[1.02rem] tracking-[0.3e
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <EscapeWheel className="size-[1.35rem] shrink-0 text-brass" />
-      <span className={`whitespace-nowrap font-display font-medium uppercase leading-none ${text}`}>Échappement</span>
+      <span className={`whitespace-nowrap font-sans font-medium uppercase leading-none ${text}`}>Échappement</span>
     </span>
   );
 }

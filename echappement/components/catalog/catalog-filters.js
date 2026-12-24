@@ -238,7 +238,7 @@ function Group({ title, children }) {
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-12 w-full items-center justify-between font-display text-base font-medium text-ink transition-colors hover:text-brass"
+          className="flex min-h-12 w-full items-center justify-between text-base font-medium text-ink transition-colors hover:text-brass"
         >
           {title}
           <ChevronDown className={`size-4 text-stone transition-transform duration-300 ease-lux ${open ? "rotate-180" : ""}`} strokeWidth={1.5} aria-hidden />

@@ -91,10 +91,10 @@ function Sheet({ open, brands, categories, pathname, onClose }) {
 
   const sections = [{ level: "watches", label: "Watches", at: isAt(pathname, "/watches") || isAt(pathname, "/collections") }, ...PRIMARY.map((l) => ({ ...l, level: l.href === "/brands" ? "maisons" : null, at: isAt(pathname, l.href) }))];
   const row =
-    "flex w-full flex-1 touch-manipulation items-center justify-between gap-4 text-left font-display text-[clamp(1.375rem,3.6svh,1.875rem)] font-light leading-none tracking-tight active:text-brass aria-[current=page]:text-brass data-at:text-brass";
+    "flex w-full flex-1 touch-manipulation items-center justify-between gap-4 text-left font-display text-[clamp(1.5rem,3.9svh,2.125rem)] leading-none active:text-brass aria-[current=page]:text-brass data-at:text-brass";
 
   return (
-    <div className="absolute inset-y-0 right-0 flex w-full flex-col overflow-hidden bg-paper sm:max-w-[26rem] sm:border-l sm:border-line">
+    <div className="absolute inset-y-0 right-0 dark-band flex w-full flex-col overflow-hidden sm:max-w-[26rem] sm:border-l sm:border-line">
       <div className="relative min-h-0 flex-1 overflow-hidden">
         {/* First level */}
         <nav
@@ -185,7 +185,7 @@ function Entry({ href, name, count, pathname, onClick, small = false, className 
         href={href}
         onClick={onClick}
         aria-current={pathname === href ? "page" : undefined}
-        className={`flex min-h-[3.125rem] touch-manipulation items-center justify-between gap-4 font-display leading-tight active:text-brass aria-[current=page]:text-brass ${small ? "text-base" : "text-xl font-light"}`}
+        className={`flex min-h-[3.125rem] touch-manipulation items-center justify-between gap-4 font-display leading-tight active:text-brass aria-[current=page]:text-brass ${small ? "text-lg" : "text-[1.375rem]"}`}
       >
         {name}
         {count != null && <span className="num text-sm text-stone">{count}</span>}
@@ -211,7 +211,7 @@ function SearchField({ onDone }) {
     >
       <Search className="pointer-events-none absolute left-4 top-1/2 size-[1.125rem] -translate-y-1/2 text-stone" strokeWidth={1.4} aria-hidden />
       {/* 16px or larger, or iOS zooms the page when the field is tapped. */}
-      <input name="q" type="search" autoComplete="off" enterKeyHint="search" placeholder="Search watches" aria-label="Search watches" className="h-12 w-full rounded-control border border-line-strong bg-field pl-11 pr-4 text-base placeholder:text-stone" />
+      <input name="q" type="search" autoComplete="off" enterKeyHint="search" placeholder="Search watches" aria-label="Search watches" className="h-12 w-full rounded-full border border-line-strong bg-field pl-11 pr-4 text-base placeholder:text-stone" />
     </form>
   );
 }

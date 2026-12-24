@@ -112,6 +112,20 @@ function Studio() {
       setLoaded(next);
       await new Promise((r) => setTimeout(r, 60));
     };
+    // window.__export() returns the watch as a GLB (base64), for the photographs made in Blender
+    // (scripts/photography). Materials keep their names; Blender swaps in its own.
+    window.__export = async () => {
+      const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
+      const watch = three.current.scene.getObjectByName("watch").clone(true);
+      watch.position.set(0, 0, 0);
+      const glb = await new GLTFExporter().parseAsync(watch, { binary: true, maxTextureSize: 4096 });
+      const blob = new Blob([glb]);
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.readAsDataURL(blob);
+      });
+    };
     // window.__plate(samples) renders the plate named in the address.
     window.__plate = (samples) => shootPlate(plate, three.current, samples);
     // Give textures and the environment a few frames, then signal the renderer script.
@@ -144,7 +158,8 @@ function Studio() {
         quality={params.get("q") === "low" ? "low" : "high"}
         // Clear glass, so the print on the dial stays sharp; plates move in close and need a finer dial.
         glass="simple"
-        dialSize={plate ? 2048 : 1024}
+        closed={params.get("closed") === "1"}
+        dialSize={Number(params.get("dial")) || (plate ? 2048 : 1024)}
         onReady={(state) => {
           three.current = state;
           setReady(true);

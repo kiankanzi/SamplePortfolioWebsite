@@ -26,6 +26,7 @@ import { PARTS } from "./parts";
     quality      "high" | "low"
     glass        "auto" follows quality; "simple" skips refraction (which draws the scene twice)
     dialSize     dial texture size in pixels, for close-ups
+    closed       bracelet fastened behind the watch, for photographs
 */
 const GOLD = new THREE.Color("#b99a65");
 // The parts of an appearance that change geometry; the rest is colour and finish.
@@ -38,14 +39,14 @@ function easeInOut(t) {
 }
 
 export const ProceduralWatch = forwardRef(function ProceduralWatch(
-  { appearance, sizeMm = 40, caption, explode, selected = null, hovered = null, onPick, onHover, time = "live", beat = 8, quality = "high", glass = "auto", dialSize, interactive = true, movementLive = true, windFrom = null },
+  { appearance, sizeMm = 40, caption, explode, selected = null, hovered = null, onPick, onHover, time = "live", beat = 8, quality = "high", glass = "auto", dialSize, interactive = true, movementLive = true, windFrom = null, closed = false },
   ref,
 ) {
   // Geometry depends on the forms only. A change of colour or finish keeps it and swaps materials,
   // which is what lets the design tool answer at once.
   const form = JSON.stringify(FORM_KEYS.map((k) => (k === "case" ? appearance.case === "carbon" : appearance[k])));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const { parts, dims } = useMemo(() => buildWatch(appearance, { sizeMm }), [form, sizeMm]);
+  const { parts, dims } = useMemo(() => buildWatch(appearance, { sizeMm, closed }), [form, sizeMm, closed]);
 
   // One material set per part, so a part can be dimmed or lit on its own.
   const materials = useMemo(() => {
@@ -88,6 +89,7 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
         if (!cache.has(key)) {
           const m = base[key] ?? base.polished;
           const c = m.clone();
+          c.name = key; // read by the photography export (app/studio)
           c.userData.baseOpacity = m.opacity;
           c.userData.baseTransparent = m.transparent;
           c.userData.baseEmissive = m.emissive ? m.emissive.clone() : null;
@@ -282,7 +284,7 @@ export const ProceduralWatch = forwardRef(function ProceduralWatch(
     ));
 
   return (
-    <group {...handlers}>
+    <group name="watch" {...handlers}>
       <group ref={(el) => (groups.current.crystal = el)}>{renderMeshes(parts.crystal, "crystal")}</group>
       <group ref={(el) => (groups.current.bezel = el)}>{renderMeshes(parts.bezel, "bezel")}</group>
       <group ref={(el) => (groups.current.hands = el)}>

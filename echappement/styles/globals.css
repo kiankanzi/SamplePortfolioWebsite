@@ -2,10 +2,13 @@
 
 /*
   Échappement design tokens.
-  A bright, warm palette: paper and linen carry the page, a deep warm ink sets the type,
-  and brass is a small accent for state and detail, never for large fills.
-  Jost (geometric sans) sets headlines, navigation and prices; Hanken Grotesk sets reading text.
-  Contrast (WCAG AA): ink on paper 15:1, ink-soft 7.4:1, stone 5.0:1, brass 4.9:1.
+  Two grounds: warm ivory for the shop and deep charcoal for the picture bands. Bronze is a
+  small accent for state and detail, never a fill. Newsreader sets headlines and names, Hanken
+  Grotesk everything that is read or pressed.
+  A band is dark because it carries the class `dark-band`, which gives the same tokens their
+  charcoal values: buttons, links, fields and rules inside it follow without knowing.
+  Contrast (WCAG AA) on ivory: ink 15:1, ink-soft 7.9:1, stone 5.5:1, bronze 5.7:1.
+  On charcoal: ink 15:1, ink-soft 9.7:1, stone 5:1, bronze 7:1.
 */
 /*
   Shown for the moment before the web fonts arrive. Each is a font the visitor already has
@@ -13,10 +16,10 @@
 */
 @font-face {
   font-family: "Display Standin";
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"), local("Roboto-Regular");
-  size-adjust: 91.5%;
-  ascent-override: 116.9%;
-  descent-override: 41%;
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Noto Serif"), local("NotoSerif");
+  size-adjust: 108.5%;
+  ascent-override: 67.7%;
+  descent-override: 24.4%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -29,31 +32,32 @@
 }
 
 @theme {
-  --color-paper: #fbf8f3;
-  --color-linen: #f3eee5;
-  --color-linen-2: #ebe4d8;
-  --color-field: #fffdf9;
-  --color-ink: #25211c;
-  --color-ink-soft: #5a5248;
-  --color-stone: #6f6657;
-  --color-hush: #a89e8f;
-  --color-brass: #85662b;
-  --color-champagne: #c8a66a;
-  --color-line: rgb(37 33 28 / 0.12);
-  --color-line-strong: rgb(37 33 28 / 0.3);
-  --color-danger: #a1432c;
-  --color-success: #4b7547;
+  --color-paper: #f1eae0;
+  --color-ivory: #f1eae0; /* paper, wherever it is used: it stays ivory inside a dark band */
+  --color-linen: #e8e0d3;
+  --color-linen-2: #ded4c5;
+  --color-field: #f8f4ec;
+  --color-ink: #151513;
+  --color-ink-soft: #4a453e;
+  --color-stone: #625c53;
+  --color-hush: #8a857e;
+  --color-brass: #765528;
+  --color-champagne: #c19a68;
+  --color-line: rgb(21 21 19 / 0.14);
+  --color-line-strong: rgb(21 21 19 / 0.34);
+  --color-danger: #983c27;
+  --color-success: #3f6a3c;
 
-  --font-display: var(--font-jost), "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
 
-  --shadow-soft: 0 1px 2px rgb(60 44 20 / 0.05), 0 12px 32px -12px rgb(60 44 20 / 0.16);
-  --shadow-float: 0 2px 6px rgb(60 44 20 / 0.06), 0 28px 60px -24px rgb(60 44 20 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(21 21 19 / 0.05), 0 12px 32px -12px rgb(21 21 19 / 0.16);
+  --shadow-float: 0 2px 6px rgb(21 21 19 / 0.06), 0 28px 60px -24px rgb(21 21 19 / 0.28);
 
   /*
-    Corners: three steps, by the size of the thing. Controls (buttons, fields, chips), tiles
-    (product and editorial imagery) and panels (cards, trays, notices). Full circles are kept
-    for icon buttons and counters.
+    Corners: buttons and chips are pills. Everything else takes one of three steps by the size
+    of the thing: controls (fields), tiles (product and editorial imagery) and panels (cards,
+    trays, notices).
   */
   --radius-control: 0.5rem;
   --radius-tile: 0.75rem;
@@ -91,7 +95,27 @@
   }
 }
 
+/* The charcoal values of the same tokens, for the dark bands (see the note at the top). */
 @layer base {
+  .dark-band {
+    color-scheme: dark;
+    --color-paper: #151513;
+    --color-linen: #1d1c1a;
+    --color-linen-2: #272522;
+    --color-field: #1c1b19;
+    --color-ink: #f1eae0;
+    --color-ink-soft: #c4bcb0;
+    --color-stone: #8a857e;
+    --color-hush: #6b665f;
+    --color-brass: #c19a68;
+    --color-line: rgb(241 234 224 / 0.16);
+    --color-line-strong: rgb(241 234 224 / 0.38);
+    --color-danger: #e08a72;
+    --color-success: #8fbf8a;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
   :root {
     color-scheme: light;
     --gutter: clamp(1.25rem, 4vw, 4rem);
@@ -128,6 +152,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    font-synthesis: none;
     overflow-x: clip;
     /* Set while a sheet locks scrolling (hooks/use-scroll-lock.js): stands in for the scrollbar, so nothing shifts. */
     padding-right: var(--scrollbar-w, 0px);
@@ -179,43 +204,97 @@
 
   /* Small supporting label: sentence case, medium weight. Used for metadata and short headings. */
   .eyebrow {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: 0.875rem;
     font-weight: 500;
     letter-spacing: 0.01em;
     line-height: 1.4;
   }
 
+  /* The label over a homepage headline: small capitals running out into a hairline. */
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .kicker::after {
+    content: "";
+    width: 2.75rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.45;
+  }
+
+  /* The floating bar and the menus under it: a little wider than the page's own margins. */
+  .nav-pill {
+    inset-inline: calc(var(--gutter) - 0.75rem);
+  }
+  @media (width >= 64rem) {
+    .nav-pill {
+      inset-inline: calc(var(--gutter) - 1.375rem);
+    }
+  }
+
+  /* The strip of maisons starts on the page margin and runs out of the window. */
+  .maison-strip {
+    padding-inline: calc(max(0px, (100vw - 104rem) / 2) + var(--gutter) - 1.75rem);
+  }
+  @media (width >= 64rem) {
+    .maison-strip {
+      padding-inline: calc(max(0px, (100vw - 104rem) / 2) + var(--gutter) - 3rem);
+    }
+  }
+
   .font-display {
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
   }
 
   .display {
     font-family: var(--font-display);
-    font-weight: 300;
-    letter-spacing: -0.022em;
-    line-height: 1.04;
+    font-weight: 330;
+    letter-spacing: -0.024em;
+    line-height: 1.02;
   }
 
   .display-xl {
-    font-size: clamp(2.75rem, 5.9vw, 5.9rem);
-    line-height: 1;
+    font-size: clamp(3.25rem, 6.6vw, 7rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
   }
 
   .display-lg {
-    font-size: clamp(2.3rem, 4.8vw, 4.5rem);
+    font-size: clamp(2.6rem, 5vw, 5rem);
+  }
+
+  /* The opening line of the homepage. It also yields to height, for laptops and landscape phones. */
+  .display-hero {
+    font-size: clamp(3.25rem, min(8.4vw, 15.5svh), 9rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    font-weight: 310;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .display-hero {
+      font-size: clamp(3.25rem, 15.5vw, 8.5rem);
+    }
   }
 
   .display-md {
-    font-size: clamp(1.9rem, 3.2vw, 3rem);
-    line-height: 1.08;
+    font-size: clamp(2.1rem, 3.5vw, 3.4rem);
+    line-height: 1.06;
   }
 
   .display-sm {
-    font-size: clamp(1.45rem, 2.1vw, 2rem);
-    line-height: 1.16;
-    letter-spacing: -0.012em;
-    font-weight: 400;
+    font-size: clamp(1.6rem, 2.3vw, 2.2rem);
+    line-height: 1.12;
+    letter-spacing: -0.016em;
+    font-weight: 380;
   }
 
   .lede {
@@ -232,11 +311,11 @@
     border-color: var(--color-line);
   }
 
-  /* A lit studio tile for product renders: soft light from above on warm linen. */
+  /* The ground for product and editorial pictures: one step darker than the page, and flat. */
   .tile {
     overflow: hidden;
     border-radius: var(--radius-tile);
-    background: radial-gradient(120% 85% at 50% 28%, var(--color-field) 0%, var(--color-linen) 62%, var(--color-linen-2) 100%);
+    background: var(--color-linen);
   }
 
   /*
@@ -294,11 +373,11 @@
     min-height: 3.125rem;
     padding: 0 1.75rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-control);
-    font-family: var(--font-display);
+    border-radius: 9999px;
+    font-family: var(--font-sans);
     font-size: 0.9375rem;
     font-weight: 500;
-    letter-spacing: 0.015em;
+    letter-spacing: 0;
     white-space: nowrap;
     user-select: none;
     touch-action: manipulation;
@@ -325,11 +404,11 @@
   .btn-primary {
     background: var(--color-ink);
     color: var(--color-paper);
-    box-shadow: 0 1px 2px rgb(60 44 20 / 0.12);
+    box-shadow: 0 1px 2px rgb(21 21 19 / 0.12);
   }
 
   .btn-primary:focus-visible {
-    background: #3d362d;
+    background: color-mix(in oklab, var(--color-ink) 84%, var(--color-paper));
   }
 
   .btn-outline {
@@ -345,19 +424,19 @@
   /* Only where a pointer hovers: on touch the state would stick after a tap. */
   @media (hover: hover) {
     .btn-primary:hover {
-      background: #3d362d;
-      box-shadow: 0 1px 2px rgb(60 44 20 / 0.12), 0 8px 20px -8px rgb(60 44 20 / 0.4);
+      background: color-mix(in oklab, var(--color-ink) 84%, var(--color-paper));
+      box-shadow: 0 1px 2px rgb(21 21 19 / 0.12), 0 8px 20px -8px rgb(21 21 19 / 0.4);
     }
 
     .btn-outline:hover {
       border-color: var(--color-ink-soft);
       background: var(--color-field);
-      box-shadow: 0 6px 18px -10px rgb(60 44 20 / 0.28);
+      box-shadow: 0 6px 18px -10px rgb(21 21 19 / 0.28);
     }
   }
 
   .btn-primary:active {
-    background: #1b1814;
+    background: var(--color-ink);
     box-shadow: none;
   }
 
@@ -400,7 +479,7 @@
   @media (hover: hover) {
     .icon-btn:hover {
       color: var(--color-ink);
-      background: rgb(37 33 28 / 0.055);
+      background: rgb(from var(--color-ink) r g b / 0.07);
     }
   }
 
@@ -410,8 +489,8 @@
     align-items: center;
     gap: 0.5rem;
     min-height: 2.5rem;
-    padding: 0 0.875rem;
-    border-radius: var(--radius-control);
+    padding: 0 1rem;
+    border-radius: 9999px;
     font-size: 0.875rem;
     color: var(--color-ink-soft);
     touch-action: manipulation;
@@ -562,7 +641,7 @@
   .input-box:focus {
     outline: none;
     border-color: var(--color-brass);
-    box-shadow: 0 0 0 3px rgb(200 166 106 / 0.28);
+    box-shadow: 0 0 0 3px rgb(193 154 104 / 0.3);
   }
 
   .input[aria-invalid="true"],
@@ -579,7 +658,7 @@
   select.input-box {
     appearance: none;
     cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f6657'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23625c53'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
     padding-right: 2.25rem;
@@ -729,7 +808,7 @@
   border-radius: 9999px;
   background: var(--color-field);
   border: 1px solid var(--color-brass);
-  box-shadow: 0 1px 4px rgb(60 44 20 / 0.2);
+  box-shadow: 0 1px 4px rgb(21 21 19 / 0.2);
   transition: transform 0.2s var(--ease-lux);
 }
 .range-lux::-moz-range-thumb {

@@ -27,7 +27,7 @@ function mesh(geometry, material, extra = {}) {
   return { geometry, material, ...extra };
 }
 
-export function buildWatch(appearance, { sizeMm = 40 } = {}) {
+export function buildWatch(appearance, { sizeMm = 40, closed = false } = {}) {
   const a = appearance;
   const D = Math.min(Math.max(sizeMm, 26), 50) / 10;
   const R = D / 2;
@@ -42,7 +42,7 @@ export function buildWatch(appearance, { sizeMm = 40 } = {}) {
   const rm = Math.min(dialExt.x, dialExt.y, round ? R * 0.84 : Infinity) * 0.97; // movement radius
   const strapWidth = round ? D * 0.5 : Math.min(outlines.lugSpan * 2 * 0.92, caseExt.x * 1.7);
 
-  const dims = { D, R, rd, rm, dialHalf, dialOutline, caseExt, strapWidth, round };
+  const dims = { D, R, rd, rm, dialHalf, dialOutline, caseExt, strapWidth, round, closed };
   const parts = {
     crystal: buildCrystal(a, dims, outlines),
     bezel: buildBezel(a, dims, outlines),
@@ -79,7 +79,7 @@ function buildCrystal(a, { R, rd, dialOutline, round }) {
 
 /* ---------------------------------------------------------------- bezel */
 
-function buildBezel(a, { R, rd, round }, outlines) {
+function buildBezel(a, { R, rd, round, closed }, outlines) {
   const out = [];
   if (a.shape === "octagon") {
     const shape = shapeFromPoints(outlines.bezelOuter, [circlePath(rd * 1.03, 96, false)]);
@@ -104,7 +104,7 @@ function buildBezel(a, { R, rd, round }, outlines) {
 
   const rIn = a.bezel === "none" ? rd * 1.02 : rd * 1.04;
   if (a.bezel === "fluted") {
-    out.push(mesh(flutedBezel(rIn, R * 0.99, Z.caseTop + 0.005, Z.bezelTop - 0.01, 64), "accent"));
+    out.push(mesh(flutedBezel(rIn, R * 0.99, Z.caseTop + 0.005, Z.bezelTop - 0.01, closed ? 80 : 64, closed), "accent"));
     return out;
   }
 
@@ -155,12 +155,13 @@ function buildBezel(a, { R, rd, round }, outlines) {
 const insertBezel = (a) => ["diver", "gmt", "tachymeter"].includes(a.bezel);
 
 // A conical ring with radial V-flutes that fade out at the inner and outer edges.
-function flutedBezel(rIn, rOut, z0, zTop, flutes) {
+// `crisp`: flutes that run off the outer edge as they do on metal, for photographs.
+function flutedBezel(rIn, rOut, z0, zTop, flutes, crisp = false) {
   const per = 8;
   const segA = flutes * per;
   const segR = 10;
   const zOuter = z0 + (zTop - z0) * 0.42;
-  const amp = (rOut - rIn) * 0.11;
+  const amp = (rOut - rIn) * (crisp ? 0.2 : 0.11);
   const surface = (u) => zTop - (zTop - zOuter) * u ** 1.5;
   const positions = [];
   const uvs = [];
@@ -172,8 +173,8 @@ function flutedBezel(rIn, rOut, z0, zTop, flutes) {
     for (let j = 0; j <= segR; j++) {
       const u = j / segR;
       const r = rIn + (rOut - rIn) * u;
-      const fade = Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 0.5;
-      const z = surface(u) + amp * (ridge - 0.5) * fade;
+      const fade = crisp ? Math.min(1, u / 0.25) ** 0.7 : Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 0.5;
+      const z = crisp && j === segR ? zOuter - amp * 0.6 : surface(u) + amp * (ridge - 0.5) * fade;
       positions.push(Math.cos(t) * r, Math.sin(t) * r, z);
       uvs.push(i / segA, u);
     }
@@ -681,8 +682,7 @@ function buildCaseBack(a, { R, rm, round, caseExt }, outlines) {
   swept link segments with crowned tops, so the metal catches soft gradients, not flat facets.
 */
 // The strap follows a wrist of radius Rw (3.1 units = 31 mm, slightly smaller for small cases).
-function strapPath(y0, z0, width, length, Rw = 3.1) {
-  const phi0 = 0.32;
+function strapPath(y0, z0, width, length, Rw = 3.1, phi0 = 0.32) {
   return (s) => {
     const phi = phi0 + s / Rw;
     const y = y0 + Rw * (Math.sin(phi) - Math.sin(phi0));
@@ -693,8 +693,8 @@ function strapPath(y0, z0, width, length, Rw = 3.1) {
   };
 }
 
-function strapFrames(y0, z0, width, length, steps, Rw) {
-  const at = strapPath(y0, z0, width, length, Rw);
+function strapFrames(y0, z0, width, length, steps, Rw, phi0) {
+  const at = strapPath(y0, z0, width, length, Rw, phi0);
   return Array.from({ length: steps + 1 }, (_, i) => at((i / steps) * length));
 }
 
@@ -721,13 +721,16 @@ function linkSegment(at, s0, s1, offset, widthFactor, thickness, profile, steps 
   return sweep(frames, profile);
 }
 
-function buildStrap(a, { R, round, caseExt, strapWidth }) {
+function buildStrap(a, { R, round, caseExt, strapWidth, closed }) {
   const y0 = round ? R * 1.015 : caseExt.y - 0.14;
   const z0 = -0.12;
   // Small cases sit on smaller wrists: shorten and tighten the strap below 40 mm, never above.
   const k = Math.min(1, Math.max(0.82, R / 2));
-  const length = 6.4 * k;
   const Rw = 3.1 * k;
+  // On screen the two halves stop behind the watch, out of sight. For photographs they are fastened:
+  // the arc starts steeper, so that both ends arrive at the back together and meet square.
+  const phi0 = closed ? Math.asin(Math.min(0.9, y0 / Rw)) : undefined;
+  const length = closed ? Rw * (Math.PI - phi0) : 6.4 * k;
   const halves = { top: [], bottom: [] };
   const mirror = (g, material, extra) => {
     halves.top.push(mesh(g, material, extra));
@@ -739,7 +742,7 @@ function buildStrap(a, { R, round, caseExt, strapWidth }) {
 
   if (["leather", "rubber", "fabric"].includes(a.strap)) {
     const thick = a.strap === "fabric" ? 0.08 : 0.13;
-    const frames = strapFrames(y0, z0, strapWidth * 0.98, length, 80, Rw).map((f, i) => ({ ...f, thickness: thick * (i < 8 ? 1.28 - i * 0.035 : 1) }));
+    const frames = strapFrames(y0, z0, strapWidth * 0.98, length, 80, Rw, phi0).map((f, i) => ({ ...f, thickness: thick * (i < 8 ? 1.28 - i * 0.035 : 1) }));
     mirror(sweep(frames, roundedProfile()), "strap");
     // A keeper on the buckle side only.
     const keeper = new RoundedBoxGeometry(strapWidth * 0.86, 0.12, 0.2, 2, 0.04);
@@ -759,7 +762,7 @@ function buildStrap(a, { R, round, caseExt, strapWidth }) {
   const linkLen = integrated ? 0.46 : a.strap === "jubilee" ? 0.34 : 0.42;
   const thick = integrated ? 0.17 : 0.15;
   const gap = 0.035;
-  const at = strapPath(y0, z0, width, length, Rw);
+  const at = strapPath(y0, z0, width, length, Rw, phi0);
   const profiles = { brushed: linkProfile(0.14), center: linkProfile(0.26) };
   const byMat = { brushed: [], center: [] };
 
@@ -779,6 +782,8 @@ function buildStrap(a, { R, round, caseExt, strapWidth }) {
       byMat[mat].push(linkSegment(at, s0, s0 + len, off, w * 0.97, thick * (mat === "center" ? 1.06 : 1), profiles[mat], lf < 0.6 ? 2 : 4));
     }
   }
+  // The folding clasp, half on each side.
+  if (closed) byMat.brushed.push(linkSegment(at, length - 0.95, length, 0, 1.04, thick * 1.35, profiles.brushed, 8));
   for (const [mat, list] of Object.entries(byMat)) {
     if (list.length) mirror(merge(list), mat === "center" ? "linkCenter" : "brushed");
   }

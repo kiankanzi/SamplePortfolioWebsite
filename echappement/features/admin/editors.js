@@ -37,7 +37,7 @@ export function SettingsEditor({ settings, watches }) {
       fields={[
         { name: "siteName", label: "Site name", required: true, max: 80 },
         { name: "tagline", label: "Tagline", required: true, max: 160 },
-        { name: "featuredWatchSlug", label: "Homepage watch", type: "select", required: true, options: watches, hint: "The watch the hero, scroll feature and anatomy are built around." },
+        { name: "featuredWatchSlug", label: "Homepage watch", type: "select", required: true, options: watches, hint: "The watch that visitors take apart in 3D on the homepage." },
         { name: "currency", label: "Currency", type: "select", required: true, options: [["USD", "US dollar"]] },
         { name: "announcement", label: "Announcement", max: 240, span: "full" },
         { name: "showAnnouncement", label: "Show the announcement bar", type: "checkbox" },

@@ -1,105 +1,79 @@
-import { getArticles, getBestSellers, getBrands, getCategories, getComparisonSet, getFeaturedProducts, getProduct, getStats } from "@/services/catalog";
+import { getArticles, getBestSellers, getBrands, getCategories, getFeaturedProducts, getProduct, getProductsBySlugs, getStats } from "@/services/catalog";
 import { getSettings } from "@/services/settings";
 import { PARTS } from "@/features/watch3d/parts";
 import { Hero } from "@/features/home/hero";
-import { FeaturedWatch } from "@/features/home/featured-watch";
-import { Anatomy, BestSellers, Collections, Comparison, Journal, Maisons, Philosophy, Workshop } from "@/features/home/sections";
-import { MOVEMENT_LABELS, dialCaption, formatFrequency, formatMm, formatPowerReserve, formatWaterResistance } from "@/lib/format";
+import { Collections } from "@/features/home/collections";
+import { Craft } from "@/features/home/craft";
+import { Maisons } from "@/features/home/maisons";
+import { Inside } from "@/features/home/inside";
+import { FaceToFace } from "@/features/home/face-to-face";
+import { Journal } from "@/features/home/journal";
+import { FRONTS, HERO, LEAD } from "@/features/home/photos";
+import { MOVEMENT_LABELS, dialCaption, formatMm, formatPowerReserve, formatPrice, formatWaterResistance } from "@/lib/format";
 
-async function getHouseWatch(slug) {
-  const watch = (await getProduct(slug)) ?? (await getFeaturedProducts(1))[0];
-  return watch ? { ...watch, caption: dialCaption(watch) } : null;
-}
+const ROWS = [
+  ["diameter", "Diameter"],
+  ["thickness", "Thickness"],
+  ["water", "Water resistance"],
+  ["power", "Power reserve"],
+  ["movement", "Movement"],
+  ["price", "Price"],
+];
 
-// Mid-sentence wording that keeps names such as Oystersteel and Cyclops capitalised.
-const inline = (s) => (/^(Oyster|Rolesor|Everose)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
-
-function featureChapters(w) {
-  return [
-    {
-      title: "A face built to be read",
-      text: `A ${inline(w.dialColor)} dial under ${inline(w.crystal)}. Every marker and hand is shaped so the time can be read at a glance, in any light.`,
-      facts: [
-        ["Dial", w.dialColor],
-        ["Crystal", w.crystal],
-      ],
-    },
-    {
-      title: "The case, in profile",
-      text: `${formatMm(w.caseDiameterMm)} of ${inline(w.caseMaterial)}. Turn the watch on its side and the proportions show: the line of the lugs, the height of the bezel, the guard around the crown.`,
-      facts: [
-        ["Diameter", formatMm(w.caseDiameterMm)],
-        ["Thickness", formatMm(w.caseThicknessMm)],
-        ["Water resistance", formatWaterResistance(w.waterResistanceM)],
-        ["Introduced", w.releaseYear],
-      ],
-    },
-    {
-      title: "The engine",
-      text: `Calibre ${w.calibre}: ${MOVEMENT_LABELS[w.movementType].toLowerCase()}, regulated by a balance that swings back and forth several times a second for days on a single wind.`,
-      facts: [
-        ["Power reserve", formatPowerReserve(w.powerReserveHours)],
-        ["Frequency", formatFrequency(w.frequencyVph)],
-      ],
-    },
-    {
-      title: "Eleven parts, one purpose",
-      text: "Open it, and the watch becomes a diagram: crystal, bezel, hands, dial, case, crown, movement, gear train, balance, case back and bracelet. Each one has a job.",
-      link: { href: `/viewer?watch=${w.slug}`, label: "Take it apart yourself" },
-    },
-  ];
-}
+// Only what the section shows: the rest of the record would travel to the browser unused.
+const facing = (p) => ({
+  slug: p.slug,
+  brand: p.brand.name,
+  name: p.name,
+  diameter: formatMm(p.caseDiameterMm) ?? "Not published",
+  thickness: formatMm(p.caseThicknessMm) ?? "Not published",
+  water: formatWaterResistance(p.waterResistanceM) ?? "Not published",
+  power: formatPowerReserve(p.powerReserveHours) ?? "Not published",
+  movement: MOVEMENT_LABELS[p.movementType],
+  price: formatPrice(p.priceCents, p.currency),
+});
 
 export default async function HomePage() {
   const settings = await getSettings();
-  const [watch, stats, brands, categories, bestSellers, comparison, articles] = await Promise.all([
-    getHouseWatch(settings.featuredWatchSlug),
+  const [house, stats, brands, categories, requested, photographed, articles] = await Promise.all([
+    getProduct(settings.featuredWatchSlug),
     getStats(),
     getBrands(),
     getCategories(),
     getBestSellers(4),
-    getComparisonSet(3),
+    getProductsBySlugs(FRONTS),
     getArticles(),
   ]);
+  // The watch that is taken apart: the one chosen in Admin, or the first featured one.
+  const watch = house ?? (await getFeaturedProducts(1))[0];
   if (!watch) {
     return (
-      <section className="shell pb-32 pt-[calc(var(--header-h)+6rem)]">
-        <h1 className="display display-lg">The catalogue is being prepared.</h1>
-        <p className="lede mt-6">No watches are published yet. Please come back soon.</p>
+      <section className="dark-band flex min-h-[80svh] items-end pb-24 pt-[calc(var(--header-h)+6rem)]">
+        <div className="shell">
+          <h1 className="display display-lg">The catalogue is being prepared.</h1>
+          <p className="lede mt-6">No watches are published yet. Please come back soon.</p>
+        </div>
       </section>
     );
   }
-  const name = `${watch.brand.name} ${watch.name}`;
-  const image = (angle) => watch.images.find((i) => i.url.endsWith(`/${angle}.webp`))?.url ?? watch.mainImage;
-  const pictures = [
-    { image: image("front"), alt: `${name}, the dial` },
-    { image: image("side"), alt: `${name}, in profile` },
-    { image: image("back"), alt: `${name}, the case back` },
-    { image: "/editorial/anatomy-exploded.webp", alt: `${name}, every component separated`, whole: true },
-  ];
+  const pictured = Object.fromEntries(photographed.map((p) => [p.slug, p]));
+  const lead = pictured[LEAD];
 
   return (
     <>
-      <Hero
-        name={name}
-        stats={[
-          ["maisons", stats.brands],
-          ["references", stats.products],
-          ["components", PARTS.length],
-        ]}
+      <Hero watch={pictured[HERO]} stats={stats} />
+      <Collections
+        lead={lead}
+        categories={categories.map((c) => ({ slug: c.slug, name: c.name, productCount: c.productCount }))}
+        requested={requested}
       />
-      <Philosophy />
-      <FeaturedWatch
-        // Only what the section shows: the rest of the record would travel to the browser unused.
-        watch={{ slug: watch.slug, name: watch.name, brand: { name: watch.brand.name }, appearance: watch.appearance, caseDiameterMm: watch.caseDiameterMm, caption: watch.caption }}
-        chapters={featureChapters(watch).map((c, i) => ({ ...c, ...pictures[i] }))}
+      <Craft />
+      <Maisons brands={brands.map((b) => ({ slug: b.slug, name: b.name, city: b.city, country: b.country, founded: b.founded }))} />
+      <Inside
+        watch={{ slug: watch.slug, name: `${watch.brand.name} ${watch.name}`, appearance: watch.appearance, caseDiameterMm: watch.caseDiameterMm, caption: dialCaption(watch) }}
+        parts={PARTS.map(({ key, name, material }) => ({ key, name, material }))}
       />
-      <Anatomy />
-      <Workshop />
-      <Maisons brands={brands} />
-      <Collections categories={categories} />
-      <BestSellers products={bestSellers} />
-      <Comparison comparison={comparison} />
+      {photographed.length > 1 && <FaceToFace watches={photographed.map(facing)} rows={ROWS} />}
       <Journal articles={articles} />
     </>
   );

@@ -178,7 +178,7 @@ renders of the same models. A new section should follow the same rule.
 | Page | 3D starts |
 | --- | --- |
 | 3D Atelier, Design your own | when the page opens: the model is the page |
-| Product, Anatomy, home (featured watch), tourbillon | when the visitor presses the button |
+| Product, Anatomy, home ("Inside the watch"), tourbillon | when the visitor presses the button |
 | Everything else | never |
 
 - `hasWebGL()` (`hooks/use-webgl.js`) starts the graphics driver, so call it when the button is
@@ -190,9 +190,16 @@ renders of the same models. A new section should follow the same rule.
 
 ### Motion
 
-- `styles/motion.css` holds all of it: page titles rise once, section heads settle in on wide
-  screens, pages crossfade. Transform and opacity only, no scroll listeners, no loops. Visitors
-  who ask for reduced motion get the finished state.
+- `styles/motion.css` holds what every page shares: titles rise once, pages crossfade. Transform
+  and opacity only, no loops. Visitors who ask for reduced motion get the finished state.
+- The homepage also uses [Motion](https://motion.dev). `components/motion/scroll.js` has the
+  scroll-linked pieces (`Drift` for the slow pictures, `Widen` for the dark bands that open,
+  `Rise` for things that settle in); they run on the browser's own scroll timeline, so scrolling
+  never waits for them. `components/motion/swap.js` exchanges one picture for another. All of it
+  uses Motion's small core (`motion`, `motion/mini`, `motion/react-mini`): the `<motion.div>`
+  components bring 25 KB more, and nothing here needs them. No other page loads any of it.
+- `components/react-bits/tilted-card.js` is adapted from [React Bits](https://reactbits.dev) and
+  used once, on the leading watch. Its licence is in that folder: keep the file with the code.
 - Links to watches, maisons, collections and articles use `components/ui/warm-link.js`, which
   fetches the page on hover, focus or touch so the transition runs in one piece.
 - Scrolling is the browser's own. Links within a page glide with CSS `scroll-behavior`.
@@ -221,6 +228,23 @@ renders of the same models. A new section should follow the same rule.
 `/care`, `/shipping`, `/faq`, `/privacy` and `/terms` describe this demonstration. Have the last
 two reviewed by a lawyer before trading for real, and update the privacy page whenever the code
 starts to store something new.
+
+### The homepage
+
+`app/(site)/page.js` reads the catalogue and passes each section only what it shows. The nine
+sections are in `features/home`; the header and footer are in `components/layout`.
+
+- Dark sections carry the class `dark-band`, which gives the design tokens their charcoal values.
+  Buttons, links and rules inside follow by themselves (`styles/globals.css`).
+- The photographs are listed in `features/home/photos.js`. Each shows a watch from the catalogue
+  and is tied to it by slug: a watch that is unpublished drops out of its section.
+- The watch in "Inside the watch" is the one chosen in **Atelier → Settings**; best sellers,
+  counts, prices, maisons and articles all come from the database.
+
+### Photographs
+
+The homepage photographs and the journal covers (`public/editorial/home`) are our own 3D watches,
+lit and shot in Blender. `scripts/photography/README.md` has the steps.
 
 ### Product images
 

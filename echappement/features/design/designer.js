@@ -152,7 +152,7 @@ export function Designer() {
             {webgl === false && (
               <p className="absolute inset-0 m-auto h-fit max-w-xs text-center text-sm text-ink-soft">The live model needs WebGL, which is switched off in this browser. You can still choose parts and send the design to an advisor.</p>
             )}
-            <div className="absolute inset-y-0 left-[calc(var(--gutter)-0.75rem)] flex flex-col items-start justify-center gap-1" role="group" aria-label="View">
+            <div className={`absolute inset-y-0 left-[calc(var(--gutter)-0.75rem)] flex flex-col items-start justify-center gap-1 ${webgl === false ? "invisible" : ""}`} role="group" aria-label="View">
               {[
                 ["three", "¾"],
                 ["front", "Front"],

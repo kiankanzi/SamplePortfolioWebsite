@@ -110,8 +110,8 @@ export function Tourbillon() {
             </button>
           </div>
           <svg viewBox="0 0 300 60" className="mt-5 w-full" aria-hidden preserveAspectRatio="none">
-            <path d="M0 30H300" stroke="#25211c" strokeOpacity=".2" vectorEffect="non-scaling-stroke" />
-            <path ref={line} fill="none" stroke="#85662b" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <path d="M0 30H300" stroke="#151513" strokeOpacity=".2" vectorEffect="non-scaling-stroke" />
+            <path ref={line} fill="none" stroke="#765528" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           </svg>
           <p className="mt-4 min-h-12 text-sm text-ink-soft">
             {held

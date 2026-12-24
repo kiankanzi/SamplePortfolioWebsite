@@ -167,7 +167,7 @@ export function AnatomyViewer({ autoStart = false, appearance, sizeMm = 40, capt
             <div>
               <p className="eyebrow">{title || "Exploded view"}</p>
               {/* On its own ground once the watch is live: the bracelet can pass behind it. */}
-              <p className={`mt-2 w-fit font-display text-sm text-ink-soft ${ready && show3d ? "-mx-2 rounded-control bg-paper px-2 py-0.5" : ""}`}>
+              <p className={`mt-2 w-fit text-sm text-ink-soft ${ready && show3d ? "-mx-2 rounded-control bg-paper px-2 py-0.5" : ""}`}>
                 {webgl === false ? "3D is unavailable on this device" : !wanted ? "Eleven components, front to back" : !ready ? "Preparing the 3D model…" : hovered ? PART_BY_KEY[hovered]?.name : "Drag to turn · pinch or scroll to zoom"}
               </p>
             </div>
@@ -240,7 +240,7 @@ export function AnatomyViewer({ autoStart = false, appearance, sizeMm = 40, capt
                   }`}
                 >
                   <span className="num text-xs text-stone">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="whitespace-nowrap font-display text-base">{p.name}</span>
+                  <span className="whitespace-nowrap text-base">{p.name}</span>
                   <span className={`ml-auto hidden text-xs text-stone ${compact ? "" : "lg:inline"}`}>{p.short}</span>
                 </button>
               </li>

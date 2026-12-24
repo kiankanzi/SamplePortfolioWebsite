@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Words } from "@/components/motion/words";
+import { WarmLink } from "@/components/ui/warm-link";
 import { plateSrc } from "@/features/watch3d/plates";
 
 /*
@@ -21,9 +21,9 @@ export function PageIntro({ eyebrow, title, lede, crumbs = [], children, plate, 
               <li key={c.href ?? c.label} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden>/</span>}
                 {c.href ? (
-                  <Link href={c.href} className="link hover:text-ink">
+                  <WarmLink href={c.href} prefetch={c.href === "/" ? false : undefined} className="link hover:text-ink">
                     {c.label}
-                  </Link>
+                  </WarmLink>
                 ) : (
                   <span aria-current="page" className="text-ink-soft">
                     {c.label}

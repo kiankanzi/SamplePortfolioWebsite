@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getArticles } from "@/services/catalog";
 import { PageIntro } from "@/components/layout/page-intro";
+import { articleCover } from "@/lib/article-cover";
 import { formatDate } from "@/lib/format";
 import { WarmLink } from "@/components/ui/warm-link";
 
@@ -18,7 +19,7 @@ export default async function JournalPage() {
         <section className="shell pt-14 lg:pt-20">
           <WarmLink href={`/journal/${lead.slug}`} className="group grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="relative aspect-[16/10] tile lg:col-span-7">
-              <Image src={lead.coverImage} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="zoom object-contain" />
+              <Image src={articleCover(lead).src} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className={`zoom ${articleCover(lead).fit}`} />
             </div>
             <div className="lg:col-span-5">
               <p className="eyebrow text-stone">
@@ -39,7 +40,7 @@ export default async function JournalPage() {
             <li key={a.id}>
               <WarmLink href={`/journal/${a.slug}`} className="group block">
                 <div className="relative aspect-[16/10] tile">
-                  <Image src={a.coverImage} alt="" fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 100vw" className="zoom object-contain" />
+                  <Image src={articleCover(a).src} alt="" fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 100vw" className={`zoom ${articleCover(a).fit}`} />
                 </div>
                 <p className="eyebrow mt-6 text-stone">
                   {a.category} · {a.readingMinutes} min read

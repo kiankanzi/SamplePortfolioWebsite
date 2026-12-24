@@ -202,6 +202,7 @@ export const WatchStage = forwardRef(function WatchStage(
     windFrom,
     glass,
     dialSize,
+    closed = false,
     zoom = true,
     fov = 26,
   },
@@ -228,7 +229,7 @@ export const WatchStage = forwardRef(function WatchStage(
 
   const studio = mode === "studio";
   const initialCamera = cameraPosition ?? (mode === "viewer" ? CAMERA_PRESETS.three.position : [5.2, 2.4, 11]);
-  const modelProps = { appearance, sizeMm, caption, explode, selected, hovered, onPick, onHover, time, beat, quality: qualityOverride ?? (studio ? "high" : quality), windFrom: reduced ? undefined : windFrom, glass, dialSize: dialSize ?? 1024 };
+  const modelProps = { appearance, sizeMm, caption, explode, selected, hovered, onPick, onHover, time, beat, quality: qualityOverride ?? (studio ? "high" : quality), windFrom: reduced ? undefined : windFrom, glass, dialSize: dialSize ?? 1024, closed };
   const content = model3d?.url ? (
     <GltfWatch ref={watch} model={model3d} explode={explode} selected={selected} hovered={hovered} onPick={onPick} onHover={onHover} />
   ) : (

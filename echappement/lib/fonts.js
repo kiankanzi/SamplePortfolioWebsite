@@ -2,16 +2,16 @@ import localFont from "next/font/local";
 
 // Self-hosted variable fonts (SIL OFL, licences in styles/fonts). Bundled with the app, so
 // builds need no network access to a font service.
-// Jost (a clean geometric sans) sets headlines, navigation and prices; Hanken Grotesk sets
-// running text. Both are sans-serifs, chosen for legibility at every size.
-export const jost = localFont({
-  src: [{ path: "../styles/fonts/Jost-Variable.woff2", style: "normal", weight: "100 900" }],
-  variable: "--font-jost",
+// Newsreader, in its large display cut, sets headlines and names; Hanken Grotesk sets
+// everything that is read or pressed.
+export const newsreader = localFont({
+  src: [{ path: "../styles/fonts/NewsreaderDisplay-Variable.woff2", style: "normal", weight: "300 450" }],
+  variable: "--font-newsreader",
   display: "swap",
   // "Display Standin" and "Text Standin" are system fonts resized to match (styles/globals.css),
   // so nothing moves when the real font arrives.
   adjustFontFallback: false,
-  fallback: ["Display Standin", "Futura", "Century Gothic", "Helvetica Neue", "Arial", "sans-serif"],
+  fallback: ["Display Standin", "Georgia", "Times New Roman", "serif"],
 });
 
 export const hanken = localFont({

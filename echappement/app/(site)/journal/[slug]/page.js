@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticle, getArticles } from "@/services/catalog";
 import { Words } from "@/components/motion/words";
+import { articleCover } from "@/lib/article-cover";
 import { formatDate } from "@/lib/format";
 import { WarmLink } from "@/components/ui/warm-link";
 
@@ -14,7 +15,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const article = await getArticle((await params).slug);
   if (!article) return { title: "Article not found" };
-  return { title: article.title, description: article.excerpt, openGraph: { images: [{ url: article.coverImage }] } };
+  return { title: article.title, description: article.excerpt, openGraph: { images: [{ url: articleCover(article).src }] } };
 }
 
 // Article bodies are plain text: paragraphs separated by blank lines, "## " for subheadings.
@@ -30,6 +31,7 @@ async function Article({ params }) {
   const { slug } = await params;
   const [article, all] = await Promise.all([getArticle(slug), getArticles()]);
   if (!article) notFound();
+  const cover = articleCover(article);
   const next = all[(all.findIndex((a) => a.slug === slug) + 1) % all.length];
   return (
     <article>
@@ -52,7 +54,7 @@ async function Article({ params }) {
       </header>
       <div className="shell">
         <div className="tile relative aspect-[16/10] lg:aspect-[2/1]">
-          <Image src={article.coverImage} alt="" fill priority sizes="100vw" className="object-contain" />
+          <Image src={cover.src} alt="" fill priority sizes="100vw" className={cover.fit} />
         </div>
       </div>
       <div className="shell py-20">

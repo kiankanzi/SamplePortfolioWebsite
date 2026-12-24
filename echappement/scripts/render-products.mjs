@@ -9,7 +9,7 @@
     --only=slug,slug               render just these products (and editorial pictures of them)
     --angles=hero,front,side,back  which views (default: all four; "none" for editorial only)
     --force                        overwrite images that already exist
-    --editorial                    also render journal covers and the anatomy and hero posters
+    --editorial                    also render journal covers and the anatomy poster
     --designs                      render the starting points of the design tool
     --concurrency=2                browser pages working in parallel
 
@@ -117,7 +117,6 @@ async function main() {
     for (const a of articles) wide(`article ${a.slug}`, bySlug[a.coverProductSlug], a.coverAngle || "hero", `${a.slug}.webp`);
     const flagship = products.find((p) => p.featured && p.appearance.strap === "oyster") ?? products[0];
     wide("anatomy poster", flagship, "exploded", "anatomy-exploded.webp", { width: 2000, height: 2000 }, 1400);
-    wide("hero poster", flagship, "hero", "hero.webp", { width: 1200, height: 1500 });
   }
 
   if (args.designs) {

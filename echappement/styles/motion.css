@@ -1,14 +1,14 @@
 /*
-  Motion for the whole site. There is little of it, on purpose:
+  Motion that belongs to the whole site. There is little of it, on purpose:
 
     page titles      rise once when a page opens
-    section heads    settle as they enter, on wide screens only
     page changes     a short crossfade; on wide screens a watch travels from its card to its page
     instruments      hands move because the instrument is being used
 
-  Only transform and opacity move, so the browser's compositor can run all of it without the
-  main thread. Nothing listens to scrolling, nothing loops, and pictures stay still. Browsers
-  without a feature show the finished state, and so does prefers-reduced-motion.
+  The homepage adds drifting photographs and sections that settle as they are reached; those live
+  in components/motion. Only transform and opacity move, so the browser's compositor can run it
+  without the main thread. Nothing loops. Browsers without a feature show the finished state, and
+  so does prefers-reduced-motion.
 */
 
 /* ---------------------------------------------------------------- Opening titles */
@@ -36,35 +36,6 @@
 @keyframes word-rise {
   from {
     transform: translateY(105%);
-  }
-}
-
-/* The light the opening watch stands in: it falls away into the page on every side. */
-.hero-light {
-  background: radial-gradient(62% 40% at 50% 32%, var(--color-linen-2) 0%, var(--color-linen) 45%, transparent 100%);
-}
-@media (orientation: landscape) {
-  .hero-light {
-    background: radial-gradient(42% 66% at 70% 52%, var(--color-linen-2) 0%, var(--color-linen) 45%, transparent 100%);
-  }
-}
-
-/* ---------------------------------------------------------------- Section heads */
-
-@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .sd-rise {
-      animation: sd-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
-
-@keyframes sd-rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem);
   }
 }
 

@@ -308,24 +308,3 @@ export async function getStats() {
   const [products, brands] = await Promise.all([db.product.count({ where: PUBLISHED }), db.brand.count()]);
   return { products, brands };
 }
-
-// Three watches built for the same job, for the homepage comparison: the best-selling
-// references of the largest collection, so it follows the catalogue as it changes.
-export async function getComparisonSet(limit = 3) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(TAGS.products, TAGS.categories);
-  const categories = await db.category.findMany({
-    select: { id: true, name: true, slug: true, _count: { select: { products: { where: PUBLISHED } } } },
-  });
-  const category = categories.sort((a, b) => b._count.products - a._count.products)[0];
-  if (!category) return null;
-  const products = await db.product.findMany({
-    where: { ...PUBLISHED, categories: { some: { id: category.id } } },
-    orderBy: [{ soldCount: "desc" }, { name: "asc" }],
-    distinct: ["brandId"],
-    take: limit,
-    include: { brand: { select: { name: true, slug: true } } },
-  });
-  return { category: { name: category.name, slug: category.slug }, products };
-}
