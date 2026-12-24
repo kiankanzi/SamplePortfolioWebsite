@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { PageEntrance } from "@/components/layout/page-entrance";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
 import { Toast } from "@/components/ui/toast";
 import { ShopProvider } from "@/features/shop/shop-provider";
@@ -17,7 +18,7 @@ export default async function SiteLayout({ children }) {
   return (
     <ShopProvider statePromise={shopState}>
       <div className={announce ? "has-announcement contents" : "contents"}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
         Skip to content
       </a>
       <SiteHeader />
@@ -28,12 +29,13 @@ export default async function SiteLayout({ children }) {
         <SiteFooter />
       </div>
       <Toast />
-      {/* Both read the pathname; Suspense keeps routes with request-time params renderable. */}
+      {/* These read the pathname; Suspense keeps routes with request-time params renderable. */}
       <Suspense fallback={null}>
         <CompareTray />
       </Suspense>
       <Suspense fallback={null}>
         <SmoothScroll />
+        <PageEntrance />
       </Suspense>
       </div>
     </ShopProvider>

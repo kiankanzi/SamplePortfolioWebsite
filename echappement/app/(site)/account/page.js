@@ -33,13 +33,13 @@ async function Account() {
                 <Link href={`/account/orders/${o.number}`} className="group grid grid-cols-[auto_1fr] items-center gap-5 py-6 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-8">
                   <span className="flex -space-x-6">
                     {o.items.slice(0, 3).map((it, i) => (
-                      <span key={i} className="relative size-16 border border-paper tile">
+                      <span key={i} className="relative tile size-16 border-2 border-paper">
                         {it.imageUrl && <Image src={it.imageUrl} alt="" fill sizes="64px" className="object-contain" />}
                       </span>
                     ))}
                   </span>
                   <span className="min-w-0">
-                    <span className="num block text-sm group-hover:text-brass">{o.number}</span>
+                    <span className="num block text-sm transition-colors group-hover:text-brass">{o.number}</span>
                     <span className="mt-1 block truncate text-xs text-stone">
                       {formatDate(o.createdAt)} · {o.items.map((it) => `${it.brandName} ${it.productName}`).join(", ")}
                     </span>

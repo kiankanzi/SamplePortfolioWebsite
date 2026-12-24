@@ -1,27 +1,39 @@
 "use client";
 
+import { useState } from "react";
 import { X } from "lucide-react";
 import { useShopActions } from "@/features/shop/shop-provider";
 
-// The single notification slot: bag and wishlist confirmations, errors.
+// The single notification slot: bag and wishlist confirmations, errors. The last message stays
+// in place while it fades, so it leaves as calmly as it came.
 export function Toast() {
   const { toast, dismissToast } = useShopActions();
+  const [shown, setShown] = useState(null);
+  if (toast && toast !== shown) setShown(toast);
+  const open = Boolean(toast);
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] flex justify-center p-4 sm:justify-end sm:p-6">
-      {toast ? (
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 bottom-[var(--tray-h,0px)] z-[70] flex justify-center p-4 transition-[bottom] duration-300 ease-lux sm:justify-end sm:p-6"
+    >
+      {shown ? (
         <div
-          key={toast.id}
-          role={toast.tone === "error" ? "alert" : "status"}
-          className="pointer-events-auto flex max-w-md animate-fade-up items-start gap-4 border border-line-strong bg-field px-5 py-4 shadow-float"
+          className={`transition-[opacity,translate,visibility] ease-lux ${open ? "pointer-events-auto visible translate-y-0 opacity-100 duration-300" : "invisible translate-y-2 opacity-0 duration-200"}`}
         >
-          <span
-            aria-hidden
-            className={`mt-2 size-1.5 shrink-0 rounded-full ${toast.tone === "error" ? "bg-danger" : toast.tone === "success" ? "bg-brass" : "bg-ink-soft"}`}
-          />
-          <p className="text-sm leading-relaxed text-ink">{toast.message}</p>
-          <button type="button" onClick={dismissToast} className="-m-1 p-1 text-stone transition-colors hover:text-ink" aria-label="Dismiss">
-            <X className="size-4" strokeWidth={1.5} />
-          </button>
+          <div
+            key={shown.id}
+            role={shown.tone === "error" ? "alert" : "status"}
+            className="flex max-w-md animate-fade-up items-center gap-4 rounded-panel border border-line bg-field py-2.5 pl-5 pr-2.5 shadow-float"
+          >
+            <span
+              aria-hidden
+              className={`size-1.5 shrink-0 rounded-full ${shown.tone === "error" ? "bg-danger" : shown.tone === "success" ? "bg-brass" : "bg-ink-soft"}`}
+            />
+            <p className="text-sm leading-relaxed text-ink">{shown.message}</p>
+            <button type="button" onClick={dismissToast} className="icon-btn" aria-label="Dismiss">
+              <X className="size-4" strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

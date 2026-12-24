@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/product/product-card";
 
-const GRID = "grid grid-cols-1 gap-x-6 gap-y-12 xs:grid-cols-2 xl:grid-cols-3";
+const GRID = "grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 xl:grid-cols-3";
 
 export function ProductGrid({ products, priorityCount = 3, empty, resetHref }) {
   if (!products.length) {
@@ -28,7 +28,7 @@ export function ProductGrid({ products, priorityCount = 3, empty, resetHref }) {
     <ul className={GRID}>
       {products.map((p, i) => (
         <li key={p.id}>
-          <ProductCard product={p} priority={i < priorityCount} sizes="(min-width: 1280px) 24vw, (min-width: 1024px) 34vw, (min-width: 400px) 45vw, 90vw" />
+          <ProductCard product={p} priority={i < priorityCount} sizes="(min-width: 1280px) 24vw, (min-width: 1024px) 34vw, 46vw" />
         </li>
       ))}
     </ul>
@@ -50,9 +50,10 @@ export function ProductGridSkeleton({ count = 6 }) {
         <ul className={`mt-10 ${GRID}`} aria-hidden>
           {Array.from({ length: count }, (_, i) => (
             <li key={i}>
-              <div className="skeleton aspect-[4/5]" />
-              <div className="skeleton mt-4 h-3.5 w-20" />
-              <div className="skeleton mt-3 h-5 w-40" />
+              <div className="skeleton aspect-[4/5] rounded-tile" />
+              <div className="skeleton mt-5 h-3.5 w-1/3" />
+              <div className="skeleton mt-3 h-5 w-3/4" />
+              <div className="skeleton mt-4 h-4 w-1/2" />
             </li>
           ))}
         </ul>

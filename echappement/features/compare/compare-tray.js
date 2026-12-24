@@ -1,22 +1,44 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { clearCompare, useCompareList } from "./compare-store";
+import { clearCompare, useCompareList, COMPARE_MAX } from "./compare-store";
 
-// A slim bar at the bottom of the screen while watches are queued for comparison.
+// A small tray at the foot of the screen while watches are queued for comparison.
 export function CompareTray() {
   const list = useCompareList();
   const pathname = usePathname();
-  if (!list.length || pathname.startsWith("/compare") || pathname.startsWith("/checkout")) return null;
+  const open = list.length > 0 && !pathname.startsWith("/compare") && !pathname.startsWith("/checkout");
+
+  // Notices sit above the tray, and the end of the page can scroll clear of it.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    root.style.setProperty("--tray-h", "5rem");
+    return () => root.style.removeProperty("--tray-h");
+  }, [open]);
+
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 backdrop-blur-sm">
-      <div className="shell flex min-h-16 items-center justify-between gap-4 py-2">
-        <p className="text-sm text-ink-soft">
-          <span className="num text-ink">{list.length}</span> of 3 watches selected
-        </p>
+    <div
+      inert={!open}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[opacity,translate,visibility] ease-lux ${
+        open ? "visible translate-y-0 opacity-100 duration-300" : "invisible translate-y-4 opacity-0 duration-200"
+      }`}
+    >
+      <div className="pointer-events-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-4 rounded-panel border border-line bg-paper/95 py-2 pl-5 pr-2.5 shadow-float backdrop-blur-sm">
         <div className="flex items-center gap-4">
-          <button type="button" onClick={clearCompare} className="link text-xs text-stone hover:text-ink">
+          <span aria-hidden className="flex gap-1.5">
+            {Array.from({ length: COMPARE_MAX }, (_, i) => (
+              <span key={i} className={`size-2 rounded-full transition-colors duration-300 ${i < list.length ? "bg-brass" : "bg-linen-2"}`} />
+            ))}
+          </span>
+          <p className="text-sm text-ink-soft">
+            <span className="num text-ink">{list.length}</span> of {COMPARE_MAX} <span className="max-xs:sr-only">watches selected</span>
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={clearCompare} className="chip">
             Clear
           </button>
           <Link href={`/compare?w=${list.join(",")}`} className="btn btn-primary btn-sm">

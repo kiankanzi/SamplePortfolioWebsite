@@ -62,9 +62,9 @@ export function ScrollFeature({ watch, chapters, stills }) {
   }, []);
 
   return (
-    <section ref={section} aria-labelledby="feature-title" className="relative h-[340svh] border-t border-line lg:h-[420svh]">
+    <section ref={section} aria-labelledby="feature-title" className="relative h-[340svh] lg:h-[420svh]">
       <div className="sticky top-0 grid h-[100svh] grid-rows-[minmax(0,1fr)_auto] overflow-hidden lg:grid-cols-12 lg:grid-rows-1">
-        <div className="tile relative lg:order-2 lg:col-span-7">
+        <div className="stage relative lg:order-2 lg:col-span-7">
           {stills.map((still, i) => (
             <Image
               key={still.src}
@@ -72,7 +72,7 @@ export function ScrollFeature({ watch, chapters, stills }) {
               alt={i === chapter ? still.alt : ""}
               fill
               sizes="(min-width: 1024px) 58vw, 100vw"
-              className={`object-contain object-bottom px-6 pt-[calc(var(--header-h)+0.5rem)] ${reduced ? "" : "transition-opacity duration-700"} ${
+              className={`object-contain object-bottom px-6 pt-[calc(var(--header-h)+0.5rem)] ${reduced ? "" : "transition-opacity duration-400 ease-soft"} ${
                 (live && ready) || i !== chapter ? "opacity-0" : "opacity-100"
               }`}
             />
@@ -87,12 +87,12 @@ export function ScrollFeature({ watch, chapters, stills }) {
               progress={progress}
               active={inView}
               onReady={() => setTimeout(() => setReady(true), 250)}
-              className={`!absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
+              className={`!absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}
             />
           )}
         </div>
 
-        <div className="relative z-10 flex flex-col justify-end border-t border-line bg-paper px-[var(--gutter)] pb-8 pt-6 lg:order-1 lg:col-span-5 lg:justify-center lg:border-t-0 lg:bg-transparent lg:pl-[max(var(--gutter),calc((100vw-104rem)/2+var(--gutter)))] lg:pr-10">
+        <div className="relative z-10 flex flex-col justify-end px-[var(--gutter)] pb-8 pt-6 lg:order-1 lg:col-span-5 lg:justify-center lg:pl-[max(var(--gutter),calc((100vw-104rem)/2+var(--gutter)))] lg:pr-10">
           <p className="eyebrow text-stone">
             {watch.brand.name} {watch.name}
           </p>
@@ -104,8 +104,8 @@ export function ScrollFeature({ watch, chapters, stills }) {
               <li
                 key={c.title}
                 aria-current={i === chapter ? "step" : undefined}
-                className={`[grid-area:1/1] ${reduced ? "" : "transition-[opacity,translate] duration-700 ease-[var(--ease-lux)]"} ${
-                  i === chapter ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+                className={`[grid-area:1/1] ${reduced ? "" : "transition-[opacity,translate] ease-lux"} ${
+                  i === chapter ? "translate-y-0 opacity-100 delay-100 duration-400" : "pointer-events-none translate-y-2 opacity-0 duration-200"
                 }`}
               >
                 <p className="num text-sm text-stone">
@@ -114,7 +114,7 @@ export function ScrollFeature({ watch, chapters, stills }) {
                 <p className="display display-md mt-3 text-balance">{c.title}</p>
                 <p className="mt-4 max-w-md text-sm text-ink-soft sm:text-base">{c.text}</p>
                 {c.facts && (
-                  <dl className="mt-6 grid max-w-md grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-sm">
+                  <dl className="mt-6 grid max-w-md grid-cols-2 gap-x-6 gap-y-3 text-sm">
                     {c.facts.map(([k, v]) => (
                       <div key={k}>
                         <dt className="text-xs text-stone">{k}</dt>
@@ -131,8 +131,8 @@ export function ScrollFeature({ watch, chapters, stills }) {
               </li>
             ))}
           </ol>
-          <div className="mt-8 h-px w-full max-w-md bg-line" aria-hidden>
-            <div ref={bar} className="h-px origin-left scale-x-0 bg-brass" />
+          <div className="mt-8 h-0.5 w-full max-w-md overflow-hidden rounded-full bg-line" aria-hidden>
+            <div ref={bar} className="h-full origin-left scale-x-0 bg-brass" />
           </div>
         </div>
       </div>

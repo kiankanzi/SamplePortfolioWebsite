@@ -278,7 +278,7 @@ export function ProductEditor({ id, initial, options }) {
           <ul className="grid gap-3">
             {v.gallery.map((img, i) => (
               <li key={`${img.url}-${i}`} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3">
-                <span className="relative size-14 overflow-hidden border border-line bg-linen">
+                <span className="relative size-14 overflow-hidden rounded-control border border-line bg-linen">
                   {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of an arbitrary local path */}
                   <img src={img.url} alt="" className="absolute inset-0 size-full object-contain" />
                 </span>
@@ -378,7 +378,7 @@ export function ProductEditor({ id, initial, options }) {
             </label>
           </div>
           <div className="row-span-4 hidden xl:col-start-3 xl:row-start-1 xl:block">
-            <div className="relative aspect-[4/5] border border-line bg-linen">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-tile border border-line bg-linen">
               {preview ? (
                 <WatchStage mode="product" appearance={appearance} sizeMm={Number(v.caseDiameterMm) || 40} caption={MOVEMENT.find(([k]) => k === v.movementType)?.[1]} className="!absolute inset-0" />
               ) : (

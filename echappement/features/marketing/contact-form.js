@@ -25,7 +25,7 @@ export function ContactForm() {
 
   if (state.status === "sent") {
     return (
-      <div className="border-t border-brass pt-8" role="status">
+      <div className="animate-fade-up rounded-panel bg-linen/70 p-8 sm:p-10" role="status">
         <p className="display display-sm">Thank you.</p>
         <p className="mt-4 max-w-md text-ink-soft">Your message has reached the concierge. An advisor will reply by email within one business day.</p>
         <button type="button" className="link-static link mt-8 text-sm text-ink-soft hover:text-ink" onClick={() => setState({ status: "idle", fields: {}, error: null })}>

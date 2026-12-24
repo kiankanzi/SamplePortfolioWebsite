@@ -106,7 +106,7 @@ export function CancelOrderButton({ number }) {
 
   if (stage === "confirm" || stage === "busy") {
     return (
-      <div className="grid gap-4 border border-line p-5" role="group" aria-label="Confirm cancellation">
+      <div className="grid animate-fade-in gap-4 rounded-panel border border-line p-5" role="group" aria-label="Confirm cancellation">
         <p className="text-sm">Cancel order {number}? The watches go back on sale.</p>
         <div className="flex flex-wrap gap-3">
           <button

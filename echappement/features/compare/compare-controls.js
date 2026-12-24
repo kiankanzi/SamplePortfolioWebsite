@@ -25,9 +25,9 @@ export function CompareControls({ index, slugs }) {
   }, [saved.length]);
 
   return (
-    <div className={`grid gap-4 sm:grid-cols-3 ${pending ? "opacity-60" : ""}`}>
+    <div className={`grid gap-3 transition-opacity duration-300 sm:grid-cols-3 sm:gap-4 ${pending ? "opacity-60" : ""}`}>
       {Array.from({ length: COMPARE_MAX }, (_, i) => (
-        <div key={i} className="flex items-center gap-2 border-b border-line-strong focus-within:border-brass">
+        <div key={i} className="flex items-center gap-1">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Watch {i + 1}</span>
             <select
@@ -37,7 +37,7 @@ export function CompareControls({ index, slugs }) {
                 next[i] = e.target.value;
                 go(next);
               }}
-              className="h-12 w-full cursor-pointer appearance-none truncate bg-transparent text-sm text-ink outline-none"
+              className="input-box truncate"
             >
               <option value="" className="bg-paper">
                 {`Choose watch ${i + 1}…`}
@@ -50,7 +50,7 @@ export function CompareControls({ index, slugs }) {
             </select>
           </label>
           {slugs[i] && (
-            <button type="button" onClick={() => go(slugs.filter((_, k) => k !== i))} className="grid size-10 place-items-center text-stone hover:text-ink" aria-label={`Remove watch ${i + 1}`}>
+            <button type="button" onClick={() => go(slugs.filter((_, k) => k !== i))} className="icon-btn" aria-label={`Remove watch ${i + 1}`}>
               <X className="size-4" />
             </button>
           )}

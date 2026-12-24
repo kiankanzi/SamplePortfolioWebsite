@@ -56,7 +56,7 @@ export default async function Dashboard() {
     <>
       <PageHeader eyebrow="Atelier" title={`Good day, ${user.name.split(" ")[0]}.`} description="The boutique at a glance: the last 30 days of orders, what needs your attention, and what the team has changed." />
 
-      <ul className="grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-6 xl:grid-cols-5" aria-label="Key figures">
+      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-tile border border-line bg-line md:grid-cols-6 xl:grid-cols-5" aria-label="Key figures">
         <Tile label="Paid revenue, last 30 days" value={compactMoney.format(d.revenueCents / 100)} note={`${d.paidOrders} paid ${d.paidOrders === 1 ? "order" : "orders"}`} />
         <Tile label="Orders, last 30 days" value={compact.format(d.orders30)} href="/admin/orders" />
         <Tile label="Awaiting payment" value={compact.format(d.awaiting)} note={d.awaiting ? "Advisor follow-up needed" : "All settled"} href="/admin/orders?status=PENDING_PAYMENT" />

@@ -149,7 +149,7 @@ export function ModelEditor({ model, products }) {
               ))}
             </div>
           ) : (
-            <p className="border border-dashed border-line-strong px-5 py-6 text-sm text-ink-soft">
+            <p className="rounded-tile border border-dashed border-line-strong px-5 py-6 text-sm text-ink-soft">
               This file has no named nodes, so its parts can&apos;t be told apart. It will be shown whole on product pages, and the anatomy views keep the procedural watch.
             </p>
           )}
@@ -161,7 +161,7 @@ export function ModelEditor({ model, products }) {
           <h2 className="eyebrow text-stone">Used by {chosen.size} {chosen.size === 1 ? "watch" : "watches"}</h2>
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter watches" className="input-box h-9 !w-64 text-sm" aria-label="Filter watches" />
         </div>
-        <ul className="grid max-h-80 gap-x-8 overflow-y-auto border border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid max-h-80 gap-x-8 overflow-y-auto rounded-tile border border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p) => (
             <li key={p.id}>
               <label className="flex items-center gap-3 py-1.5 text-sm">
