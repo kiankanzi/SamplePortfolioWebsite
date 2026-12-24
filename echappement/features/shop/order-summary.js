@@ -8,7 +8,7 @@ export function OrderSummary({ totals, currency = "USD", children }) {
     ...(totals.taxCents ? [["Tax", formatPriceExact(totals.taxCents, currency)]] : []),
   ];
   return (
-    <div className="rounded-sm border border-line bg-field p-6 shadow-soft sm:p-8">
+    <div className="rounded-panel border border-line bg-field p-6 shadow-soft sm:p-8">
       <h2 className="font-display text-xl font-medium">Order summary</h2>
       <dl className="mt-6 grid gap-3 text-sm">
         {rows.map(([k, v]) => (

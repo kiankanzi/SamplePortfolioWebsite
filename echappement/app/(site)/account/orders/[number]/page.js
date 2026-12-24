@@ -32,7 +32,7 @@ async function Order({ params, searchParams }) {
         </Link>
       </nav>
       {placed && awaiting && (
-        <div role="status" className="mt-10 border-l border-brass pl-6">
+        <div role="status" className="mt-10 rounded-panel bg-linen/70 p-6 sm:p-8">
           <p className="eyebrow text-stone">Reserved</p>
           <p className="display display-sm mt-3">Thank you. Your watch is set aside.</p>
           <p className="mt-4 max-w-2xl text-ink-soft">{paymentInstructions(order) ?? settings.orderNote}</p>

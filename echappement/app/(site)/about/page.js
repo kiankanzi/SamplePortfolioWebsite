@@ -41,10 +41,10 @@ export default async function AboutPage() {
           </p>
         </div>
       </section>
-      <section className="border-t border-line bg-linen py-24">
+      <section className="wash py-32 sm:py-40">
         <div className="sd-cards shell grid gap-10 md:grid-cols-3">
           {PRINCIPLES.map(([t, d]) => (
-            <div key={t} className="border-t border-line pt-6">
+            <div key={t}>
               <h2 className="display display-sm">{t}</h2>
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">{d}</p>
             </div>

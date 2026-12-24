@@ -25,7 +25,7 @@ const TONES = {
 };
 
 export function Badge({ tone = "muted", children }) {
-  return <span className={`inline-flex items-center whitespace-nowrap border px-2 py-0.5 text-[0.68rem] uppercase tracking-[0.14em] ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-[0.3125rem] border px-2 py-0.5 text-[0.68rem] uppercase tracking-[0.14em] ${TONES[tone]}`}>{children}</span>;
 }
 
 const ORDER_TONES = { PENDING_PAYMENT: "gold", PAID: "green", PROCESSING: "ivory", SHIPPED: "ivory", DELIVERED: "green", CANCELLED: "muted", REFUNDED: "red" };
@@ -40,7 +40,7 @@ export const StatusBadge = ({ value }) => <Badge tone={STATUS_TONES[value] ?? "m
 
 export function Table({ children, className = "" }) {
   return (
-    <div className={`overflow-x-auto border border-line ${className}`}>
+    <div className={`overflow-x-auto rounded-tile border border-line ${className}`}>
       <table className="w-full min-w-[44rem] border-collapse text-left text-sm">{children}</table>
     </div>
   );
@@ -55,7 +55,7 @@ export function Td({ children, className = "" }) {
 }
 
 export function Empty({ children }) {
-  return <p className="border border-dashed border-line-strong px-6 py-14 text-center text-sm text-stone">{children}</p>;
+  return <p className="rounded-tile border border-dashed border-line-strong px-6 py-14 text-center text-sm text-stone">{children}</p>;
 }
 
 // GET form filters: work without JavaScript, keep state in the URL.

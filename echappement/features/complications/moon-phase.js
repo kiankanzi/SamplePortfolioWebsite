@@ -109,7 +109,7 @@ export function MoonPhase() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div role="group" aria-label="Moon gear" className="flex">
               {[59, 135].map((n) => (
-                <button key={n} type="button" aria-pressed={teeth === n} onClick={() => setTeeth(n)} className={`num min-h-11 border px-4 text-sm transition-colors ${teeth === n ? "border-ink bg-ink text-paper" : "border-line-strong text-ink-soft hover:text-ink"}`}>
+                <button key={n} type="button" aria-pressed={teeth === n} onClick={() => setTeeth(n)} className={`num min-h-11 border px-4 text-sm transition-colors first:rounded-l-control last:rounded-r-control ${teeth === n ? "border-ink bg-ink text-paper" : "border-line-strong text-ink-soft hover:text-ink"}`}>
                   {n} teeth
                 </button>
               ))}

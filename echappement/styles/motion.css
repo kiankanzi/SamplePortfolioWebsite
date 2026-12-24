@@ -51,6 +51,21 @@
 
 /* ---------------------------------------------------------------- Scroll-driven */
 
+/* The light the film watch stands in: it falls away into the page on every side. */
+.film-room {
+  --x: 50%;
+  --y: 32%;
+  background: radial-gradient(62% 40% at var(--x) var(--y), var(--color-linen-2) 0%, var(--color-linen) 45%, transparent 100%);
+  transform-origin: var(--x) var(--y);
+}
+@media (orientation: landscape) {
+  .film-room {
+    --x: 70%;
+    --y: 52%;
+    background: radial-gradient(42% 66% at var(--x) var(--y), var(--color-linen-2) 0%, var(--color-linen) 45%, transparent 100%);
+  }
+}
+
 /* Without scroll timelines the gallery is a strip to swipe, and the changing picture rests. */
 .travel-rail {
   overflow-x: auto;
@@ -157,12 +172,10 @@
     .film {
       view-timeline: --film block;
     }
-    @media (width >= 64rem) {
-      .film-room {
-        animation: film-room linear both;
-        animation-timeline: --film;
-        animation-range: contain 1% contain 11%;
-      }
+    .film-room {
+      animation: film-room linear both;
+      animation-timeline: --film;
+      animation-range: contain 1% contain 14%;
     }
 
     /* Page openings: the picture eases back as the title scrolls away. */
@@ -221,11 +234,8 @@
   }
 }
 @keyframes film-room {
-  from {
-    clip-path: inset(0 0 0 44%);
-  }
   to {
-    clip-path: inset(0 0 0 0);
+    transform: scale(1.9);
   }
 }
 @keyframes sd-leave {

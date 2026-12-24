@@ -58,7 +58,7 @@ export function CheckoutForm({ user, total }) {
           <span aria-hidden className="num grid size-8 place-items-center rounded-full border border-line-strong text-sm font-normal">2</span>
           Payment
         </legend>
-        <div className="rounded-sm border border-line bg-field p-6">
+        <div className="rounded-panel border border-line bg-field p-6">
           <p className="font-display text-xl font-medium">Advisor-assisted payment</p>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
             No card is taken on this site. Placing the order reserves the watches for you; a client advisor then contacts you to arrange bank transfer or

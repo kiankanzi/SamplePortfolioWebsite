@@ -46,7 +46,7 @@ export function PageIntro({ eyebrow, title, lede, crumbs = [], children, plate, 
   }
   return (
     <header className={`relative isolate overflow-hidden ${className}`}>
-      <div className={`tile relative mt-[var(--header-h)] overflow-hidden sm:aspect-[2/1] lg:absolute lg:bottom-0 lg:right-0 lg:top-[var(--header-h)] lg:-z-10 lg:mt-0 lg:aspect-auto lg:w-[56%] ${short ? "aspect-[2/1]" : "aspect-[5/4]"}`}>
+      <div className={`tile relative mt-[var(--header-h)] rounded-none lg:rounded-l-tile sm:aspect-[2/1] lg:absolute lg:bottom-0 lg:right-0 lg:top-[var(--header-h)] lg:-z-10 lg:mt-0 lg:aspect-auto lg:w-[56%] ${short ? "aspect-[2/1]" : "aspect-[5/4]"}`}>
         <div className="sd-leave absolute inset-0">
           <Image src={src} alt={plateAlt} fill priority fetchPriority="high" sizes="(min-width: 1024px) 90vw, 170vw" className="plate-in object-cover object-[84%_50%]" />
         </div>

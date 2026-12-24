@@ -50,7 +50,7 @@ export function MediaPicker({ open, onClose, onPick, kind = "IMAGE" }) {
       ref={dialog}
       onClose={onClose}
       onClick={(e) => e.target === dialog.current && onClose()}
-      className="m-auto max-h-[85dvh] w-[min(56rem,94vw)] border border-line-strong bg-paper p-0 text-ink backdrop:bg-black/70"
+      className="m-auto rounded-panel max-h-[85dvh] w-[min(56rem,94vw)] border border-line-strong bg-paper p-0 text-ink backdrop:bg-black/70"
     >
       <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
         <h2 className="font-display text-2xl">{kind === "MODEL" ? "Choose a 3D file" : "Choose an image"}</h2>
@@ -71,7 +71,7 @@ export function MediaPicker({ open, onClose, onPick, kind = "IMAGE" }) {
             {state.items.map((m) => (
               <li key={m.id}>
                 <button type="button" onClick={() => onPick(m)} className="group block w-full text-left">
-                  <span className="grid aspect-square place-items-center border border-line bg-linen group-hover:border-brass">
+                  <span className="grid aspect-square place-items-center overflow-hidden rounded-control border border-line bg-linen group-hover:border-brass">
                     {m.kind === "IMAGE" ? (
                       // eslint-disable-next-line @next/next/no-img-element -- small library thumbnails
                       <img src={m.url} alt="" loading="lazy" className="size-full object-contain" />
@@ -102,7 +102,7 @@ export function ImageField({ label, name, value, onChange, error, hint }) {
     <div className="grid gap-2">
       <span className="text-xs text-stone">{label}</span>
       <div className="flex items-start gap-3">
-        <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden border border-line bg-linen">
+        <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-control border border-line bg-linen">
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element -- preview of an arbitrary local path
             <img src={value} alt="" className="absolute inset-0 size-full object-contain" />

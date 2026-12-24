@@ -58,7 +58,7 @@ export function Tourbillon() {
   return (
     <div ref={box}>
       <div className="relative mx-auto aspect-square max-w-[36rem]">
-        <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
+        <div className={`absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}>
           {seen && webgl && <TourbillonScene speed={speed} held={held} active={inView} onFrame={onFrame} onReady={() => setReady(true)} />}
         </div>
         {webgl === false && <p className="absolute inset-0 grid place-items-center px-10 text-center text-sm text-ink-soft">This demonstration needs WebGL, which is switched off in this browser.</p>}
@@ -71,7 +71,7 @@ export function Tourbillon() {
               type="button"
               aria-pressed={speed === value}
               onClick={() => setSpeed(value)}
-              className={`min-h-12 border px-2 text-xs transition-colors sm:text-sm ${speed === value ? "relative z-10 border-ink bg-ink text-paper" : "-ml-px border-line-strong text-ink-soft first:ml-0 hover:text-ink"}`}
+              className={`min-h-12 border px-2 text-xs transition-colors first:rounded-l-control last:rounded-r-control sm:text-sm ${speed === value ? "relative z-10 border-ink bg-ink text-paper" : "-ml-px border-line-strong text-ink-soft first:ml-0 hover:text-ink"}`}
             >
               {name}
             </button>

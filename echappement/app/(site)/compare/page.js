@@ -49,21 +49,21 @@ async function Table({ searchParams }) {
         </p>
       ) : (
         <div className="mt-12 overflow-x-auto" data-lenis-prevent>
-          <table className="w-full min-w-[44rem] table-fixed border-collapse text-left">
+          <table className="w-full min-w-[36rem] sm:min-w-[44rem] table-fixed border-collapse text-left">
             <caption className="sr-only">Comparison of {products.map((p) => `${p.brand.name} ${p.name}`).join(", ")}</caption>
             <thead>
               <tr>
-                <th scope="col" className="w-40 align-bottom sm:w-52">
+                <th scope="col" className="w-28 align-bottom sm:w-52">
                   <span className="sr-only">Specification</span>
                 </th>
                 {products.map((p) => (
-                  <th key={p.id} scope="col" className="px-4 pb-8 align-bottom font-normal">
+                  <th key={p.id} scope="col" className="px-2 pb-8 align-bottom sm:px-4 font-normal">
                     <Link href={`/watches/${p.slug}`} className="group block">
                       <span className="relative block aspect-[4/5] tile">
-                        {p.mainImage && <Image src={p.mainImage} alt="" fill sizes="(min-width: 1024px) 25vw, 40vw" className="object-contain transition-transform duration-700 group-hover:scale-[1.03]" />}
+                        {p.mainImage && <Image src={p.mainImage} alt="" fill sizes="(min-width: 1024px) 25vw, 40vw" className="zoom object-contain" />}
                       </span>
                       <span className="eyebrow mt-4 block text-stone">{p.brand.name}</span>
-                      <span className="mt-2 block font-display text-xl group-hover:text-brass">{p.name}</span>
+                      <span className="mt-2 block font-display text-xl transition-colors group-hover:text-brass">{p.name}</span>
                     </Link>
                   </th>
                 ))}
@@ -79,7 +79,7 @@ async function Table({ searchParams }) {
                       {label}
                     </th>
                     {values.map((v, i) => (
-                      <td key={products[i].id} className={`num px-4 py-4 align-top text-sm ${differ ? "text-ink" : "text-ink-soft"}`}>
+                      <td key={products[i].id} className={`num px-2 py-4 sm:px-4 align-top text-sm ${differ ? "text-ink" : "text-ink-soft"}`}>
                         {v}
                       </td>
                     ))}

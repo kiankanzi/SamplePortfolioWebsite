@@ -107,20 +107,20 @@ export function Cinema({ watch, stats, chapters, stills }) {
   };
 
   const text = (i) =>
-    `[grid-area:1/1] self-end lg:self-center transition-[opacity,transform] ${reduced ? "duration-0" : "duration-700"} ease-[var(--ease-lux)] ${
+    `[grid-area:1/1] self-end lg:self-center transition-[opacity,transform] ${reduced ? "duration-0" : "duration-400"} ease-lux ${
       scene === i ? "opacity-100" : `pointer-events-none opacity-0 ${scene > i || scene === -1 ? "" : "translate-y-6"}`
     } ${PLACE[i]}`;
 
   return (
     <section ref={section} aria-labelledby="hero-title" className="film relative h-[560svh] lg:h-[640svh]">
       <div className="sticky top-0 isolate h-[100svh] overflow-hidden">
-        {/* The lit panel, which opens to the whole screen (styles/motion.css). */}
-        <div aria-hidden className="film-room tile absolute inset-0 -z-20" />
+        {/* A pool of light behind the watch, without a frame. It widens as the film begins (styles/motion.css). */}
+        <div aria-hidden className="film-room absolute inset-0 -z-20" />
         {/* Stage */}
         <div className="absolute inset-0 -z-10" aria-hidden={live && ready ? true : undefined}>
           {/* Same pose, size and position as the first shot, in both framings. */}
           <div
-            className={`absolute left-1/2 top-[31.5%] aspect-[4/5] h-[53.1%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-1000 landscape:left-[70%] landscape:top-1/2 landscape:h-full ${
+            className={`absolute left-1/2 top-[31.5%] aspect-[4/5] h-[53.1%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-400 landscape:left-[70%] landscape:top-1/2 landscape:h-full ${
               (live && ready) || scene > 0 ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -136,7 +136,7 @@ export function Cinema({ watch, stats, chapters, stills }) {
                 fill
                 sizes="(min-width: 1024px) 58vw, 100vw"
                 className={`!inset-y-auto !top-[var(--header-h)] !h-[52%] object-contain lg:!top-[8%] lg:!h-[84%] lg:!w-[58%] ${i === 2 ? "lg:!left-0" : "lg:!left-[42%]"} ${
-                  reduced ? "" : "transition-opacity duration-700"
+                  reduced ? "" : "transition-opacity duration-400"
                 } ${scene === i + 1 ? "opacity-100" : "opacity-0"}`}
               />
             ))}
@@ -152,7 +152,7 @@ export function Cinema({ watch, stats, chapters, stills }) {
               windFrom={{ h: 10, m: 9 }}
               active={inView}
               onReady={() => setTimeout(() => setReady(true), 250)}
-              className={`!absolute inset-0 !touch-pan-y transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
+              className={`!absolute inset-0 !touch-pan-y transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}
             />
           )}
         </div>
@@ -160,7 +160,7 @@ export function Cinema({ watch, stats, chapters, stills }) {
         <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-linear-to-t from-paper from-80% to-paper/0 landscape:hidden" />
 
         {/* Names of the parts, carried by the parts themselves. */}
-        <div aria-hidden className={`absolute inset-0 -z-10 transition-opacity duration-500 ${scene === 4 && live ? "opacity-100" : "opacity-0"}`}>
+        <div aria-hidden className={`absolute inset-0 -z-10 transition-opacity duration-300 ${scene === 4 && live ? "opacity-100" : "opacity-0"}`}>
           {LABELLED.map((p) => (
             <div
               key={p.key}
@@ -168,7 +168,7 @@ export function Cinema({ watch, stats, chapters, stills }) {
                 labels.current[p.key] = el;
               }}
               data-side={p.side}
-              className="group absolute left-0 top-0 hidden opacity-0 transition-opacity duration-500 data-on:opacity-100 lg:block"
+              className="group absolute left-0 top-0 hidden opacity-0 transition-opacity duration-300 data-on:opacity-100 lg:block"
             >
               <span className="absolute left-0 w-px bg-linear-to-t from-ink/70 to-ink/20 group-data-[side=down]:top-0 group-data-[side=up]:bottom-0" style={{ height: p.line }} />
               <span
@@ -237,8 +237,8 @@ export function Cinema({ watch, stats, chapters, stills }) {
         </div>
 
         {/* Floor: facts and the cue to scroll, only under the title */}
-        <div className={`absolute inset-x-0 bottom-0 transition-opacity duration-500 ${scene === 0 ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-          <div className="shell flex items-center justify-between gap-6 border-t border-line py-5 text-xs text-stone">
+        <div className={`absolute inset-x-0 bottom-0 transition-opacity duration-300 ${scene === 0 ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+          <div className="shell flex items-center justify-between gap-6 border-t border-line py-5 text-xs text-stone lg:justify-start lg:gap-16">
             <dl className="flex gap-6 sm:gap-10">
               {stats.map(([label, value], i) => (
                 <div key={label} className={`flex items-baseline gap-2 ${i === 2 ? "max-sm:hidden" : ""}`}>

@@ -9,7 +9,7 @@ async function Heading({ searchParams }) {
   return (
     <>
       <h1 className="display display-lg text-balance">{q ? <>&ldquo;{q}&rdquo;</> : "Search the boutique"}</h1>
-      <form action="/search" role="search" className="mt-10 flex max-w-2xl items-center gap-4 pb-2 border-b border-line-strong focus-within:border-ink">
+      <form action="/search" role="search" className="mt-10 flex max-w-2xl items-center gap-3 rounded-control border border-line-strong bg-field p-1.5 pl-4 transition-[border-color,box-shadow] focus-within:border-brass focus-within:shadow-[0_0_0_3px_rgb(200_166_106/0.28)]">
         <Search className="size-5 shrink-0 text-stone" strokeWidth={1.3} aria-hidden />
         <input
           name="q"
@@ -17,7 +17,7 @@ async function Heading({ searchParams }) {
           defaultValue={q}
           placeholder="Reference, maison, calibre…"
           aria-label="Search watches"
-          className="h-16 w-full bg-transparent text-lg outline-none placeholder:text-hush"
+          className="h-11 w-full min-w-0 bg-transparent text-base sm:text-lg outline-none placeholder:text-hush"
         />
         <button type="submit" className="btn btn-primary btn-sm shrink-0">
           Search

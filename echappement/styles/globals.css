@@ -50,13 +50,35 @@
   --shadow-soft: 0 1px 2px rgb(60 44 20 / 0.05), 0 12px 32px -12px rgb(60 44 20 / 0.16);
   --shadow-float: 0 2px 6px rgb(60 44 20 / 0.06), 0 28px 60px -24px rgb(60 44 20 / 0.28);
 
+  /*
+    Corners: three steps, by the size of the thing. Controls (buttons, fields, chips), tiles
+    (product and editorial imagery) and panels (cards, trays, notices). Full circles are kept
+    for icon buttons and counters.
+  */
+  --radius-control: 0.5rem;
+  --radius-tile: 0.75rem;
+  --radius-panel: 1rem;
+
+  /*
+    Motion: 200ms for hover, press and focus (the default for every transition-* utility),
+    300ms for panels, drawers and crossfades, 400ms for imagery and reveals. Things arrive on
+    `lux` (quick, then settling) and never bounce.
+  */
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-swing: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-soft: cubic-bezier(0.3, 0, 0.2, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-soft);
 
   --breakpoint-xs: 25rem;
   --breakpoint-3xl: 112rem;
 
-  --animate-fade-up: fade-up 0.8s var(--ease-lux) both;
+  --animate-fade-in: fade-in 0.3s var(--ease-soft) both;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  --animate-fade-up: fade-up 0.4s var(--ease-lux) both;
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -105,6 +127,8 @@
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
+    /* Set while a sheet locks scrolling (hooks/use-scroll-lock.js): stands in for the scrollbar, so nothing shifts. */
+    padding-right: var(--scrollbar-w, 0px);
   }
 
   ::selection {
@@ -208,44 +232,100 @@
 
   /* A lit studio tile for product renders: soft light from above on warm linen. */
   .tile {
+    overflow: hidden;
+    border-radius: var(--radius-tile);
     background: radial-gradient(120% 85% at 50% 28%, var(--color-field) 0%, var(--color-linen) 62%, var(--color-linen-2) 100%);
   }
 
-  /* Buttons: sentence case, firm and quiet. Filled ink for the main action, hairline for the rest. */
+  /*
+    The same light without a frame, for the large scenes: the linen falls away into the page,
+    so the watch stands in the room instead of in a box.
+  */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(62% 58% at 54% 48%, var(--color-linen-2) 0%, var(--color-linen) 38%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Lets a cropped bracelet dissolve into the page. An overlay, so the canvas below is never masked. */
+  .stage-fade::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 22%;
+    background: linear-gradient(to top, var(--color-paper), transparent);
+    pointer-events: none;
+  }
+
+  /* A change of tone between sections, without a hard edge. */
+  .wash {
+    background: linear-gradient(to bottom, transparent, var(--color-linen) 14rem, var(--color-linen) calc(100% - 14rem), transparent);
+  }
+
+  /* The last tone before the footer carries straight on into it. */
+  .wash-end {
+    background: linear-gradient(to bottom, transparent, var(--color-linen) 14rem);
+  }
+
+  /* Image zoom inside a .group link or card. */
+  .zoom {
+    transition:
+      scale 0.4s var(--ease-lux),
+      opacity 0.3s var(--ease-soft);
+  }
+
+  @media (hover: hover) {
+    .group:hover .zoom {
+      scale: 1.03;
+    }
+  }
+
+  /* Buttons: sentence case, quiet, slightly softened. Filled ink for the main action, hairline for the rest. */
   .btn {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    min-height: 3.25rem;
+    min-height: 3.125rem;
     padding: 0 1.75rem;
     border: 1px solid transparent;
-    border-radius: 2px;
+    border-radius: var(--radius-control);
     font-family: var(--font-display);
     font-size: 0.9375rem;
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.015em;
     white-space: nowrap;
+    user-select: none;
+    touch-action: manipulation;
     transition:
-      background-color 0.3s var(--ease-lux),
-      color 0.3s var(--ease-lux),
-      border-color 0.3s var(--ease-lux),
-      opacity 0.3s;
+      background-color 0.2s var(--ease-soft),
+      color 0.2s var(--ease-soft),
+      border-color 0.2s var(--ease-soft),
+      box-shadow 0.2s var(--ease-soft),
+      opacity 0.2s var(--ease-soft),
+      scale 0.2s var(--ease-lux);
+  }
+
+  .btn:active {
+    scale: 0.98;
   }
 
   .btn:disabled,
   .btn[aria-disabled="true"] {
     opacity: 0.45;
+    box-shadow: none;
     pointer-events: none;
   }
 
   .btn-primary {
     background: var(--color-ink);
     color: var(--color-paper);
+    box-shadow: 0 1px 2px rgb(60 44 20 / 0.12);
   }
 
-  .btn-primary:hover,
   .btn-primary:focus-visible {
     background: #3d362d;
   }
@@ -256,20 +336,153 @@
     background: transparent;
   }
 
-  .btn-outline:hover,
   .btn-outline:focus-visible {
-    border-color: var(--color-ink);
-    background: rgb(37 33 28 / 0.045);
+    border-color: var(--color-ink-soft);
+  }
+
+  /* Only where a pointer hovers: on touch the state would stick after a tap. */
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: #3d362d;
+      box-shadow: 0 1px 2px rgb(60 44 20 / 0.12), 0 8px 20px -8px rgb(60 44 20 / 0.4);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--color-ink-soft);
+      background: var(--color-field);
+      box-shadow: 0 6px 18px -10px rgb(60 44 20 / 0.28);
+    }
+  }
+
+  .btn-primary:active {
+    background: #1b1814;
+    box-shadow: none;
+  }
+
+  .btn-outline:active {
+    background: var(--color-linen);
+    box-shadow: none;
   }
 
   .btn-sm {
-    min-height: 2.5rem;
-    padding: 0 1.1rem;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
     font-size: 0.875rem;
   }
 
   .btn-block {
     width: 100%;
+  }
+
+  /* Round icon buttons: header, close, pagination. A soft disc appears under the pointer. */
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    color: var(--color-ink-soft);
+    touch-action: manipulation;
+    transition:
+      background-color 0.2s var(--ease-soft),
+      color 0.2s var(--ease-soft),
+      box-shadow 0.2s var(--ease-soft),
+      scale 0.2s var(--ease-lux);
+  }
+
+  .icon-btn:active {
+    scale: 0.94;
+  }
+
+  @media (hover: hover) {
+    .icon-btn:hover {
+      color: var(--color-ink);
+      background: rgb(37 33 28 / 0.055);
+    }
+  }
+
+  /* Small choices: active filters, search suggestions, camera angles. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    color: var(--color-ink-soft);
+    touch-action: manipulation;
+    transition:
+      background-color 0.2s var(--ease-soft),
+      color 0.2s var(--ease-soft),
+      scale 0.2s var(--ease-lux);
+  }
+
+  .chip:active {
+    scale: 0.97;
+  }
+
+  .chip-filled {
+    background: var(--color-linen);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  @media (hover: hover) {
+    .chip:not([aria-pressed="true"]):hover {
+      background: var(--color-linen-2);
+      color: var(--color-ink);
+    }
+  }
+
+  /* Navigation: an underline that grows from the left on hover and stays on the current page. */
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0.4rem;
+    height: 1px;
+    background: var(--color-brass);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s var(--ease-lux);
+  }
+
+  .nav-link[aria-current="page"]::after,
+  .nav-link[aria-expanded="true"]::after,
+  .nav-link[data-active="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  @media (hover: hover) {
+    .nav-link:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  /* Expanding content: animates to its natural height without measuring it. */
+  .expand {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.3s var(--ease-lux),
+      opacity 0.2s var(--ease-soft);
+  }
+
+  .expand > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .expand[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
   }
 
   /* Text link with a hairline that draws in on hover. */
@@ -279,8 +492,8 @@
     background-position: 0 100%;
     background-repeat: no-repeat;
     transition:
-      background-size 0.4s var(--ease-lux),
-      color 0.3s;
+      background-size 0.3s var(--ease-lux),
+      color 0.2s var(--ease-soft);
     padding-bottom: 2px;
   }
 
@@ -298,9 +511,10 @@
     background-position: 100% 100%;
   }
 
-  /* Form fields: a single underline, label above. */
+  /* Form fields: one quiet box everywhere, label above. */
   .field {
     display: grid;
+    align-content: start;
     gap: 0.5rem;
   }
 
@@ -310,30 +524,47 @@
     color: var(--color-ink-soft);
   }
 
-  .input {
+  .input,
+  .input-box {
     width: 100%;
-    min-height: 3rem;
-    padding: 0.6rem 0;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--color-line-strong);
-    border-radius: 0;
+    background-color: var(--color-field);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
     color: var(--color-ink);
-    font-size: 1rem;
-    transition: border-color 0.3s;
+    transition:
+      border-color 0.2s var(--ease-soft),
+      box-shadow 0.2s var(--ease-soft),
+      background-color 0.2s var(--ease-soft),
+      opacity 0.2s var(--ease-soft);
   }
 
-  .input::placeholder {
+  .input {
+    min-height: 3.125rem;
+    padding: 0.7rem 0.95rem;
+    font-size: 1rem;
+  }
+
+  .input::placeholder,
+  .input-box::placeholder {
     color: var(--color-hush);
   }
 
-  .input:focus {
-    outline: none;
-    border-color: var(--color-ink);
-    box-shadow: 0 1px 0 0 var(--color-ink);
+  @media (hover: hover) {
+    .input:hover:not(:focus, :disabled, [aria-invalid="true"]),
+    .input-box:hover:not(:focus, :disabled, [aria-invalid="true"]) {
+      border-color: var(--color-hush);
+    }
   }
 
-  .input[aria-invalid="true"] {
+  .input:focus,
+  .input-box:focus {
+    outline: none;
+    border-color: var(--color-brass);
+    box-shadow: 0 0 0 3px rgb(200 166 106 / 0.28);
+  }
+
+  .input[aria-invalid="true"],
+  .input-box[aria-invalid="true"] {
     border-color: var(--color-danger);
   }
 
@@ -342,12 +573,14 @@
     resize: vertical;
   }
 
-  select.input {
+  select.input,
+  select.input-box {
     appearance: none;
+    cursor: pointer;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f6657'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.25rem center;
-    padding-right: 1.5rem;
+    background-position: right 0.9rem center;
+    padding-right: 2.25rem;
   }
 
   select.input option {
@@ -360,22 +593,22 @@
     color: var(--color-danger);
   }
 
-  /* Boxed fields for the admin and compact controls, where density matters more than editorial air. */
+  /* The compact field: admin screens, sorting, quantity. */
   .input-box {
-    width: 100%;
     min-height: 2.75rem;
     padding: 0.55rem 0.8rem;
-    background: var(--color-field);
-    border: 1px solid var(--color-line-strong);
-    border-radius: 2px;
-    color: var(--color-ink);
     font-size: 0.9375rem;
-    transition: border-color 0.2s;
   }
 
-  .input-box:focus {
-    outline: none;
-    border-color: var(--color-ink);
+  select.input-box {
+    padding-right: 2.25rem;
+  }
+
+  /* iOS zooms the page when a focused field is set below 16px. */
+  @media (pointer: coarse) {
+    .input-box {
+      font-size: 1rem;
+    }
   }
 
   textarea.input-box {
@@ -384,15 +617,8 @@
     line-height: 1.55;
   }
 
-  select.input-box {
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f6657'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.8rem center;
-    padding-right: 2rem;
-  }
-
   .skeleton {
+    border-radius: 0.375rem;
     background: linear-gradient(90deg, var(--color-linen) 0%, var(--color-linen-2) 50%, var(--color-linen) 100%);
     background-size: 200% 100%;
     animation: shimmer 1.8s linear infinite;
@@ -488,7 +714,9 @@ html.lenis body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

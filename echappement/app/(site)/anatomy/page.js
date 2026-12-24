@@ -65,7 +65,7 @@ export default async function AnatomyPage() {
         </div>
       </section>
 
-      <section className="border-t border-line bg-linen py-24 lg:py-32" aria-labelledby="glossary">
+      <section className="bg-linen py-24 lg:py-32" aria-labelledby="glossary">
         <div className="shell">
           <p className="eyebrow text-stone">Glossary</p>
           <h2 id="glossary" className="display display-md mt-5">

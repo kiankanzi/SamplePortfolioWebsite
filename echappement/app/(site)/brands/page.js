@@ -30,7 +30,7 @@ export default async function BrandsPage() {
                     {b.country}, since {b.founded}
                   </p>
                   <h2 className="display display-md mt-4">
-                    <WarmLink href={`/brands/${b.slug}`} className="after:absolute after:inset-0 after:content-[''] group-hover:text-brass">
+                    <WarmLink href={`/brands/${b.slug}`} className="after:absolute after:inset-0 after:content-[''] transition-colors group-hover:text-brass">
                       {b.name}
                     </WarmLink>
                   </h2>
@@ -46,7 +46,7 @@ export default async function BrandsPage() {
                       alt={`${b.name} ${b.signature.name}`}
                       fill
                       sizes="160px"
-                      className="object-contain transition-transform duration-700 ease-[var(--ease-lux)] group-hover:scale-105"
+                      className="zoom object-contain"
                     />
                   </div>
                 )}

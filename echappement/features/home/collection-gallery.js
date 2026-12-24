@@ -35,10 +35,10 @@ export function CollectionGallery({ title, collections }) {
               <li key={c.slug} className="w-[74vw] max-w-[24rem] shrink-0 snap-start lg:w-[min(48svh,32vw)] lg:max-w-none">
                 <WarmLink href={`/collections/${c.slug}`} className="group block">
                   <span className="tile relative block aspect-[4/5] overflow-hidden">
-                    {(c.image ?? c.fallback) && <Image src={c.image ?? c.fallback} alt="" fill sizes="(min-width: 1024px) 62vw, 130vw" className={`${c.image ? "object-cover object-[80%_50%]" : "object-contain"} transition-transform duration-[1.4s] ease-[var(--ease-lux)] group-hover:scale-[1.04]`} />}
+                    {(c.image ?? c.fallback) && <Image src={c.image ?? c.fallback} alt="" fill sizes="(min-width: 1024px) 62vw, 130vw" className={`zoom ${c.image ? "object-cover object-[80%_50%]" : "object-contain"}`} />}
                   </span>
                   <span className="mt-4 flex items-baseline justify-between gap-4">
-                    <span className="font-display text-2xl leading-tight transition-colors duration-300 group-hover:text-brass lg:text-3xl">{c.name}</span>
+                    <span className="font-display text-2xl leading-tight transition-colors group-hover:text-brass lg:text-3xl">{c.name}</span>
                     <span className="num text-sm text-stone">{c.count}</span>
                   </span>
                 </WarmLink>

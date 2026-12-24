@@ -16,7 +16,7 @@ export function Field({ label, name, as = "input", error, hint, className = "", 
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="field-error">
+        <p id={`${id}-error`} className="field-error animate-fade-in">
           {error}
         </p>
       )}
@@ -27,7 +27,7 @@ export function Field({ label, name, as = "input", error, hint, className = "", 
 export function FormError({ message }) {
   if (!message) return null;
   return (
-    <p role="alert" className="border-l border-danger pl-4 text-sm text-danger">
+    <p role="alert" className="animate-fade-in rounded-control bg-danger/8 px-4 py-3 text-sm text-danger">
       {message}
     </p>
   );

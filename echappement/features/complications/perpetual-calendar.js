@@ -101,7 +101,7 @@ export function PerpetualCalendar() {
         </button>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {JUMPS.map(([name, make]) => (
-            <button key={name} type="button" className="num min-h-11 rounded-[2px] border border-line-strong px-2 py-2 text-xs text-ink-soft transition-colors hover:border-ink hover:text-ink" onClick={() => go(make(now.y === 2100 ? 2027 : now.y))}>
+            <button key={name} type="button" className="num min-h-11 rounded-control border border-line-strong px-2 py-2 text-xs text-ink-soft transition-colors hover:border-ink hover:text-ink" onClick={() => go(make(now.y === 2100 ? 2027 : now.y))}>
               {name}
             </button>
           ))}

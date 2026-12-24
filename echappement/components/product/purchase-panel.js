@@ -43,7 +43,7 @@ export function PurchasePanel({ product }) {
           Explore the anatomy
         </Link>
       </div>
-      <div className="mt-6 flex items-center gap-6">
+      <div className="mt-4 flex items-center gap-6">
         <WishlistButton product={product} withLabel />
         <CompareToggle slug={product.slug} name={product.name} />
       </div>

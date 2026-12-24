@@ -16,10 +16,14 @@ export function CompareToggle({ slug, name, className = "" }) {
         const r = toggleCompare(slug);
         if (r === "full") notify(`You can compare up to ${COMPARE_MAX} watches. Remove one first.`);
       }}
-      className={`inline-flex min-h-8 items-center gap-2 transition-colors ${on ? "text-brass" : "text-stone hover:text-ink"} ${className}`}
+      className={`group/compare inline-flex min-h-11 touch-manipulation items-center gap-1.5 transition-colors ${on ? "text-brass" : "text-stone hover:text-ink"} ${className}`}
     >
-      {on ? <Check className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
-      <span className="text-sm">{on ? "Comparing" : "Compare"}</span>
+      {/* The two marks trade places; the label stays put, so nothing beside it moves. */}
+      <span aria-hidden className={`relative grid size-5 place-items-center rounded-full border transition-colors ${on ? "border-brass bg-brass text-paper" : "border-line-strong group-hover/compare:border-ink-soft"}`}>
+        <Plus className={`absolute size-3 transition-[opacity,scale] ease-lux ${on ? "scale-50 opacity-0" : "scale-100 opacity-100"}`} strokeWidth={1.6} />
+        <Check className={`absolute size-3 transition-[opacity,scale] ease-lux ${on ? "scale-100 opacity-100" : "scale-50 opacity-0"}`} strokeWidth={2} />
+      </span>
+      <span className="text-sm">Compare</span>
       <span className="sr-only">{name}</span>
     </button>
   );

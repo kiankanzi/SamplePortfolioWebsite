@@ -123,12 +123,12 @@ export default async function ComplicationsPage() {
                   {watches[i].map((p) => (
                     <li key={p.id}>
                       <Link href={`/watches/${p.slug}`} className="group flex items-center gap-5">
-                        <span className="relative block aspect-[4/5] w-24 shrink-0 tile">
-                          <Image src={p.mainImage} alt="" fill sizes="96px" className="object-contain" />
+                        <span className="relative block aspect-[4/5] w-24 shrink-0 tile rounded-control">
+                          <Image src={p.mainImage} alt="" fill sizes="96px" className="zoom object-contain" />
                         </span>
                         <span className="min-w-0">
                           <span className="block text-xs text-stone">{p.brand.name}</span>
-                          <span className="mt-1 block font-display text-lg leading-tight group-hover:text-brass">{p.name}</span>
+                          <span className="mt-1 block font-display text-lg leading-tight transition-colors group-hover:text-brass">{p.name}</span>
                           <span className="num mt-1.5 block text-xs text-ink-soft">{formatPrice(p.priceCents, p.currency)}</span>
                         </span>
                       </Link>
@@ -141,7 +141,7 @@ export default async function ComplicationsPage() {
         </section>
       ))}
 
-      <section className="border-t border-line bg-linen py-24 lg:py-32">
+      <section className="wash-end pb-24 pt-32 lg:pb-32 lg:pt-44">
         <div className="shell flex flex-wrap items-end justify-between gap-8">
           <h2 className="display display-md max-w-2xl text-balance">Seen one you would wear? An advisor can tell you how it is to live with.</h2>
           <div className="flex flex-wrap gap-3">

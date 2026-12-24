@@ -126,7 +126,7 @@ export function Designer() {
     <>
       <section ref={box} aria-label="Design tool" className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(26rem,34rem)]">
         {/* The watch */}
-        <div className="sticky top-0 z-10 h-[52svh] tile pt-[var(--header-h)] lg:z-0 lg:h-[100svh]">
+        <div className="sticky top-0 z-10 h-[52svh] tile rounded-none pt-[var(--header-h)] lg:z-0 lg:h-[100svh]">
           <div className="relative h-full">
             {mounted && webgl && (
               <WatchStage
@@ -147,7 +147,7 @@ export function Designer() {
                   stage.current = state;
                   setTimeout(() => setReady(true), 120);
                 }}
-                className={`!absolute inset-0 cursor-grab transition-opacity duration-1000 active:cursor-grabbing ${ready ? "opacity-100" : "opacity-0"}`}
+                className={`!absolute inset-0 cursor-grab transition-opacity duration-400 active:cursor-grabbing ${ready ? "opacity-100" : "opacity-0"}`}
               />
             )}
             {webgl === false && (
@@ -160,7 +160,7 @@ export function Designer() {
                 ["side", "Side"],
                 ["back", "Back"],
               ].map(([key, label]) => (
-                <button key={key} type="button" aria-pressed={preset === key} aria-label={key === "three" ? "Three-quarter view" : undefined} onClick={() => setPreset(key)} className={`min-h-10 min-w-11 rounded-full px-3 text-left text-sm transition-colors ${preset === key ? "bg-ink text-paper" : "text-ink-soft hover:bg-ink/5 hover:text-ink"}`}>
+                <button key={key} type="button" aria-pressed={preset === key} aria-label={key === "three" ? "Three-quarter view" : undefined} onClick={() => setPreset(key)} className={"chip min-w-11"}>
                   {label}
                 </button>
               ))}
@@ -191,12 +191,12 @@ export function Designer() {
                       }}
                       className="group flex h-full w-full items-start gap-4 py-5 pr-4 text-left sm:px-4"
                     >
-                      <span className="relative block h-20 w-16 shrink-0 tile">
+                      <span className="relative block h-20 w-16 shrink-0 tile rounded-control">
                         <Image src={startSrc(s.key)} alt="" fill sizes="96px" className="object-contain" />
-                        <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-brass transition-transform duration-500 ease-[var(--ease-lux)] ${encode(s.design) === encode(design) ? "scale-x-100" : "scale-x-0"}`} />
+                        <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-brass transition-transform duration-300 ease-lux ${encode(s.design) === encode(design) ? "scale-x-100" : "scale-x-0"}`} />
                       </span>
                       <span className="pt-1">
-                        <span className="block font-display text-xl leading-tight group-hover:text-brass">{s.name}</span>
+                        <span className="block font-display text-xl leading-tight transition-colors group-hover:text-brass">{s.name}</span>
                         <span className="mt-1.5 block text-xs leading-relaxed text-stone">{s.note}</span>
                       </span>
                     </button>
@@ -300,7 +300,7 @@ function Tabs({ tab, onChange }) {
           className={`relative min-h-12 px-1 text-sm transition-colors ${tab === t.key ? "text-ink" : "text-stone hover:text-ink"}`}
         >
           {t.label}
-          <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-brass transition-transform duration-500 ease-[var(--ease-lux)] ${tab === t.key ? "scale-x-100" : "scale-x-0"}`} />
+          <span aria-hidden className={`absolute inset-x-0 -bottom-px h-px bg-brass transition-transform duration-300 ease-lux ${tab === t.key ? "scale-x-100" : "scale-x-0"}`} />
         </button>
       ))}
     </div>
@@ -336,7 +336,7 @@ function Choice({ k, legend, design, set, swatch = false, text = (o) => o.label,
                 <span className="sr-only">{o.label}</span>
               </span>
             ) : (
-              <span className="flex min-h-11 items-center rounded-[2px] border border-line-strong px-3.5 text-sm text-ink-soft transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-hover:border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass">{text(o)}</span>
+              <span className="flex min-h-11 items-center rounded-control border border-line-strong px-3.5 text-sm text-ink-soft transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-hover:border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass">{text(o)}</span>
             )}
           </label>
         ))}
@@ -347,7 +347,7 @@ function Choice({ k, legend, design, set, swatch = false, text = (o) => o.label,
 
 function Tool({ icon: Icon, label, ...props }) {
   return (
-    <button type="button" {...props} className="flex min-h-16 flex-col items-center justify-center gap-2 rounded-[2px] border border-line-strong text-ink-soft transition-colors enabled:hover:border-ink enabled:hover:text-ink disabled:opacity-40">
+    <button type="button" {...props} className="flex min-h-16 flex-col items-center justify-center gap-2 rounded-control border border-line-strong text-ink-soft transition-colors enabled:hover:border-ink enabled:hover:text-ink disabled:opacity-40">
       <Icon className="size-4" strokeWidth={1.5} aria-hidden />
       {label}
     </button>
@@ -377,7 +377,7 @@ function Matches({ design }) {
     [looks, design],
   );
   return (
-    <section ref={box} aria-labelledby="closest" className="border-t border-line py-24 lg:py-32">
+    <section ref={box} aria-labelledby="closest" className="pb-12 pt-24 lg:pt-32">
       <div className="shell">
         <div className="grid gap-6 lg:grid-cols-12">
           <h2 id="closest" className="display display-md lg:col-span-6">
@@ -387,7 +387,7 @@ function Matches({ design }) {
         </div>
         <ul className="mt-14 grid min-h-[22rem] grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-8" aria-live="polite">
           {looks === null
-            ? [0, 1, 2, 3].map((i) => <li key={i} className="skeleton aspect-[4/5]" />)
+            ? [0, 1, 2, 3].map((i) => <li key={i} className="skeleton aspect-[4/5] rounded-tile" />)
             : closest.map((w) => (
                 <li key={w.slug} className="animate-fade-up">
                   <WarmLink href={`/watches/${w.slug}`} className="group block">
@@ -450,7 +450,7 @@ function Advisor({ design, name, link }) {
     setState(res.ok ? { status: "sent", fields: {}, error: null } : { status: "idle", fields: res.fields ?? {}, error: res.error });
   }
   return (
-    <section id="advisor" aria-labelledby="advisor-title" className="border-t border-line bg-linen py-24 lg:py-32">
+    <section id="advisor" aria-labelledby="advisor-title" className="wash-end pb-24 pt-32 lg:pb-32 lg:pt-44">
       <div className="shell grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <h2 id="advisor-title" className="display display-md text-balance">

@@ -72,7 +72,7 @@ export default function FaqPage() {
                   {q}
                   <span aria-hidden className="relative block size-3 shrink-0">
                     <span className="absolute inset-x-0 top-1/2 h-px bg-brass" />
-                    <span className="absolute inset-y-0 left-1/2 w-px bg-brass transition-transform duration-300 ease-[var(--ease-lux)] group-open:scale-y-0" />
+                    <span className="absolute inset-y-0 left-1/2 w-px bg-brass transition-transform duration-300 ease-lux group-open:scale-y-0" />
                   </span>
                 </summary>
                 <p className="pb-7 pr-8">{a}</p>

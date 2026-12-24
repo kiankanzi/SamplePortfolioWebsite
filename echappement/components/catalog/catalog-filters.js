@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { SORTS } from "@/services/catalog-constants";
 import { PRICE_BANDS } from "@/lib/catalog-query";
 import { MOVEMENT_LABELS } from "@/lib/format";
+import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 const MOVEMENT_SLUGS = { AUTOMATIC: "automatic", MANUAL: "manual", QUARTZ: "quartz", SPRING_DRIVE: "spring-drive" };
 
@@ -47,15 +48,17 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
     update({ [key]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] });
   };
 
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
+    const opener = document.activeElement;
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    panel.current?.querySelector("input,button")?.focus();
-    document.documentElement.style.overflow = "hidden";
+    const id = setTimeout(() => panel.current?.querySelector("button")?.focus({ preventScroll: true }), 60);
     return () => {
+      clearTimeout(id);
       document.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = "";
+      opener?.focus?.({ preventScroll: true });
     };
   }, [open]);
 
@@ -75,7 +78,7 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
 
   // The same facets feed the desktop sidebar and the mobile drawer.
   const facets = (
-    <div className="space-y-9">
+    <div className="divide-y divide-line border-b border-line">
       {!fixed.brand && (
         <Group title="Maison">
           {brands.map((b) => (
@@ -124,15 +127,15 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
         <div className="border-b border-line pb-5 lg:pt-1">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <p className="num text-[0.9375rem] text-ink-soft" aria-live="polite">
-              <span className={pending ? "opacity-50" : ""}>{total}</span> {total === 1 ? "watch" : "watches"}
+              <span className={`transition-opacity ${pending ? "opacity-50" : ""}`}>{total}</span> {total === 1 ? "watch" : "watches"}
             </p>
             <div className="flex items-center gap-4">
               <label className="flex items-center gap-3 text-sm text-stone">
-                <span className="max-sm:sr-only">Sort by</span>
+                <span className="shrink-0 max-sm:sr-only">Sort by</span>
                 <select
                   value={current.sort}
                   onChange={(e) => update({ sort: e.target.value === "featured" ? "" : e.target.value })}
-                  className="h-10 min-w-40 cursor-pointer rounded-sm border border-line-strong bg-field px-3 text-sm text-ink outline-none focus-visible:border-ink"
+                  className="input-box min-w-40 sm:text-sm"
                 >
                   {Object.entries(SORTS).map(([k, s]) => (
                     <option key={k} value={k}>
@@ -153,7 +156,7 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
                   <button
                     type="button"
                     onClick={() => (c.key === "price" ? update({ price: "" }) : toggle(c.key, c.value))}
-                    className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-field px-3.5 py-1.5 text-sm text-ink-soft transition-colors hover:border-ink hover:text-ink"
+                    className="chip chip-filled animate-fade-in"
                   >
                     {c.label}
                     <X className="size-3" aria-hidden />
@@ -171,31 +174,32 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
             </ul>
           )}
         </div>
-        <div className={`mt-10 transition-opacity duration-300 ${pending ? "opacity-50" : ""}`}>{children}</div>
+        <div className={`mt-10 transition-opacity duration-300 ${pending ? "opacity-40" : ""}`} aria-busy={pending || undefined}>{children}</div>
       </div>
 
       <div
-        className={`fixed inset-0 z-[70] transition-[visibility] duration-500 lg:hidden ${open ? "visible" : "invisible"}`}
+        className={`fixed inset-0 z-[70] transition-[visibility] duration-300 lg:hidden ${open ? "visible" : "invisible"}`}
         role="dialog"
         aria-modal="true"
         aria-label="Filter the watches"
         aria-hidden={!open}
+        inert={!open}
       >
-        <button type="button" tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/35 backdrop-blur-[2px] transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0"}`} />
+        <button type="button" tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className={`absolute inset-0 bg-ink/35 backdrop-blur-[2px] transition-opacity duration-300 ease-soft ${open ? "opacity-100" : "opacity-0"}`} />
         <div
           ref={panel}
-          className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-paper shadow-float transition-transform duration-700 ease-[var(--ease-lux)] ${open ? "translate-x-0" : "translate-x-full"}`}
+          className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-paper shadow-float transition-transform duration-300 ease-lux sm:rounded-l-panel ${open ? "translate-x-0" : "translate-x-full"}`}
         >
           <div className="flex items-center justify-between border-b border-line px-6 py-4">
             <p className="font-display text-xl font-medium">Filter</p>
-            <button type="button" onClick={() => setOpen(false)} className="-mr-2 grid size-11 place-items-center text-ink-soft hover:text-ink" aria-label="Close">
+            <button type="button" onClick={() => setOpen(false)} className="icon-btn -mr-2" aria-label="Close">
               <X className="size-5" strokeWidth={1.4} />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-6 py-8" data-lenis-prevent>
+          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-2" data-lenis-prevent>
             {facets}
           </div>
-          <div className="grid grid-cols-2 gap-3 border-t border-line px-6 py-4">
+          <div className="grid grid-cols-2 gap-3 border-t border-line px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
             <button type="button" className="btn btn-outline" onClick={clearAll}>
               Clear all
             </button>
@@ -209,28 +213,47 @@ export function CatalogFilters({ brands, categories, total, fixed = {}, children
   );
 }
 
+// A facet that folds away. Open to begin with, so nothing is hidden until the visitor asks.
 function Group({ title, children }) {
+  const [open, setOpen] = useState(true);
+  const id = useId();
   return (
-    <fieldset>
-      <legend className="mb-3 font-display text-base font-medium text-ink">{title}</legend>
-      <div className="grid gap-0.5">{children}</div>
+    <fieldset className="py-1">
+      <legend className="contents">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+          className="flex min-h-12 w-full items-center justify-between font-display text-base font-medium text-ink transition-colors hover:text-brass"
+        >
+          {title}
+          <ChevronDown className={`size-4 text-stone transition-transform duration-300 ease-lux ${open ? "rotate-180" : ""}`} strokeWidth={1.5} aria-hidden />
+        </button>
+      </legend>
+      <div id={id} className="expand" data-open={open} inert={!open}>
+        {/* The side padding keeps focus rings clear of the clipping edge. */}
+        <div className="-mx-1 px-1">
+          <div className="grid gap-0.5 pb-5 pt-1">{children}</div>
+        </div>
+      </div>
     </fieldset>
   );
 }
 
 function Check({ label, count, checked, onChange, type = "checkbox", name }) {
   return (
-    <label className="group flex min-h-9 cursor-pointer items-center gap-3 text-[0.9375rem] text-ink-soft hover:text-ink">
+    <label className="group flex min-h-11 touch-manipulation cursor-pointer items-center gap-3 text-[0.9375rem] text-ink-soft transition-colors hover:text-ink lg:min-h-9">
       <input type={type} name={name} checked={checked} onChange={onChange} className="peer sr-only" />
       <span
         aria-hidden
         className={`grid size-[1.125rem] shrink-0 place-items-center border bg-field transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass ${
-          type === "radio" ? "rounded-full" : "rounded-[2px]"
+          type === "radio" ? "rounded-full" : "rounded-[0.3125rem]"
         } ${checked ? "border-ink bg-ink" : "border-line-strong group-hover:border-ink-soft"}`}
       >
-        {checked && <span className={`bg-paper ${type === "radio" ? "size-1.5 rounded-full" : "size-2 rounded-[1px]"}`} />}
+        <span className={`bg-paper transition-[opacity,scale] ease-lux ${type === "radio" ? "size-1.5 rounded-full" : "size-2 rounded-[0.125rem]"} ${checked ? "scale-100 opacity-100" : "scale-50 opacity-0"}`} />
       </span>
-      <span className={checked ? "font-medium text-ink" : ""}>{label}</span>
+      <span className={checked ? "text-ink" : ""}>{label}</span>
       {count != null && <span className="num ml-auto text-sm text-stone">{count}</span>}
     </label>
   );

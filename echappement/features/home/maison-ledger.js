@@ -45,7 +45,7 @@ export function MaisonLedger({ maisons }) {
                 alt=""
                 fill
                 sizes="80vw"
-                className={`object-cover object-[80%_50%] transition-[opacity,transform] duration-700 ease-[var(--ease-lux)] ${active === i ? "opacity-100" : "scale-[1.04] opacity-0"}`}
+                className={`object-cover object-[80%_50%] transition-[opacity,transform] duration-400 ease-lux ${active === i ? "opacity-100" : "scale-[1.04] opacity-0"}`}
               />
             ) : null,
           )}

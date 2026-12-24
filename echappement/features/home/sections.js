@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
 import { Words } from "@/components/motion/words";
 import { WarmLink } from "@/components/ui/warm-link";
@@ -13,31 +13,29 @@ import { MaisonLedger } from "./maison-ledger";
 
 function More({ href, children, className = "" }) {
   return (
-    <Link href={href} className={`link inline-flex items-center gap-2 text-sm text-ink ${className}`}>
-      {children} <ArrowUpRight className="size-4" aria-hidden />
+    <Link href={href} className={`group/more -my-2 inline-flex shrink-0 items-center gap-2 py-2 font-display text-[0.9375rem] font-medium text-ink ${className}`}>
+      <span className="link link-static">{children}</span>
+      <ArrowRight className="size-4 transition-transform duration-300 ease-lux group-hover/more:translate-x-1" strokeWidth={1.5} aria-hidden />
     </Link>
   );
 }
 
-// Every section opens the same way: a hairline, a small label, a light headline.
+// A chapter opening: label and headline, with the way onward set opposite on wide screens.
 function SectionHead({ id, eyebrow, title, children, link }) {
   return (
-    <header>
-      <div aria-hidden className="sd-draw h-px bg-line-strong" />
-      <div className="sd-rise grid gap-6 pt-6 lg:grid-cols-12">
-        <p className="eyebrow text-stone lg:col-span-3">{eyebrow}</p>
-        <div className="lg:col-span-9">
-          <h2 id={id} className="display display-lg max-w-4xl text-balance">
-            {title}
-          </h2>
-          {children && <div className="mt-6 max-w-2xl text-ink-soft">{children}</div>}
-          {link && (
-            <More href={link.href} className="mt-8">
-              {link.label}
-            </More>
-          )}
-        </div>
+    <header className="sd-rise flex flex-col items-start gap-x-16 gap-y-7 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p className="eyebrow text-stone">{eyebrow}</p>
+        <h2 id={id} className="display display-lg mt-4 max-w-4xl text-balance">
+          {title}
+        </h2>
+        {children && <div className="mt-5 max-w-2xl text-ink-soft">{children}</div>}
       </div>
+      {link && (
+        <More href={link.href} className="lg:mb-0.5">
+          {link.label}
+        </More>
+      )}
     </header>
   );
 }
@@ -63,7 +61,7 @@ export function Philosophy() {
           />
           <div className="sd-cards mt-16 grid gap-x-10 gap-y-8 text-ink-soft sm:grid-cols-3 lg:mt-24">
             {VIEWS.map(([title, text]) => (
-              <div key={title} className="border-t border-line pt-5">
+              <div key={title}>
                 <h3 className="font-display text-xl font-medium text-ink">{title}</h3>
                 <p className="mt-3 text-[0.9375rem] leading-relaxed">{text}</p>
               </div>
@@ -89,12 +87,12 @@ export function Anatomy() {
             className="sd-drift object-cover object-[82%_50%]"
           />
         </div>
-        <ol className="sd-rise grid content-start gap-px bg-line sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+        <ol className="sd-rise grid content-start gap-x-10 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
           {PARTS.map((part, i) => (
-            <li key={part.key} className="bg-paper">
-              <Link href={`/anatomy#${part.key}`} className="group flex items-baseline gap-4 py-3 pr-2">
+            <li key={part.key} className="border-b border-line">
+              <Link href={`/anatomy#${part.key}`} className="group flex items-baseline gap-4 py-3">
                 <span className="num w-6 text-xs text-stone">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-display text-lg transition-colors group-hover:text-brass">{part.name}</span>
+                <span className="font-display text-lg transition-[color,translate] duration-300 ease-lux group-hover:translate-x-1 group-hover:text-brass">{part.name}</span>
                 <span className="ml-auto hidden text-right text-xs text-stone sm:inline">{part.short}</span>
               </Link>
             </li>
@@ -108,15 +106,15 @@ export function Anatomy() {
 /* Two invitations to use the site with your hands. */
 export function Workshop() {
   return (
-    <section aria-label="Try it yourself" className="border-y border-line bg-linen">
-      <div className="shell grid gap-16 py-24 sm:py-32 lg:grid-cols-12 lg:gap-12 lg:py-40">
+    <section aria-label="Try it yourself" className="wash">
+      <div className="shell grid gap-16 py-32 sm:py-40 lg:grid-cols-12 lg:gap-12 lg:py-48">
         <div className="lg:col-span-7">
           <Link href="/complications" className="group block">
             <span className="tile sd-unveil relative block aspect-[4/5] overflow-hidden sm:aspect-[4/3]">
-              <Image src={plateSrc("complications")} alt="" fill sizes="(min-width: 1024px) 70vw, 150vw" className="object-cover object-[85%_50%] transition-transform duration-[1.4s] ease-[var(--ease-lux)] group-hover:scale-[1.03]" />
+              <Image src={plateSrc("complications")} alt="" fill sizes="(min-width: 1024px) 70vw, 150vw" className="zoom object-cover object-[85%_50%]" />
             </span>
             <span className="eyebrow mt-8 block text-stone">Complications</span>
-            <h2 className="display display-md mt-3 max-w-[20ch] text-balance transition-colors duration-300 group-hover:text-brass">Work a tourbillon with your own hands</h2>
+            <h2 className="display display-md mt-3 max-w-[20ch] text-balance transition-colors group-hover:text-brass">Work a tourbillon with your own hands</h2>
           </Link>
           <p className="mt-5 max-w-md text-ink-soft">Five complications as instruments you can operate: chronograph, moon phase, second time zone, perpetual calendar and tourbillon.</p>
           <More href="/complications" className="mt-7">
@@ -134,7 +132,7 @@ export function Workshop() {
               ))}
             </span>
             <span className="eyebrow mt-8 block text-stone">Design your own</span>
-            <h2 className="display display-md mt-3 max-w-[18ch] text-balance transition-colors duration-300 group-hover:text-brass">Then draw the watch you would wear</h2>
+            <h2 className="display display-md mt-3 max-w-[18ch] text-balance transition-colors group-hover:text-brass">Then draw the watch you would wear</h2>
           </Link>
           <p className="mt-5 max-w-md text-ink-soft">Choose the case, dial, hands and strap in live 3D. Keep it, share it, or show it to an advisor.</p>
           <More href="/design" className="mt-7">
@@ -178,10 +176,10 @@ export function BestSellers({ products }) {
   return (
     <section aria-labelledby="sellers" className="shell py-24 sm:py-36">
       <SectionHead id="sellers" eyebrow="Most requested" title="The references clients ask for first." link={{ href: "/watches?sort=best-selling", label: "See every watch" }} />
-      <ul className="sd-cards mt-14 grid grid-cols-1 gap-x-6 gap-y-14 xs:grid-cols-2 lg:grid-cols-4 lg:gap-x-8">
+      <ul className="sd-cards mt-14 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
         {products.map((p) => (
           <li key={p.id}>
-            <ProductCard product={p} sizes="(min-width: 1024px) 22vw, (min-width: 400px) 45vw, 90vw" />
+            <ProductCard product={p} sizes="(min-width: 1024px) 23vw, 46vw" />
           </li>
         ))}
       </ul>
@@ -224,22 +222,22 @@ export function Comparison({ comparison }) {
   const list = comparison?.products ?? [];
   if (list.length < 2) return null;
   return (
-    <section aria-labelledby="compare" className="border-t border-line bg-linen py-24 sm:py-36">
+    <section aria-labelledby="compare" className="wash py-32 sm:py-44">
       <div className="shell">
         <SectionHead id="compare" eyebrow="Compare" title="Same purpose, different answers." link={{ href: `/compare?w=${list.map((p) => p.slug).join(",")}`, label: "Open the full comparison" }}>
           Three {comparison.category.name.toLowerCase()} from three houses, drawn to the same scale.
         </SectionHead>
         <div className="no-scrollbar mt-14 overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison table">
-          <table className="w-full min-w-[42rem] table-fixed border-collapse text-left text-sm">
+          <table className="w-full min-w-[34rem] table-fixed border-collapse text-left text-sm">
             <thead>
               <tr>
-                <td className="w-1/4" />
+                <td className="w-[6.5rem] sm:w-1/4" />
                 {list.map((p) => (
-                  <th key={p.id} scope="col" className="pb-8 pr-8 align-bottom font-normal">
+                  <th key={p.id} scope="col" className="pb-8 pr-5 align-bottom font-normal sm:pr-8">
                     <WarmLink href={`/watches/${p.slug}`} className="group block">
                       <ToScale diameter={p.caseDiameterMm} thickness={p.caseThicknessMm ?? 10} shape={p.appearance?.shape} />
                       <span className="eyebrow mt-7 block text-stone">{p.brand.name}</span>
-                      <span className="mt-1 block font-display text-xl leading-tight transition-colors duration-300 group-hover:text-brass">{p.name}</span>
+                      <span className="mt-1 block font-display text-xl leading-tight transition-colors group-hover:text-brass">{p.name}</span>
                     </WarmLink>
                   </th>
                 ))}
@@ -248,11 +246,11 @@ export function Comparison({ comparison }) {
             <tbody>
               {ROWS.map(([label, get]) => (
                 <tr key={label} className="border-t border-line">
-                  <th scope="row" className="py-4 pr-6 font-normal text-stone">
+                  <th scope="row" className="py-4 pr-3 font-normal text-stone sm:pr-6">
                     {label}
                   </th>
                   {list.map((p) => (
-                    <td key={p.id} className="num py-4 pr-8">
+                    <td key={p.id} className="num py-4 pr-5 sm:pr-8">
                       {get(p) ?? "Not published"}
                     </td>
                   ))}
@@ -271,17 +269,20 @@ export function Journal({ articles }) {
   return (
     <section aria-labelledby="journal" className="shell py-24 sm:py-36">
       <SectionHead id="journal" eyebrow="Journal" title="Notes from the bench." link={{ href: "/journal", label: "Read the journal" }} />
-      <ul className="sd-cards mt-14 grid gap-x-8 gap-y-14 md:grid-cols-3">
-        {articles.slice(0, 3).map((a) => (
-          <li key={a.id}>
-            <WarmLink href={`/journal/${a.slug}`} className="group block">
-              <div className="tile relative aspect-[16/10] overflow-hidden">
-                <Image src={a.coverImage} alt="" fill sizes="(min-width: 768px) 31vw, 100vw" className="object-contain transition-transform duration-1000 ease-[var(--ease-lux)] group-hover:scale-[1.03]" />
+      {/* One essay leads; the next two sit beside it. */}
+      <ul className="sd-cards mt-14 grid gap-x-10 gap-y-12 lg:grid-cols-12 lg:grid-rows-2 lg:gap-x-14 lg:gap-y-10">
+        {articles.slice(0, 3).map((a, i) => (
+          <li key={a.id} className={i === 0 ? "lg:col-span-7 lg:row-span-2" : "lg:col-span-5"}>
+            <WarmLink href={`/journal/${a.slug}`} className={`group block ${i === 0 ? "" : "lg:grid lg:h-full lg:grid-cols-2 lg:items-center lg:gap-7"}`}>
+              <div className="tile relative aspect-[16/10]">
+                <Image src={a.coverImage} alt="" fill sizes={i === 0 ? "(min-width: 1024px) 56vw, 100vw" : "(min-width: 1024px) 20vw, 100vw"} className="zoom object-contain" />
               </div>
-              <p className="eyebrow mt-6 text-stone">
-                {a.category} · {formatDate(a.publishedAt)}
-              </p>
-              <h3 className="mt-3 font-display text-2xl leading-tight transition-colors duration-300 group-hover:text-brass">{a.title}</h3>
+              <div>
+                <p className={`eyebrow mt-5 text-stone ${i === 0 ? "" : "lg:mt-0"}`}>
+                  {a.category} · {formatDate(a.publishedAt)}
+                </p>
+                <h3 className={`mt-2.5 text-pretty font-display leading-tight transition-colors group-hover:text-brass ${i === 0 ? "text-2xl lg:text-3xl" : "text-2xl"}`}>{a.title}</h3>
+              </div>
             </WarmLink>
           </li>
         ))}

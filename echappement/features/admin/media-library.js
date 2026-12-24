@@ -48,7 +48,7 @@ export function MediaUploader() {
           setDragging(false);
           if (e.dataTransfer.files.length) send(e.dataTransfer.files);
         }}
-        className={`grid place-items-center border border-dashed px-6 py-10 text-center transition-colors ${dragging ? "border-brass bg-linen" : "border-line-strong"}`}
+        className={`grid place-items-center rounded-tile border border-dashed px-6 py-10 text-center transition-colors ${dragging ? "border-brass bg-linen" : "border-line-strong"}`}
       >
         <Upload className="size-5 text-brass" strokeWidth={1.5} aria-hidden />
         <p className="mt-3 text-sm">Drop images or 3D files here</p>
@@ -92,7 +92,7 @@ export function MediaCard({ item }) {
   const [note, setNote] = useState(null);
   return (
     <li className="grid content-start gap-3">
-      <div className="relative grid aspect-square place-items-center overflow-hidden border border-line bg-linen">
+      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-tile border border-line bg-linen">
         {item.kind === "IMAGE" ? (
           // eslint-disable-next-line @next/next/no-img-element -- library thumbnails are already small; next/image adds nothing here
           <img src={item.url} alt={item.alt ?? ""} loading="lazy" className="size-full object-contain" />

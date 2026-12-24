@@ -28,7 +28,7 @@ async function BrandHeader({ params }) {
         crumbs={[{ label: "Home", href: "/" }, { label: "Maisons", href: "/brands" }, { label: brand.name }]}
       />
       {paragraphs.length > 0 && (
-        <section className="shell grid gap-10 py-16 lg:grid-cols-12 lg:py-24" aria-label={`About ${brand.name}`}>
+        <section className="shell grid gap-10 py-12 lg:grid-cols-12 lg:py-24" aria-label={`About ${brand.name}`}>
           <div className="lg:col-span-4">
             <p className="eyebrow text-stone">History</p>
             <p className="display display-sm mt-5 max-w-sm text-ink-soft">&ldquo;{brand.tagline}&rdquo;</p>
