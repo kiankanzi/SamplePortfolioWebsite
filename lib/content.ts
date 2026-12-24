@@ -422,16 +422,6 @@ const en: Content = {
 
     projects: [
       {
-        slug: "echappement",
-        title: "Échappement",
-        summary:
-          "A demonstration boutique for fine mechanical watches: 96 references from 12 maisons, with an interactive 3D anatomy of the watch.",
-        category: "E-commerce",
-        year: "2026",
-        stack: "Next.js · Three.js · PostgreSQL",
-        url: "https://echappement.vercel.app",
-      },
-      {
         slug: "atiehprint",
         title: "Atieh Print",
         summary:
@@ -442,6 +432,16 @@ const en: Content = {
         url: "https://atiehprint.com",
       },
       {
+        slug: "Fitora",
+        title: "Fitora | Online Gym",
+        summary:
+          "An online fitness platform offering personalized workout plans, nutrition guidance, and community support.",
+        category: "Health & Fitness",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://fitora.vercel.app",
+      },
+      {
         slug: "travify",
         title: "Travify",
         summary:
@@ -450,6 +450,26 @@ const en: Content = {
         year: "2026",
         stack: "Next.js · React",
         url: "https://travify-rouge.vercel.app",
+      },
+      {
+        slug: "Sini",
+        title: "Sini | Online Food Platform",
+        summary:
+          "An online platform for ordering and delivering food from local restaurants.",
+        category: "Food & Beverage",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://sini.vercel.app",
+      },
+      {
+        slug: "echappement",
+        title: "Échappement",
+        summary:
+          "A demonstration boutique for fine mechanical watches: 96 references from 12 maisons, with an interactive 3D anatomy of the watch.",
+        category: "E-commerce",
+        year: "2026",
+        stack: "Next.js · Three.js · PostgreSQL",
+        url: "https://echappement.vercel.app",
       },
     ],
   },
