@@ -43,7 +43,7 @@ export async function SiteFooter() {
   ].filter((x) => x.href);
 
   return (
-    <footer className="relative mt-auto border-t border-line bg-linen">
+    <footer className="relative mt-auto bg-linen pb-[var(--tray-h,0px)]">
       <div className="shell grid gap-14 pb-12 pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24">
         <div className="lg:col-span-5">
           <h2 className="display display-sm max-w-md text-balance">New arrivals and essays on watchmaking, four times a year.</h2>
@@ -54,10 +54,10 @@ export async function SiteFooter() {
           {COLUMNS.map((col) => (
             <div key={col.title}>
               <p className="mb-5 font-display text-base font-medium text-ink">{col.title}</p>
-              <ul className="space-y-3 text-[0.9375rem] text-ink-soft">
+              <ul className="space-y-1 text-[0.9375rem] text-ink-soft sm:space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="link hover:text-ink">
+                    <Link href={l.href} className="link hover:text-ink max-sm:inline-block max-sm:py-1.5">
                       {l.label}
                     </Link>
                   </li>

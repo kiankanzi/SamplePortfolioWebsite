@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getArticles, getBestSellers, getBrands, getCategories, getComparisonSet, getFeaturedProducts, getProduct, getStats } from "@/services/catalog";
 import { getSettings } from "@/services/settings";
 import { PARTS } from "@/features/watch3d/parts";
 import { HomeHero } from "@/features/home/home-hero";
 import { ScrollFeature } from "@/features/home/scroll-feature";
 import { ProductCard } from "@/components/product/product-card";
+import { Reveal } from "@/components/ui/reveal";
 import {
   MOVEMENT_LABELS,
   dialCaption,
@@ -23,20 +24,22 @@ async function getHouseWatch(slug) {
   return watch ? { ...watch, caption: dialCaption(watch) } : null;
 }
 
+// A chapter opening: label and headline, with the way onward set opposite on wide screens.
 function SectionHead({ eyebrow, title, children, link }) {
   return (
-    <header className="grid gap-6 border-t border-line pt-6 lg:grid-cols-12">
-      <p className="eyebrow text-stone lg:col-span-3">{eyebrow}</p>
-      <div className="lg:col-span-9">
-        <h2 className="display display-lg max-w-4xl text-balance">{title}</h2>
-        {children && <div className="mt-6 max-w-2xl text-ink-soft">{children}</div>}
-        {link && (
-          <Link href={link.href} className="link mt-8 inline-flex items-center gap-2 text-sm text-ink">
-            {link.label} <ArrowUpRight className="size-4" aria-hidden />
-          </Link>
-        )}
+    <Reveal as="header" className="flex flex-col items-start gap-x-16 gap-y-7 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <p className="eyebrow text-stone">{eyebrow}</p>
+        <h2 className="display display-lg mt-4 max-w-4xl text-balance">{title}</h2>
+        {children && <div className="mt-5 max-w-2xl text-ink-soft">{children}</div>}
       </div>
-    </header>
+      {link && (
+        <Link href={link.href} className="group -my-2 inline-flex shrink-0 items-center gap-2 py-2 font-display text-[0.9375rem] font-medium text-ink lg:mb-0.5">
+          <span className="link link-static">{link.label}</span>
+          <ArrowRight className="size-4 transition-transform duration-300 ease-lux group-hover:translate-x-1" strokeWidth={1.5} aria-hidden />
+        </Link>
+      )}
+    </Reveal>
   );
 }
 
@@ -110,14 +113,14 @@ export default async function HomePage() {
       />
 
       {/* Philosophy */}
-      <section aria-labelledby="philosophy" className="shell py-24 sm:py-36">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <p className="eyebrow text-stone lg:col-span-3">The house view</p>
+      <section aria-labelledby="philosophy" className="shell py-24 sm:py-36 lg:pb-28">
+        <Reveal className="grid gap-x-12 gap-y-5 lg:grid-cols-12">
+          <p className="eyebrow text-stone lg:col-span-3 lg:pt-3">The house view</p>
           <div className="lg:col-span-9">
             <h2 id="philosophy" className="display display-lg max-w-5xl text-balance">
               A mechanical watch is a small machine that keeps its own time. We think you should see how.
             </h2>
-            <div className="mt-14 grid gap-x-10 gap-y-8 text-ink-soft sm:grid-cols-3 [&>p]:border-t [&>p]:border-line [&>p]:pt-5">
+            <div className="mt-14 grid gap-x-12 gap-y-9 text-ink-soft sm:grid-cols-3">
               <p>
                 <span className="block font-display text-xl font-medium text-ink">Explained, not decorated</span>
                 <span className="mt-3 block text-[0.9375rem] leading-relaxed">Every reference comes with its calibre, its proportions and an exploded view you can turn in your hand.</span>
@@ -132,7 +135,7 @@ export default async function HomePage() {
               </p>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <ScrollFeature
@@ -149,16 +152,16 @@ export default async function HomePage() {
       {/* Anatomy */}
       <section aria-labelledby="anatomy" className="shell py-24 sm:py-36">
         <SectionHead eyebrow="Anatomy" title={<span id="anatomy">What is inside a watch, in the order you would meet it.</span>} link={{ href: "/anatomy", label: "Read the full anatomy" }} />
-        <div className="mt-16 grid gap-12 lg:grid-cols-12">
-          <div className="tile relative aspect-[4/3] lg:col-span-7">
+        <div className="mt-12 grid items-center gap-x-12 gap-y-8 lg:mt-8 lg:grid-cols-12">
+          <Reveal className="stage stage-fade relative -mx-[var(--gutter)] aspect-[4/3] lg:col-span-7 lg:mr-0">
             <Image src="/editorial/anatomy-exploded.webp" alt={`${name} with its eleven components separated`} fill sizes="(min-width: 1024px) 56vw, 100vw" className="object-contain" />
-          </div>
-          <ol className="grid content-start gap-px bg-line sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+          </Reveal>
+          <ol className="grid content-start gap-x-10 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
             {PARTS.map((part, i) => (
-              <li key={part.key} className="bg-paper">
-                <Link href={`/anatomy#${part.key}`} className="group flex items-baseline gap-4 py-3 pr-2">
+              <li key={part.key} className="border-b border-line">
+                <Link href={`/anatomy#${part.key}`} className="group flex items-baseline gap-4 py-3">
                   <span className="num w-6 text-xs text-stone">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-lg group-hover:text-brass">{part.name}</span>
+                  <span className="font-display text-lg transition-[color,translate] duration-300 ease-lux group-hover:translate-x-1 group-hover:text-brass">{part.name}</span>
                   <span className="ml-auto hidden text-right text-xs text-stone sm:inline">{part.short}</span>
                 </Link>
               </li>
@@ -170,18 +173,18 @@ export default async function HomePage() {
       {/* Maisons */}
       <section aria-labelledby="maisons" className="shell pb-24 sm:pb-36">
         <SectionHead eyebrow="The maisons" title={<span id="maisons">Twelve houses, from Geneva to Tokyo.</span>} link={{ href: "/brands", label: "All maisons" }} />
-        <ul className="mt-14 border-b border-line">
+        <ul className="group/list mt-12 lg:mt-16">
           {brands.map((b) => (
-            <li key={b.id} className="border-t border-line">
-              <Link href={`/brands/${b.slug}`} className="group relative grid grid-cols-[1fr_auto] items-center gap-4 py-5 sm:grid-cols-12 sm:py-6">
-                <span className="font-display text-3xl font-light leading-none tracking-tight transition-colors group-hover:text-brass sm:col-span-6 sm:text-5xl">{b.name}</span>
+            <li key={b.id} className="border-b border-line">
+              <Link href={`/brands/${b.slug}`} className="group relative grid grid-cols-[1fr_auto] items-center gap-4 py-5 transition-opacity duration-300 sm:grid-cols-12 sm:py-6 lg:group-hover/list:opacity-45 lg:hover:opacity-100!">
+                <span className="font-display text-3xl font-light leading-none tracking-tight transition-[color,translate] duration-300 ease-lux group-hover:translate-x-2 group-hover:text-brass sm:col-span-6 sm:text-5xl">{b.name}</span>
                 <span className="hidden text-sm text-ink-soft sm:col-span-3 sm:block">
                   {b.city ? `${b.city}, ` : ""}
                   {b.country} · {b.founded}
                 </span>
                 <span className="num text-right text-xs text-stone sm:col-span-3">{b.productCount} references</span>
                 {b.signature?.mainImage && (
-                  <span className="pointer-events-none absolute right-[22%] top-1/2 hidden aspect-square w-44 -translate-y-1/2 opacity-0 transition-opacity duration-500 group-hover:opacity-100 lg:block" aria-hidden>
+                  <span className="pointer-events-none absolute right-[22%] top-1/2 hidden aspect-square w-44 -translate-y-1/2 scale-95 opacity-0 transition-[opacity,scale] duration-300 ease-lux group-hover:scale-100 group-hover:opacity-100 lg:block" aria-hidden>
                     <Image src={b.signature.mainImage} alt="" fill sizes="176px" className="object-contain" />
                   </span>
                 )}
@@ -192,38 +195,38 @@ export default async function HomePage() {
       </section>
 
       {/* Collections */}
-      <section aria-labelledby="collections" className="pb-24 sm:pb-36">
+      <section aria-labelledby="collections" className="wash py-28 sm:py-40">
         <div className="shell">
           <SectionHead eyebrow="Collections" title={<span id="collections">Choose by what the watch is for.</span>} />
         </div>
-        <ul className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] lg:mx-auto lg:grid lg:max-w-[104rem] lg:grid-cols-4 lg:gap-8 lg:overflow-visible">
+        <Reveal as="ul" className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] lg:mx-auto lg:grid lg:max-w-[104rem] lg:grid-cols-4 lg:gap-x-6 lg:gap-y-14 lg:overflow-visible">
           {categories.map((c) => (
             <li key={c.id} className="w-[72vw] shrink-0 snap-start xs:w-[60vw] sm:w-[40vw] lg:w-auto">
               <Link href={`/collections/${c.slug}`} className="group block">
                 <div className="tile relative aspect-[4/5]">
                   {c.preview[0] && (
-                    <Image src={c.preview[0].mainImage} alt="" fill sizes="(min-width: 1024px) 22vw, 60vw" className="object-contain p-4 transition-transform duration-1000 ease-[var(--ease-lux)] group-hover:scale-[1.04]" />
+                    <Image src={c.preview[0].mainImage} alt="" fill sizes="(min-width: 1024px) 22vw, 60vw" className="zoom object-contain" />
                   )}
                 </div>
                 <p className="mt-5 flex items-baseline justify-between gap-4">
-                  <span className="font-display text-2xl group-hover:text-brass">{c.name}</span>
+                  <span className="font-display text-2xl transition-colors group-hover:text-brass">{c.name}</span>
                   <span className="num text-xs text-stone">{c.productCount}</span>
                 </p>
                 <p className="mt-2 line-clamp-2 text-sm text-ink-soft">{c.description}</p>
               </Link>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </section>
 
       {/* Best sellers */}
-      <section aria-labelledby="sellers" className="shell pb-24 sm:pb-36">
+      <section aria-labelledby="sellers" className="shell pb-24 pt-8 sm:pb-36">
         <SectionHead eyebrow="Most requested" title={<span id="sellers">The references clients ask for first.</span>} link={{ href: "/watches?sort=best-selling", label: "See every watch" }} />
-        <ul className="mt-14 grid grid-cols-1 gap-x-6 gap-y-14 xs:grid-cols-2 lg:grid-cols-4 lg:gap-x-8">
-          {bestSellers.map((p) => (
-            <li key={p.id}>
-              <ProductCard product={p} sizes="(min-width: 1024px) 22vw, (min-width: 400px) 45vw, 90vw" />
-            </li>
+        <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
+          {bestSellers.map((p, i) => (
+            <Reveal as="li" key={p.id} delay={i * 50}>
+              <ProductCard product={p} sizes="(min-width: 1024px) 23vw, 46vw" />
+            </Reveal>
           ))}
         </ul>
       </section>
@@ -238,7 +241,7 @@ export default async function HomePage() {
           >
             Three {comparison.category.name.toLowerCase()} from three houses, measured the same way.
           </SectionHead>
-          <div className="no-scrollbar mt-14 overflow-x-auto">
+          <Reveal className="no-scrollbar -mx-[var(--gutter)] mt-12 overflow-x-auto px-[var(--gutter)]">
             <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
               <thead>
                 <tr>
@@ -249,10 +252,10 @@ export default async function HomePage() {
                     <th key={p.id} scope="col" className="pb-6 pr-6 align-bottom font-normal">
                       <Link href={`/watches/${p.slug}`} className="group block">
                         <span className="tile relative block aspect-square w-28 sm:w-36">
-                          <Image src={p.mainImage} alt="" fill sizes="144px" className="object-contain" />
+                          <Image src={p.mainImage} alt="" fill sizes="144px" className="zoom object-contain" />
                         </span>
                         <span className="eyebrow mt-4 block text-stone">{p.brand.name}</span>
-                        <span className="mt-1 block font-display text-xl group-hover:text-brass">{p.name}</span>
+                        <span className="mt-1 block font-display text-xl transition-colors group-hover:text-brass">{p.name}</span>
                       </Link>
                     </th>
                   ))}
@@ -280,7 +283,7 @@ export default async function HomePage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Reveal>
         </section>
       )}
 
@@ -288,19 +291,22 @@ export default async function HomePage() {
       {articles.length > 0 && (
         <section aria-labelledby="journal" className="shell pb-24 sm:pb-36">
           <SectionHead eyebrow="Journal" title={<span id="journal">Notes from the bench.</span>} link={{ href: "/journal", label: "Read the journal" }} />
-          <ul className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-3">
-            {articles.slice(0, 3).map((a) => (
-              <li key={a.id}>
-                <Link href={`/journal/${a.slug}`} className="group block">
+          {/* One essay leads; the next two sit beside it. */}
+          <ul className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-12 lg:grid-rows-2 lg:gap-x-14 lg:gap-y-10">
+            {articles.slice(0, 3).map((a, i) => (
+              <Reveal as="li" key={a.id} delay={i * 50} className={i === 0 ? "lg:col-span-7 lg:row-span-2" : "lg:col-span-5"}>
+                <Link href={`/journal/${a.slug}`} className={`group block ${i === 0 ? "" : "lg:grid lg:h-full lg:grid-cols-2 lg:items-center lg:gap-7"}`}>
                   <div className="tile relative aspect-[16/10]">
-                    <Image src={a.coverImage} alt="" fill sizes="(min-width: 768px) 31vw, 100vw" className="object-contain transition-transform duration-1000 ease-[var(--ease-lux)] group-hover:scale-[1.03]" />
+                    <Image src={a.coverImage} alt="" fill sizes={i === 0 ? "(min-width: 1024px) 56vw, 100vw" : "(min-width: 1024px) 20vw, 100vw"} className="zoom object-contain" />
                   </div>
-                  <p className="eyebrow mt-6 text-stone">
-                    {a.category} · {formatDate(a.publishedAt)}
-                  </p>
-                  <h3 className="mt-3 font-display text-2xl leading-tight group-hover:text-brass">{a.title}</h3>
+                  <div>
+                    <p className={`eyebrow mt-5 text-stone ${i === 0 ? "" : "lg:mt-0"}`}>
+                      {a.category} · {formatDate(a.publishedAt)}
+                    </p>
+                    <h3 className={`mt-2.5 text-pretty font-display leading-tight transition-colors group-hover:text-brass ${i === 0 ? "text-2xl lg:text-3xl" : "text-2xl"}`}>{a.title}</h3>
+                  </div>
                 </Link>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </section>

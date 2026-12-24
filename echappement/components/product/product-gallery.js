@@ -17,28 +17,49 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
   const [mode, setMode] = useState("photo");
   const [ready, setReady] = useState(false);
   const explode = useRef(0);
+  const swipe = useRef(null);
   const webgl = useWebGL();
-  const current = images[index];
+
+  const show = (view) => {
+    if (view === "photo") setReady(false); // the 3D stage unmounts, and announces itself again next time
+    setMode(view);
+  };
+  // Stills answer to a sideways swipe on touch; vertical movement still scrolls the page.
+  const onTouchStart = (e) => {
+    swipe.current = mode === "photo" && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+  const onTouchEnd = (e) => {
+    if (!swipe.current) return;
+    const dx = e.changedTouches[0].clientX - swipe.current.x;
+    const dy = e.changedTouches[0].clientY - swipe.current.y;
+    swipe.current = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    setIndex((i) => Math.min(images.length - 1, Math.max(0, i + (dx < 0 ? 1 : -1))));
+  };
 
   return (
     <div className="lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
-      <div className="relative aspect-[4/5] overflow-hidden tile sm:aspect-square lg:aspect-[5/6]">
+      <div
+        className={`tile relative aspect-[4/5] sm:aspect-square lg:aspect-[5/6] ${mode === "photo" ? "touch-pan-y" : ""}`}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
         {mode === "photo" &&
           images.map((img, i) => (
             <Image
               key={img.url}
               src={img.url}
-              alt={img.alt}
+              alt={i === index ? img.alt : ""}
               fill
               priority={i === 0}
               sizes="(min-width: 1024px) 55vw, 100vw"
-              className={`object-contain transition-opacity duration-500 ${i === index ? "opacity-100" : "opacity-0"}`}
+              className={`object-contain transition-[opacity,scale] duration-400 ease-lux ${i === index ? "scale-100 opacity-100" : "scale-[1.02] opacity-0"}`}
             />
           ))}
         {mode === "3d" && (
           <>
             {!ready && <p className="absolute inset-0 grid place-items-center text-sm text-stone">Preparing the 3D model…</p>}
-            <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+            <div className={`absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}>
               <WatchStage
                 mode="product"
                 appearance={appearance}
@@ -53,36 +74,38 @@ export function ProductGallery({ images, name, appearance, sizeMm, caption, mode
           </>
         )}
         {webgl !== false && (
-          <div className="absolute right-3 top-3 flex rounded-sm border border-line bg-paper/90 shadow-soft backdrop-blur-sm" role="group" aria-label="View">
-            <button
-              type="button"
-              onClick={() => setMode("photo")}
-              aria-pressed={mode === "photo"}
-              className={`flex h-10 items-center gap-2 px-3 text-xs ${mode === "photo" ? "text-ink" : "text-stone hover:text-ink"}`}
-            >
-              <ImageIcon className="size-3.5" aria-hidden /> Stills
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("3d")}
-              aria-pressed={mode === "3d"}
-              className={`flex h-10 items-center gap-2 border-l border-line px-3 text-xs ${mode === "3d" ? "text-brass" : "text-stone hover:text-ink"}`}
-            >
-              <Box className="size-3.5" aria-hidden /> 3D
-            </button>
+          <div className="absolute right-3 top-3 grid grid-cols-2 rounded-control bg-paper/85 p-1 shadow-soft backdrop-blur-sm" role="group" aria-label="View">
+            <span aria-hidden className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[0.3125rem] bg-linen-2 transition-[translate] duration-300 ease-lux ${mode === "3d" ? "translate-x-full" : ""}`} />
+            {[
+              ["photo", "Stills", ImageIcon],
+              ["3d", "3D", Box],
+            ].map(([view, label, Icon]) => (
+              <button
+                key={view}
+                type="button"
+                onClick={() => show(view)}
+                aria-pressed={mode === view}
+                className={`relative flex h-10 touch-manipulation items-center justify-center gap-2 rounded-[0.3125rem] px-3.5 text-[0.8125rem] transition-colors ${mode === view ? "text-ink" : "text-stone hover:text-ink"}`}
+              >
+                <Icon className="size-3.5" aria-hidden /> {label}
+              </button>
+            ))}
           </div>
         )}
       </div>
-      {mode === "photo" && images.length > 1 && (
+      {images.length > 1 && (
         <ul className="mt-3 grid grid-cols-4 gap-3" aria-label={`${name} images`}>
           {images.map((img, i) => (
             <li key={img.url}>
               <button
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => {
+                  setIndex(i);
+                  show("photo");
+                }}
                 aria-label={`Show image ${i + 1}: ${img.alt}`}
-                aria-current={i === index}
-                className={`relative block aspect-square w-full tile transition-opacity ${i === index ? "outline outline-1 outline-brass" : "opacity-60 hover:opacity-100"}`}
+                aria-current={mode === "photo" && i === index}
+                className={`tile relative block aspect-square w-full touch-manipulation transition-[opacity,box-shadow] ${mode === "photo" && i === index ? "shadow-[inset_0_0_0_1px_var(--color-brass)]" : "opacity-60 hover:opacity-100"}`}
               >
                 <Image src={img.url} alt="" fill sizes="120px" className="object-contain" />
               </button>

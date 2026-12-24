@@ -27,10 +27,10 @@ async function Saved() {
       <p className="text-sm text-stone">
         {items.length} {items.length === 1 ? "watch" : "watches"} saved
       </p>
-      <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-14 xs:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 2xl:grid-cols-4">
+      <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-3 2xl:grid-cols-4">
         {items.map((p) => (
           <li key={p.id}>
-            <ProductCard product={p} />
+            <ProductCard product={p} sizes="(min-width: 1024px) 31vw, 46vw" />
           </li>
         ))}
       </ul>

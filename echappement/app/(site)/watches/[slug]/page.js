@@ -165,7 +165,7 @@ async function Related({ product }) {
   const related = await getRelatedProducts({ id: product.id, brandId: product.brandId, categories: product.categories });
   if (!related.length) return null;
   return (
-    <section className="border-t border-line bg-linen/60 py-20 lg:py-28" aria-labelledby="related">
+    <section className="wash-end py-28 lg:py-36" aria-labelledby="related">
       <div className="shell">
         <div className="flex items-end justify-between gap-6">
           <h2 id="related" className="display display-sm">
@@ -175,10 +175,10 @@ async function Related({ product }) {
             All watches
           </Link>
         </div>
-        <ul className="mt-12 grid grid-cols-1 gap-x-6 gap-y-14 xs:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
           {related.map((p) => (
             <li key={p.id}>
-              <ProductCard product={p} sizes="(min-width: 1024px) 23vw, (min-width: 400px) 45vw, 90vw" />
+              <ProductCard product={p} sizes="(min-width: 1024px) 23vw, 46vw" />
             </li>
           ))}
         </ul>
@@ -199,7 +199,7 @@ export default function ProductPage({ params }) {
 function ProductSkeleton() {
   return (
     <div className="shell grid gap-10 pb-20 pt-[calc(var(--header-h)+2rem)] lg:grid-cols-12 lg:gap-16" aria-hidden>
-      <div className="skeleton aspect-[4/5] sm:aspect-square lg:col-span-7 lg:aspect-[5/6]" />
+      <div className="skeleton rounded-tile aspect-[4/5] sm:aspect-square lg:col-span-7 lg:aspect-[5/6]" />
       <div className="lg:col-span-5">
         <div className="skeleton h-3 w-40" />
         <div className="skeleton mt-10 h-4 w-24" />

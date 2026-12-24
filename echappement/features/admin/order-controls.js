@@ -27,7 +27,7 @@ export function OrderControls({ order, next }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5 border border-line p-5">
+    <form onSubmit={onSubmit} className="grid gap-5 rounded-tile border border-line p-5">
       <h2 className="eyebrow text-stone">Update</h2>
       <label className="grid gap-1 text-xs text-stone">
         Move to

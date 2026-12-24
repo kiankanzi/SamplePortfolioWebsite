@@ -107,18 +107,18 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
   return (
     <div ref={root} className={`grid grid-cols-1 gap-px bg-line ${compact ? "" : "lg:grid-cols-[minmax(0,1fr)_23rem]"}`}>
       <div className="relative bg-paper">
-        <div className={`tile relative ${compact ? "aspect-square sm:aspect-[4/3]" : "aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(78vh,52rem)]"}`}>
+        <div className={`tile relative rounded-none ${compact ? "aspect-square sm:aspect-[4/3]" : "aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(78vh,52rem)]"}`}>
           {poster && (
             <Image
               src={poster}
               alt={posterAlt || "Exploded view of the watch"}
               fill
               sizes="(min-width: 1024px) 66vw, 100vw"
-              className={`object-contain transition-opacity duration-700 ${ready && show3d ? "opacity-0" : "opacity-100"}`}
+              className={`object-contain transition-opacity duration-400 ${ready && show3d ? "opacity-0" : "opacity-100"}`}
             />
           )}
           {show3d && (
-            <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+            <div className={`absolute inset-0 transition-opacity duration-400 ${ready ? "opacity-100" : "opacity-0"}`}>
               <WatchStage
                 ref={stage}
                 mode="viewer"
@@ -184,13 +184,13 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
                 type="button"
                 onClick={() => setPreset(key)}
                 aria-pressed={preset === key}
-                className={`rounded-full px-3 py-1.5 text-sm transition-colors ${preset === key ? "bg-ink text-paper" : "text-ink-soft hover:bg-ink/5 hover:text-ink"}`}
+                className="chip min-w-11 justify-center px-3!"
               >
                 {p.short}
               </button>
             ))}
           </div>
-          <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink">
+          <button type="button" onClick={reset} className="chip">
             <RotateCcw className="size-3.5" aria-hidden /> Reset
           </button>
         </div>
@@ -208,7 +208,7 @@ export function AnatomyViewer({ appearance, sizeMm = 40, caption = "Automatic", 
                   onMouseEnter={() => setHovered(p.key)}
                   onMouseLeave={() => setHovered(null)}
                   aria-pressed={active}
-                  className={`group flex w-full items-baseline gap-3 border-l px-4 py-2.5 text-left transition-colors lg:px-6 ${
+                  className={`group flex w-full items-baseline gap-3 border-l px-4 min-h-11 py-2.5 text-left transition-colors lg:px-6 ${
                     active ? "border-ink bg-linen text-ink" : "border-transparent text-ink-soft hover:text-ink"
                   }`}
                 >

@@ -19,7 +19,7 @@ export function Pagination({ page, pages, basePath, params = {} }) {
   return (
     <nav aria-label="Pages" className="mt-16 flex items-center justify-center gap-2">
       {page > 1 ? (
-        <Link href={href(page - 1)} className="grid size-11 place-items-center text-ink-soft hover:text-ink" aria-label="Previous page">
+        <Link href={href(page - 1)} className="icon-btn" aria-label="Previous page">
           <ArrowLeft className="size-4" />
         </Link>
       ) : (
@@ -35,14 +35,14 @@ export function Pagination({ page, pages, basePath, params = {} }) {
             key={n}
             href={href(n)}
             aria-current={n === page ? "page" : undefined}
-            className={`num grid size-11 place-items-center text-sm ${n === page ? "border-b border-brass text-ink" : "text-stone hover:text-ink"}`}
+            className={`num icon-btn text-sm ${n === page ? "bg-linen font-medium text-ink" : ""}`}
           >
             {n}
           </Link>
         ),
       )}
       {page < pages ? (
-        <Link href={href(page + 1)} className="grid size-11 place-items-center text-ink-soft hover:text-ink" aria-label="Next page">
+        <Link href={href(page + 1)} className="icon-btn" aria-label="Next page">
           <ArrowRight className="size-4" />
         </Link>
       ) : (

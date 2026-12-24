@@ -22,7 +22,7 @@ export default async function AboutPage() {
         <p className="eyebrow text-stone">About</p>
         <h1 className="display display-xl mt-5 max-w-6xl text-balance">Named after the part that keeps time honest</h1>
       </header>
-      <section className="shell grid gap-12 border-t border-line py-20 lg:grid-cols-12">
+      <section className="shell grid gap-12 pb-20 pt-4 lg:grid-cols-12">
         <div className="relative aspect-[4/3] tile lg:col-span-6">
           <Image src="/editorial/anatomy-exploded.webp" alt="A watch taken apart into its components" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
         </div>
@@ -43,10 +43,10 @@ export default async function AboutPage() {
           </p>
         </div>
       </section>
-      <section className="border-t border-line bg-linen py-24">
+      <section className="wash py-32 sm:py-40">
         <div className="shell grid gap-10 md:grid-cols-3">
           {PRINCIPLES.map(([t, d]) => (
-            <div key={t} className="border-t border-line pt-6">
+            <div key={t}>
               <h2 className="display display-sm">{t}</h2>
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">{d}</p>
             </div>
