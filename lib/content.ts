@@ -439,7 +439,7 @@ const en: Content = {
         category: "Health & Fitness",
         year: "2026",
         stack: "Next.js · React",
-        url: "https://fitora.vercel.app",
+        url: "https://amir-gym.vercel.app/",
       },
       {
         slug: "travify",
@@ -459,7 +459,7 @@ const en: Content = {
         category: "Food & Beverage",
         year: "2026",
         stack: "Next.js · React",
-        url: "https://sini.vercel.app",
+        url: "https://sini-five.vercel.app/",
       },
       {
         slug: "echappement",
