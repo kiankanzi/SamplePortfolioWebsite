@@ -183,6 +183,16 @@ const fa = {
         url: "https://travify-rouge.vercel.app",
       },
       {
+        slug: "Fitora",
+        title: "فیتورا | باشگاه آنلاین",
+        summary:
+          " پلتفرم باشگاه آنلاین با برنامه‌های تمرینی و غذایی، ثبت پیشرفت و داشبورد مدیریت برای مربیان.",
+        category: "باشگاه آنلاین",
+        year: "1403",
+        stack: "Next.js · React",
+        url: "https://amir-gym.vercel.app/",
+      },
+      {
         slug: "echappement",
         title: "گالری ساعت Échappement ",
         summary:
@@ -191,6 +201,16 @@ const fa = {
         year: "1405",
         stack: "Next.js · Three.js · PostgreSQL",
         url: "https://echappement.vercel.app",
+      },
+      {
+        slug: "Sini",
+        title: "سینی | پلتفرم تهیه غذای آنلاین",
+        summary:
+          "پلتفرم سفارش آنلاین غذا با فهرست رستوران‌ها، جست‌وجو بر اساس نوع غذا و ثبت سفارش.",
+        category: "سینی | پلتفرم تهیه غذای آنلاین",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://sini-five.vercel.app/",
       },
     ] as Project[],
   },
