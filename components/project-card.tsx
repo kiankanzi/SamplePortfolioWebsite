@@ -1,7 +1,8 @@
+import { MdVpnLock } from "react-icons/md";
 import { Parallax } from "@/components/parallax";
 import { ProjectShot } from "@/components/project-shot";
 import { RollText } from "@/components/ui";
-import type { Project } from "@/lib/content";
+import { needsVpn, type Project } from "@/lib/content";
 
 /*
   Work card: a screenshot of the site floats in a liquid-glass frame; the title rolls on
@@ -10,6 +11,7 @@ import type { Project } from "@/lib/content";
 export function ProjectCard({
   project,
   newTab,
+  vpn,
   rtl,
   level = 3,
   eager = false,
@@ -17,6 +19,8 @@ export function ProjectCard({
   project: Project;
   /** Spoken note for screen readers: "opens in a new tab". */
   newTab: string;
+  /** Tooltip and spoken note of the VPN badge on sites that may need a VPN. */
+  vpn: string;
   rtl: boolean;
   level?: 2 | 3;
   /** Load the screenshot at once (cards on the first screen). */
@@ -36,6 +40,18 @@ export function ProjectCard({
             <ProjectShot project={project} eager={eager} />
           </div>
         </Parallax>
+        {needsVpn(project) && (
+          // Top left in both languages; the spoken version sits after the title.
+          <span
+            title={vpn}
+            aria-hidden="true"
+            dir="ltr"
+            className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-sm leading-none font-medium text-ink shadow-lg"
+          >
+            <MdVpnLock className="size-5" />
+            VPN
+          </span>
+        )}
       </div>
       <p className="mt-4 text-xs text-muted">
         {project.category}{" "}
@@ -65,6 +81,7 @@ export function ProjectCard({
           <path d={rtl ? "M11 11 5 5M10 5H5v5" : "M5 11l6-6M6 5h5v5"} />
         </svg>
         <span className="sr-only">({newTab})</span>
+        {needsVpn(project) && <span className="sr-only">{vpn}</span>}
       </Title>
     </a>
   );

@@ -27,6 +27,10 @@ export type Project = {
   url: string;
 };
 
+/** Sites on Vercel's own domain may not open in some regions (Iran) without a VPN; their cards say so. */
+export const needsVpn = (project: Project): boolean =>
+  new URL(project.url).hostname.endsWith(".vercel.app");
+
 /* Client wordmarks are the same in both languages. */
 export const brands: Brand[] = [
   { name: "KAVIR", style: "latin-bold" },
@@ -110,6 +114,7 @@ const fa = {
     projectInMind: "برای پروژه‌ی بعدی‌تان برنامه‌ای دارید؟",
     viewMore: "مشاهده‌ی بیشتر",
     newTab: "در زبانه‌ی تازه باز می‌شود",
+    vpn: "به‌دلیل محدودیت‌های منطقه‌ای، ممکن است این سایت فقط با VPN باز شود.",
     progress: "پیشرفت صفحه",
     goTo: "رفتن به",
     backToTop: "بازگشت به بالای صفحه",
@@ -389,6 +394,7 @@ const en: Content = {
     projectInMind: "Have a project in mind?",
     viewMore: "View more",
     newTab: "opens in a new tab",
+    vpn: "This website may only be accessible with a VPN due to regional restrictions.",
     progress: "Page progress",
     goTo: "Go to",
     backToTop: "Back to top",

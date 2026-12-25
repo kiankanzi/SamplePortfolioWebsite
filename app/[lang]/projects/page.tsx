@@ -41,7 +41,7 @@ export default async function ProjectsPage() {
             {list.map((p, i) => (
               <li key={p.slug} id={p.slug} className="scroll-mt-28">
                 <Fluid depth={i % 2 ? 1 : 0.7}>
-                  <ProjectCard project={p} newTab={t.ui.newTab} rtl={t.dir === "rtl"} level={2} eager />
+                  <ProjectCard project={p} newTab={t.ui.newTab} vpn={t.ui.vpn} rtl={t.dir === "rtl"} level={2} eager />
                 </Fluid>
               </li>
             ))}
