@@ -183,6 +183,16 @@ const fa = {
         url: "https://travify-rouge.vercel.app",
       },
       {
+        slug: "Fitora",
+        title: "فیتورا | باشگاه آنلاین",
+        summary:
+          " پلتفرم باشگاه آنلاین با برنامه‌های تمرینی و غذایی، ثبت پیشرفت و داشبورد مدیریت برای مربیان.",
+        category: "باشگاه آنلاین",
+        year: "1403",
+        stack: "Next.js · React",
+        url: "https://amir-gym.vercel.app/",
+      },
+      {
         slug: "echappement",
         title: "گالری ساعت Échappement ",
         summary:
@@ -191,6 +201,36 @@ const fa = {
         year: "1405",
         stack: "Next.js · Three.js · PostgreSQL",
         url: "https://echappement.vercel.app",
+      },
+      {
+        slug: "Sini",
+        title: "سینی | پلتفرم تهیه غذای آنلاین",
+        summary:
+          "پلتفرم سفارش آنلاین غذا با فهرست رستوران‌ها، جست‌وجو بر اساس نوع غذا و ثبت سفارش.",
+        category: "سینی | پلتفرم تهیه غذای آنلاین",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://sini-app.vercel.app/",
+      },
+      {
+        slug: "honey",
+        title: "دسترنج | فروشگاه عسل",
+        summary:
+          "فروشگاه نمایشی عسل خام با 12 محصول، راهنمای انتخاب عسل با سه پرسش و دستورهای آشپزی.",
+        category: "فروشگاه اینترنتی",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://honey-v58l.vercel.app/",
+      },
+      {
+        slug: "tehran-vet-clinic",
+        title: "کلینیک دامپزشکی طهران",
+        summary:
+          "وب‌سایت کلینیک دامپزشکی با درخواست نوبت آنلاین، معرفی خدمات و پزشکان و راهنمای مراقبت از حیوان خانگی.",
+        category: "دامپزشکی",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://tehran-vet-clinic.vercel.app/",
       },
     ] as Project[],
   },
@@ -402,16 +442,6 @@ const en: Content = {
 
     projects: [
       {
-        slug: "echappement",
-        title: "Échappement",
-        summary:
-          "A demonstration boutique for fine mechanical watches: 96 references from 12 maisons, with an interactive 3D anatomy of the watch.",
-        category: "E-commerce",
-        year: "2026",
-        stack: "Next.js · Three.js · PostgreSQL",
-        url: "https://echappement.vercel.app",
-      },
-      {
         slug: "atiehprint",
         title: "Atieh Print",
         summary:
@@ -422,6 +452,16 @@ const en: Content = {
         url: "https://atiehprint.com",
       },
       {
+        slug: "Fitora",
+        title: "Fitora | Online Gym",
+        summary:
+          "An online fitness platform offering personalized workout plans, nutrition guidance, and community support.",
+        category: "Health & Fitness",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://amir-gym.vercel.app/",
+      },
+      {
         slug: "travify",
         title: "Travify",
         summary:
@@ -430,6 +470,46 @@ const en: Content = {
         year: "2026",
         stack: "Next.js · React",
         url: "https://travify-rouge.vercel.app",
+      },
+      {
+        slug: "Sini",
+        title: "Sini | Online Food Platform",
+        summary:
+          "An online platform for ordering and delivering food from local restaurants.",
+        category: "Food & Beverage",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://sini-app.vercel.app/",
+      },
+      {
+        slug: "echappement",
+        title: "Échappement",
+        summary:
+          "A demonstration boutique for fine mechanical watches: 96 references from 12 maisons, with an interactive 3D anatomy of the watch.",
+        category: "E-commerce",
+        year: "2026",
+        stack: "Next.js · Three.js · PostgreSQL",
+        url: "https://echappement.vercel.app",
+      },
+      {
+        slug: "honey",
+        title: "Dastranj | Honey Shop",
+        summary:
+          "A demonstration shop for raw honey, with 12 products, a three-question honey finder, and recipes.",
+        category: "E-commerce",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://honey-v58l.vercel.app/en",
+      },
+      {
+        slug: "tehran-vet-clinic",
+        title: "Tehran Vet Clinic",
+        summary:
+          "A veterinary clinic website with online appointment requests, services and doctors, and pet care guides.",
+        category: "Veterinary Care",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://tehran-vet-clinic.vercel.app/",
       },
     ],
   },
