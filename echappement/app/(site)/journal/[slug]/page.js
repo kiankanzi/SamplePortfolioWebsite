@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticle, getArticles } from "@/services/catalog";
+import { Words } from "@/components/motion/words";
+import { articleCover } from "@/lib/article-cover";
 import { formatDate } from "@/lib/format";
+import { WarmLink } from "@/components/ui/warm-link";
 
 export async function generateStaticParams() {
   return (await getArticles()).map((a) => ({ slug: a.slug }));
@@ -12,7 +15,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const article = await getArticle((await params).slug);
   if (!article) return { title: "Article not found" };
-  return { title: article.title, description: article.excerpt, openGraph: { images: [{ url: article.coverImage }] } };
+  return { title: article.title, description: article.excerpt, openGraph: { images: [{ url: articleCover(article).src }] } };
 }
 
 // Article bodies are plain text: paragraphs separated by blank lines, "## " for subheadings.
@@ -28,6 +31,7 @@ async function Article({ params }) {
   const { slug } = await params;
   const [article, all] = await Promise.all([getArticle(slug), getArticles()]);
   if (!article) notFound();
+  const cover = articleCover(article);
   const next = all[(all.findIndex((a) => a.slug === slug) + 1) % all.length];
   return (
     <article>
@@ -37,10 +41,12 @@ async function Article({ params }) {
             Journal
           </Link>
         </nav>
-        <p className="eyebrow mt-10 text-brass">
+        <p className="eyebrow mt-10 text-stone">
           {article.category} · {article.readingMinutes} min read
         </p>
-        <h1 className="display display-lg mt-5 max-w-5xl text-balance">{article.title}</h1>
+        <h1 className="display display-lg mt-5 max-w-5xl text-balance">
+          <Words text={article.title} />
+        </h1>
         <p className="lede mt-6 max-w-2xl">{article.excerpt}</p>
         <p className="mt-8 text-xs text-stone">
           By {article.author} · {formatDate(article.publishedAt)}
@@ -48,7 +54,7 @@ async function Article({ params }) {
       </header>
       <div className="shell">
         <div className="tile relative aspect-[16/10] lg:aspect-[2/1]">
-          <Image src={article.coverImage} alt="" fill priority sizes="100vw" className="object-contain" />
+          <Image src={cover.src} alt="" fill priority sizes="100vw" className={cover.fit} />
         </div>
       </div>
       <div className="shell py-20">
@@ -58,13 +64,13 @@ async function Article({ params }) {
       </div>
       {next && next.slug !== slug && (
         <aside className="border-t border-line">
-          <Link href={`/journal/${next.slug}`} className="shell group flex flex-wrap items-end justify-between gap-6 py-16">
+          <WarmLink href={`/journal/${next.slug}`} className="shell group flex flex-wrap items-end justify-between gap-6 py-16">
             <div>
               <p className="eyebrow text-stone">Next in the journal</p>
               <p className="display display-sm mt-4 max-w-2xl transition-colors group-hover:text-brass">{next.title}</p>
             </div>
             <span className="eyebrow text-ink-soft">Read <span className="inline-block transition-transform duration-300 ease-lux group-hover:translate-x-1" aria-hidden>→</span></span>
-          </Link>
+          </WarmLink>
         </aside>
       )}
     </article>
@@ -73,7 +79,7 @@ async function Article({ params }) {
 
 export default function ArticlePage({ params }) {
   return (
-    <Suspense fallback={<div className="min-h-screen" />}>
+    <Suspense fallback={<div className="min-h-[110svh]" />}>
       <Article params={params} />
     </Suspense>
   );

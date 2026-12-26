@@ -1,7 +1,6 @@
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEntrance } from "@/components/layout/page-entrance";
-import { SmoothScroll } from "@/components/layout/smooth-scroll";
 import { Toast } from "@/components/ui/toast";
 import { ShopProvider } from "@/features/shop/shop-provider";
 import { CompareTray } from "@/features/compare/compare-tray";
@@ -34,7 +33,6 @@ export default async function SiteLayout({ children }) {
         <CompareTray />
       </Suspense>
       <Suspense fallback={null}>
-        <SmoothScroll />
         <PageEntrance />
       </Suspense>
       </div>

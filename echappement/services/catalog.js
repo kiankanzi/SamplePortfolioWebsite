@@ -234,6 +234,31 @@ export async function findProducts(query) {
   return { items, total, page, pages: Math.max(1, Math.ceil(total / pageSize)), pageSize };
 }
 
+// How every watch looks, for matching a visitor's own design to the catalogue.
+export async function getLooks() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+  const rows = await db.product.findMany({
+    where: { ...PUBLISHED, availability: { not: "SOLD_OUT" } },
+    select: { slug: true, name: true, mainImage: true, priceCents: true, currency: true, caseDiameterMm: true, appearance: true, brand: { select: { name: true } } },
+  });
+  return rows.map(({ caseDiameterMm, appearance, brand, ...p }) => ({ ...p, brand: brand.name, sizeMm: caseDiameterMm, appearance: normalizeAppearance(appearance) }));
+}
+
+// Watches whose list of functions contains any of the given ones, the most sought first.
+export async function getProductsWithFunctions(functions, limit = 4) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+  return db.product.findMany({
+    where: { ...PUBLISHED, functions: { hasSome: functions } },
+    orderBy: [{ featured: "desc" }, { soldCount: "desc" }, { name: "asc" }],
+    take: limit,
+    select: CARD_SELECT,
+  });
+}
+
 export async function getProductsBySlugs(slugs) {
   "use cache";
   cacheLife("hours");
@@ -282,25 +307,4 @@ export async function getStats() {
   cacheTag(TAGS.products, TAGS.brands);
   const [products, brands] = await Promise.all([db.product.count({ where: PUBLISHED }), db.brand.count()]);
   return { products, brands };
-}
-
-// Three watches built for the same job, for the homepage comparison: the best-selling
-// references of the largest collection, so it follows the catalogue as it changes.
-export async function getComparisonSet(limit = 3) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(TAGS.products, TAGS.categories);
-  const categories = await db.category.findMany({
-    select: { id: true, name: true, slug: true, _count: { select: { products: { where: PUBLISHED } } } },
-  });
-  const category = categories.sort((a, b) => b._count.products - a._count.products)[0];
-  if (!category) return null;
-  const products = await db.product.findMany({
-    where: { ...PUBLISHED, categories: { some: { id: category.id } } },
-    orderBy: [{ soldCount: "desc" }, { name: "asc" }],
-    distinct: ["brandId"],
-    take: limit,
-    include: { brand: { select: { name: true, slug: true } } },
-  });
-  return { category: { name: category.name, slug: category.slug }, products };
 }

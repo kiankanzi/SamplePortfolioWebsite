@@ -13,7 +13,8 @@ an advisor arranges payment by hand.
 
 - Next.js 16 App Router (JavaScript), React 19, Cache Components, `output: "standalone"`
 - Tailwind CSS 4
-- Three.js with React Three Fiber and Drei; Lenis
+- Three.js with React Three Fiber and Drei, and GSAP for taking the watch apart. Both are
+  downloaded only when a visitor opens a 3D view
 - PostgreSQL with Prisma 7 (`@prisma/adapter-pg`)
 - Zod validation, Lucide icons, Sharp for image optimisation
 - Authentication built in: scrypt password hashes, database sessions in an HttpOnly cookie,
@@ -169,11 +170,81 @@ from `/draco`) can replace the procedural watch. A single mesh can't be taken ap
 model only drives the exploded view once at least three of its named nodes are mapped to
 components in **Atelier → 3D models**. Unmapped models are shown whole.
 
-Live 3D is kept to the places where turning the watch is the point: the 3D atelier, the
-anatomy page (after the first tap on "Open in 3D") and the 3D view of a product. Everything
-else, the homepage included, uses studio stills and never downloads Three.js. The canvas draws
-on demand: at full rate while something moves, a few frames a second at rest, not at all off
-screen. Phones get a lighter build of the watch, and the resolution drops if frames are slow.
+### Where 3D runs, and where it doesn't
+
+Live 3D is for turning, opening or building a watch. Everywhere else the site shows studio
+renders of the same models. A new section should follow the same rule.
+
+| Page | 3D starts |
+| --- | --- |
+| 3D Atelier, Design your own | when the page opens: the model is the page |
+| Product, Anatomy, home ("Inside the watch"), tourbillon | when the visitor presses the button |
+| Everything else | never |
+
+- `hasWebGL()` (`hooks/use-webgl.js`) starts the graphics driver, so call it when the button is
+  pressed, not when the page loads.
+- `Pace` in `features/watch3d/watch-stage.js` decides when to draw: at full rate while something
+  moves, 16 to 30 times a second at rest, not at all out of view. If frames are late it lowers
+  the resolution.
+- A vertical swipe on a 3D view scrolls the page; a sideways one turns the watch.
+
+### Motion
+
+- `styles/motion.css` holds what every page shares: titles rise once, pages crossfade. Transform
+  and opacity only, no loops. Visitors who ask for reduced motion get the finished state.
+- The homepage also uses [Motion](https://motion.dev). `components/motion/scroll.js` has the
+  scroll-linked pieces (`Drift` for the slow pictures, `Widen` for the dark bands that open,
+  `Rise` for things that settle in); they run on the browser's own scroll timeline, so scrolling
+  never waits for them. `components/motion/swap.js` exchanges one picture for another. All of it
+  uses Motion's small core (`motion`, `motion/mini`, `motion/react-mini`): the `<motion.div>`
+  components bring 25 KB more, and nothing here needs them. No other page loads any of it.
+- `components/react-bits/tilted-card.js` is adapted from [React Bits](https://reactbits.dev) and
+  used once, on the leading watch. Its licence is in that folder: keep the file with the code.
+- Links to watches, maisons, collections and articles use `components/ui/warm-link.js`, which
+  fetches the page on hover, focus or touch so the transition runs in one piece.
+- Scrolling is the browser's own. Links within a page glide with CSS `scroll-behavior`.
+
+### Keeping pages light
+
+- Next preloads every link that is on the page, hidden ones included. Menus, drawers and trays
+  are therefore mounted when someone first reaches for them (`header-client.js`,
+  `mobile-menu.js`, `catalog-filters.js`), not kept in the page closed.
+- `inert` on a large part of the page restyles all of it. Inside a tap, prefer `aria-hidden`
+  plus a focus guard, as in `mobile-menu.js`.
+- Pass client components the fields they use, not whole records.
+- Hover pictures are `display: none` on touch screens, so phones never download them.
+
+### Complications and the design tool
+
+- `/complications`: the instruments are in `features/complications`; the calendar and moon
+  arithmetic is in `lib/horology.js` (`node scripts/test-horology.mjs`).
+- `/design`: options, link format and matching are in `features/design/design.js`
+  (`node scripts/test-design.mjs`). Shared links store positions in the option lists, so add new
+  options at the **end** of a list. Designs are saved in the visitor's browser, and "Send to an
+  advisor" arrives in **Atelier → Messages**.
+
+### Service pages
+
+`/care`, `/shipping`, `/faq`, `/privacy` and `/terms` describe this demonstration. Have the last
+two reviewed by a lawyer before trading for real, and update the privacy page whenever the code
+starts to store something new.
+
+### The homepage
+
+`app/(site)/page.js` reads the catalogue and passes each section only what it shows. The nine
+sections are in `features/home`; the header and footer are in `components/layout`.
+
+- Dark sections carry the class `dark-band`, which gives the design tokens their charcoal values.
+  Buttons, links and rules inside follow by themselves (`styles/globals.css`).
+- The photographs are listed in `features/home/photos.js`. Each shows a watch from the catalogue
+  and is tied to it by slug: a watch that is unpublished drops out of its section.
+- The watch in "Inside the watch" is the one chosen in **Atelier → Settings**; best sellers,
+  counts, prices, maisons and articles all come from the database.
+
+### Photographs
+
+The homepage photographs and the journal covers (`public/editorial/home`) are our own 3D watches,
+lit and shot in Blender. `scripts/photography/README.md` has the steps.
 
 ### Product images
 
@@ -184,9 +255,21 @@ procedural models. To re-render them, start the dev server and run:
 node scripts/render-products.mjs --base=http://localhost:3000            # all four views for every watch
 node scripts/render-products.mjs --only=rolex-submariner-date-126610ln --force
 node scripts/render-products.mjs --angles=none --editorial               # journal covers and posters only
+node scripts/render-products.mjs --angles=none --designs                 # starting points of the design tool
+node scripts/render-tourbillon.mjs --base=http://localhost:3000          # the still on the Complications page
+node scripts/render-plates.mjs --base=http://localhost:3000 --only=maisons --force   # close-ups behind page titles
 ```
 
-In production, `/studio` returns 404 unless `RENDER_STUDIO=1`.
+The close-ups are described in `features/watch3d/plates.js`. A maison or collection without one
+gets a plain opening, so nothing breaks when you add one in the admin.
+
+The studio is lit for a page of paper and linen (`features/watch3d/studio-lights.js`): a pale
+room, because steel only looks like steel when it mirrors something bright, with dark cards that
+draw the edges. The live 3D scenes use the same light, so change it and re-render together. All
+pages of one browser share a graphics process: to go faster, run the script twice with
+different `--only` lists instead of raising `--concurrency`.
+
+In production, `/studio` returns 404 unless `RENDER_STUDIO=1` is set for both the build and the server.
 
 ### Shop
 

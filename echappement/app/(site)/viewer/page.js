@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getFeaturedProducts, getProduct, getProductIndex } from "@/services/catalog";
+import { PageIntro } from "@/components/layout/page-intro";
 import { dialCaption, formatPrice } from "@/lib/format";
 import { AnatomyViewer } from "@/features/watch3d/anatomy-viewer";
 import { WatchPicker } from "@/features/watch3d/watch-picker";
@@ -32,6 +33,7 @@ async function Atelier({ searchParams }) {
       <div className="border-y border-line">
         <AnatomyViewer
           key={product.slug}
+          autoStart
           appearance={product.appearance}
           sizeMm={product.caseDiameterMm}
           caption={dialCaption(product)}
@@ -48,14 +50,11 @@ async function Atelier({ searchParams }) {
 export default function ViewerPage({ searchParams }) {
   return (
     <>
-      <header className="shell pb-10 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)]">
-        <p className="eyebrow text-stone">3D atelier</p>
-        <h1 className="display display-lg mt-5 max-w-4xl text-balance">Open any watch on the bench</h1>
-        <p className="lede mt-6 max-w-2xl">
-          Every reference in the boutique is built as eleven separate components. Turn it, zoom in, open it front to back and
-          read what each part does. The models are interpretations for study, not replicas of the maisons&rsquo; calibres.
-        </p>
-      </header>
+      <PageIntro
+        eyebrow="3D atelier"
+        title="Open any watch on the bench"
+        lede="Every reference in the boutique is built as eleven separate components. Turn it, zoom in, open it front to back and read what each part does. The models are interpretations for study, not replicas of the maisons’ calibres."
+      />
       <Suspense fallback={<div className="skeleton aspect-[4/3] border-y border-line" aria-hidden />}>
         <Atelier searchParams={searchParams} />
       </Suspense>

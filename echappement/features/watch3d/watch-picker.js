@@ -18,7 +18,7 @@ export function WatchPicker({ products, current }) {
       <select
         value={current}
         onChange={(e) => start(() => router.replace(`${pathname}?watch=${e.target.value}`, { scroll: false }))}
-        className={`input truncate font-display text-lg sm:w-auto sm:max-w-md ${pending ? "opacity-50" : ""}`}
+        className={`input truncate sm:w-auto sm:max-w-md ${pending ? "opacity-50" : ""}`}
       >
         {Object.entries(groups).map(([brand, list]) => (
           <optgroup key={brand} label={brand} className="bg-paper">

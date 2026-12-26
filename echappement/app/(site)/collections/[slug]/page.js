@@ -21,6 +21,8 @@ async function Collection({ params, searchParams }) {
   return (
     <>
       <PageIntro
+        plate={`collection-${slug}`}
+        short
         eyebrow="Collection"
         title={category.name}
         lede={category.description}
@@ -35,7 +37,7 @@ async function Collection({ params, searchParams }) {
 
 export default function CollectionPage({ params, searchParams }) {
   return (
-    <Suspense fallback={<div className="shell min-h-[80vh] pt-[calc(var(--header-h)+5rem)]" />}>
+    <Suspense fallback={<div className="shell min-h-[110svh] pt-[calc(var(--header-h)+5rem)]" />}>
       <Collection params={params} searchParams={searchParams} />
     </Suspense>
   );

@@ -16,6 +16,7 @@ import {
 import { ProductGallery } from "@/components/product/product-gallery";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { ProductCard } from "@/components/product/product-card";
+import { WarmLink } from "@/components/ui/warm-link";
 
 export async function generateStaticParams() {
   return (await getAllProductSlugs()).map((slug) => ({ slug }));
@@ -58,6 +59,7 @@ async function Product({ params }) {
       <div className="shell grid gap-10 pb-20 pt-[calc(var(--header-h)+1.5rem)] lg:grid-cols-12 lg:gap-16 lg:pt-[calc(var(--header-h)+2.5rem)]">
         <div className="lg:col-span-7">
           <ProductGallery
+            slug={product.slug}
             images={images}
             name={product.name}
             appearance={product.appearance}
@@ -72,9 +74,9 @@ async function Product({ params }) {
               Watches
             </Link>
             <span aria-hidden> / </span>
-            <Link href={`/brands/${product.brand.slug}`} className="link hover:text-ink">
+            <WarmLink href={`/brands/${product.brand.slug}`} className="link hover:text-ink">
               {product.brand.name}
-            </Link>
+            </WarmLink>
           </nav>
           <p className="eyebrow mt-10 text-stone">{product.brand.name}</p>
           <h1 className="display display-md mt-4 text-balance">{product.name}</h1>
@@ -146,9 +148,9 @@ async function Product({ params }) {
             <p className="mt-8 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone">
               In
               {product.categories.map((c) => (
-                <Link key={c.slug} href={`/collections/${c.slug}`} className="link-static link text-ink-soft hover:text-ink">
+                <WarmLink key={c.slug} href={`/collections/${c.slug}`} className="link-static link text-ink-soft hover:text-ink">
                   {c.name}
-                </Link>
+                </WarmLink>
               ))}
             </p>
           )}
@@ -199,7 +201,7 @@ export default function ProductPage({ params }) {
 function ProductSkeleton() {
   return (
     <div className="shell grid gap-10 pb-20 pt-[calc(var(--header-h)+2rem)] lg:grid-cols-12 lg:gap-16" aria-hidden>
-      <div className="skeleton rounded-tile aspect-[4/5] sm:aspect-square lg:col-span-7 lg:aspect-[5/6]" />
+      <div className="tile aspect-[4/5] sm:aspect-square lg:col-span-7 lg:aspect-[5/6]" />
       <div className="lg:col-span-5">
         <div className="skeleton h-3 w-40" />
         <div className="skeleton mt-10 h-4 w-24" />

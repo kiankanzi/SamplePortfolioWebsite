@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { SantaHat } from "@/components/festive-decor";
 import { useHref, useT } from "@/components/i18n";
 import { MARK_R, MARK_RIBBON, MARK_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX } from "@/lib/brand";
 
@@ -41,7 +42,10 @@ export function Logo({ header = false }: { header?: boolean }) {
       className="group logo inline-flex items-center gap-[0.8rem] text-ink"
       aria-label={`${t.site.name}${t.locale === "fa" ? "، " : ", "}${t.ui.home}`}
     >
-      <LogoMark headerLogo={header} className="h-[1.6rem] w-auto" />
+      <span className="relative">
+        <LogoMark headerLogo={header} className="h-[1.6rem] w-auto" />
+        {header ? <SantaHat className="festive-hat" /> : null}
+      </span>
       <Wordmark
         className={`h-[0.95rem] w-auto ${header ? "enter" : ""}`}
         style={header ? ({ "--i": 1 } as CSSProperties) : undefined}

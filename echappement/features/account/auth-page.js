@@ -17,7 +17,7 @@ export function AuthPage({ mode, title, lede }) {
         </div>
       </div>
       <div className="stage stage-fade relative hidden lg:block">
-        <Image src="/editorial/anatomy-exploded.webp" alt="" fill sizes="50vw" className="object-contain object-bottom px-12 pt-24" />
+        <Image src="/editorial/anatomy-exploded.webp" alt="" fill sizes="50vw" className="object-contain p-8" />
       </div>
     </section>
   );

@@ -27,6 +27,10 @@ export type Project = {
   url: string;
 };
 
+/** Sites on Vercel's own domain may not open in some regions (Iran) without a VPN; their cards say so. */
+export const needsVpn = (project: Project): boolean =>
+  new URL(project.url).hostname.endsWith(".vercel.app");
+
 /* Client wordmarks are the same in both languages. */
 export const brands: Brand[] = [
   { name: "KAVIR", style: "latin-bold" },
@@ -110,6 +114,7 @@ const fa = {
     projectInMind: "برای پروژه‌ی بعدی‌تان برنامه‌ای دارید؟",
     viewMore: "مشاهده‌ی بیشتر",
     newTab: "در زبانه‌ی تازه باز می‌شود",
+    vpn: "به‌دلیل محدودیت‌های منطقه‌ای، ممکن است این سایت فقط با VPN باز شود.",
     progress: "پیشرفت صفحه",
     goTo: "رفتن به",
     backToTop: "بازگشت به بالای صفحه",
@@ -121,6 +126,7 @@ const fa = {
     darkMode: "حالت تیره",
     settings: "تنظیمات نمایش",
     available: "برای پروژه‌های جدید آماده‌ایم",
+    tech: "فناوری‌ها و ابزارهای ما",
   },
 
   hero: {
@@ -172,16 +178,7 @@ const fa = {
         stack: "Next.js · React",
         url: "https://atiehprint.com",
       },
-      {
-        slug: "travify",
-        title: " آژانس گردشگری Travify",
-        summary:
-          "وب‌سایت گردشگری با 30 مقصد، اقامتگاه‌ها و جست‌وجوی سفر بر اساس مقصد و تاریخ.",
-        category: "گردشگری",
-        year: "1402",
-        stack: "Next.js · React",
-        url: "https://travify-rouge.vercel.app",
-      },
+
       {
         slug: "Fitora",
         title: "فیتورا | باشگاه آنلاین",
@@ -193,8 +190,8 @@ const fa = {
         url: "https://amir-gym.vercel.app/",
       },
       {
-        slug: "echappement",
-        title: "گالری ساعت Échappement ",
+        slug: "karen-gallery",
+        title: "گالری ساعت کارن ",
         summary:
           "فروشگاه نمایشی ساعت‌های مکانیکی با 96 ساعت از 12 برند و نمای سه‌بعدی تعاملی از اجزای ساعت.",
         category: "فروشگاه اینترنتی",
@@ -211,6 +208,46 @@ const fa = {
         year: "1405",
         stack: "Next.js · React",
         url: "https://sini-app.vercel.app/",
+      },
+      {
+        slug: "honey",
+        title: "دسترنج | فروشگاه عسل",
+        summary:
+          "فروشگاه نمایشی عسل خام با 12 محصول، راهنمای انتخاب عسل با سه پرسش و دستورهای آشپزی.",
+        category: "فروشگاه اینترنتی",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://honey-v58l.vercel.app/",
+      },
+      {
+        slug: "travify",
+        title: " آژانس گردشگری Travify",
+        summary:
+          "وب‌سایت گردشگری با 30 مقصد، اقامتگاه‌ها و جست‌وجوی سفر بر اساس مقصد و تاریخ.",
+        category: "گردشگری",
+        year: "1402",
+        stack: "Next.js · React",
+        url: "https://travify-rouge.vercel.app",
+      },
+      {
+        slug: "tehran-vet-clinic",
+        title: "کلینیک دامپزشکی طهران",
+        summary:
+          "وب‌سایت کلینیک دامپزشکی با درخواست نوبت آنلاین، معرفی خدمات و پزشکان و راهنمای مراقبت از حیوان خانگی.",
+        category: "دامپزشکی",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://tehran-vet-clinic.vercel.app/",
+      },
+      {
+        slug: "voltera",
+        title: "ولترا | شارژ خودروی برقی",
+        summary:
+          "وب‌سایت شبکه‌ی شارژ خودروی برقی با نقشه‌ی ایستگاه‌ها، معرفی خدمات و طرح‌های شارژ.",
+        category: "خودروی برقی",
+        year: "1405",
+        stack: "Next.js · React",
+        url: "https://voltera-sage.vercel.app/",
       },
     ] as Project[],
   },
@@ -369,6 +406,7 @@ const en: Content = {
     projectInMind: "Have a project in mind?",
     viewMore: "View more",
     newTab: "opens in a new tab",
+    vpn: "This website may only be accessible with a VPN due to regional restrictions.",
     progress: "Page progress",
     goTo: "Go to",
     backToTop: "Back to top",
@@ -380,6 +418,7 @@ const en: Content = {
     darkMode: "Dark mode",
     settings: "Display settings",
     available: "Open for new projects",
+    tech: "Technologies and tools we use",
   },
 
   hero: {
@@ -462,14 +501,44 @@ const en: Content = {
         url: "https://sini-app.vercel.app/",
       },
       {
-        slug: "echappement",
-        title: "Échappement",
+        slug: "karen-gallery",
+        title: "Karen Gallery | Watch Boutique",
         summary:
           "A demonstration boutique for fine mechanical watches: 96 references from 12 maisons, with an interactive 3D anatomy of the watch.",
         category: "E-commerce",
         year: "2026",
         stack: "Next.js · Three.js · PostgreSQL",
         url: "https://echappement.vercel.app",
+      },
+      {
+        slug: "honey",
+        title: "Dastranj | Honey Shop",
+        summary:
+          "A demonstration shop for raw honey, with 12 products, a three-question honey finder, and recipes.",
+        category: "E-commerce",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://honey-v58l.vercel.app/en",
+      },
+      {
+        slug: "tehran-vet-clinic",
+        title: "Tehran Vet Clinic",
+        summary:
+          "A veterinary clinic website with online appointment requests, services and doctors, and pet care guides.",
+        category: "Veterinary Care",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://tehran-vet-clinic.vercel.app/",
+      },
+      {
+        slug: "voltera",
+        title: "Voltera | EV Charging",
+        summary:
+          "The website of an electric car charging network, with a station map, services, and charging plans.",
+        category: "Electric Vehicles",
+        year: "2026",
+        stack: "Next.js · React",
+        url: "https://voltera-sage.vercel.app/en",
       },
     ],
   },

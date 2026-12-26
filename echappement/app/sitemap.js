@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { TAGS, getAllProductSlugs, getArticles, getBrands, getCategories } from "@/services/catalog";
 
 const site = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-const STATIC = ["/", "/watches", "/brands", "/anatomy", "/viewer", "/compare", "/journal", "/about", "/contact"];
+const STATIC = ["/", "/watches", "/brands", "/complications", "/design", "/anatomy", "/viewer", "/compare", "/journal", "/about", "/contact", "/care", "/shipping", "/faq", "/privacy", "/terms"];
 
 // Regenerated with the catalogue: a published watch, maison, collection or article appears here.
 export default async function sitemap() {

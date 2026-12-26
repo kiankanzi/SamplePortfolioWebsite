@@ -17,9 +17,9 @@ export function createMaterials(appearance, { quality = "high" } = {}) {
     color: metal.color,
     metalness: metal.metalness,
     roughness: Math.max(0.06, metal.roughness - 0.1),
-    clearcoat: isCeramic || isCarbon ? 1 : 0.15,
+    clearcoat: isCeramic || isCarbon ? 0.5 : 0.15,
     clearcoatRoughness: 0.08,
-    envMapIntensity: 1.25,
+    specularIntensity: isCeramic || isCarbon ? 0.6 : 1,
     map: carbonMap,
   });
   const brushed = polished.clone();
@@ -64,7 +64,7 @@ export function createMaterials(appearance, { quality = "high" } = {}) {
           ior: 1.77,
           transparent: true,
           opacity: 1,
-          specularIntensity: 0.45,
+          specularIntensity: 0.12, // sapphire is coated against reflections
           envMapIntensity: 0.55,
           depthWrite: false,
         })

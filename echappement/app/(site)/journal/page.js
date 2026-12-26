@@ -1,7 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { getArticles } from "@/services/catalog";
+import { PageIntro } from "@/components/layout/page-intro";
+import { articleCover } from "@/lib/article-cover";
 import { formatDate } from "@/lib/format";
+import { WarmLink } from "@/components/ui/warm-link";
 
 export const metadata = {
   title: "Journal",
@@ -12,15 +14,12 @@ export default async function JournalPage() {
   const [lead, ...rest] = await getArticles();
   return (
     <>
-      <header className="shell pb-14 pt-[calc(var(--header-h)+3.5rem)] sm:pt-[calc(var(--header-h)+5rem)]">
-        <p className="eyebrow text-stone">Journal</p>
-        <h1 className="display display-xl mt-5">Notes from the bench</h1>
-      </header>
+      <PageIntro plate="journal" short eyebrow="Journal" title="Notes from the bench" lede="How movements work, what materials do, and how to read a dial before you buy." crumbs={[{ label: "Home", href: "/" }, { label: "Journal" }]} />
       {lead && (
-        <section className="shell">
-          <Link href={`/journal/${lead.slug}`} className="group grid gap-10 lg:grid-cols-12 lg:items-end">
+        <section className="shell pt-14 lg:pt-20">
+          <WarmLink href={`/journal/${lead.slug}`} className="group grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="relative aspect-[16/10] tile lg:col-span-7">
-              <Image src={lead.coverImage} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="zoom object-contain" />
+              <Image src={articleCover(lead).src} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className={`zoom ${articleCover(lead).fit}`} />
             </div>
             <div className="lg:col-span-5">
               <p className="eyebrow text-stone">
@@ -32,23 +31,23 @@ export default async function JournalPage() {
                 {lead.author} · {formatDate(lead.publishedAt)}
               </p>
             </div>
-          </Link>
+          </WarmLink>
         </section>
       )}
       <section className="shell py-24">
         <ul className="grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((a) => (
             <li key={a.id}>
-              <Link href={`/journal/${a.slug}`} className="group block">
+              <WarmLink href={`/journal/${a.slug}`} className="group block">
                 <div className="relative aspect-[16/10] tile">
-                  <Image src={a.coverImage} alt="" fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 100vw" className="zoom object-contain" />
+                  <Image src={articleCover(a).src} alt="" fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 100vw" className={`zoom ${articleCover(a).fit}`} />
                 </div>
                 <p className="eyebrow mt-6 text-stone">
                   {a.category} · {a.readingMinutes} min read
                 </p>
                 <h2 className="mt-3 font-display text-2xl leading-tight transition-colors group-hover:text-brass">{a.title}</h2>
                 <p className="mt-3 text-sm text-ink-soft">{a.excerpt}</p>
-              </Link>
+              </WarmLink>
             </li>
           ))}
         </ul>

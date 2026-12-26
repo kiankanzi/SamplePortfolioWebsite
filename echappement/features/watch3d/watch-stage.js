@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { Suspense, forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
+import { StudioLights } from "./studio-lights";
 import { ProceduralWatch } from "./procedural-watch";
 import { GltfWatch } from "./gltf-watch";
 import { CAMERA_PRESETS } from "./camera-presets";
@@ -13,92 +14,16 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
   The canvas, studio lighting and camera for every 3D watch on the site.
   mode
     "viewer"  orbit, zoom and pan-free inspection with camera presets and part focus
-    "product" orbit and zoom, gentle auto-rotation until the visitor takes over
+    "product" orbit and zoom around a watch that keeps time
     "studio"  fixed camera, used to render the catalogue images
+
+  A phone should not get warm because a watch is on screen. The scene is drawn at full rate only
+  while something moves (a drag, a camera move, parts opening) and just often enough for the
+  seconds hand the rest of the time. It stops when it is scrolled out of view, and if a device
+  still cannot keep up it is drawn at a lower resolution. See Pace.
 */
 
 export { CAMERA_PRESETS };
-
-function StudioLights({ intensity = 1, resolution = 512 }) {
-  return (
-    <>
-      {/* A dark room with strip softboxes: black dials stay black, metal gets long clean highlights. */}
-      <Environment resolution={resolution} frames={1} environmentIntensity={intensity}>
-        <color attach="background" args={["#060607"]} />
-        <Lightformer form="rect" intensity={1.4} position={[0, 7, -1]} rotation-x={Math.PI / 2} scale={[9, 3, 1]} />
-        <Lightformer form="rect" intensity={2.2} position={[-6.5, 1.5, 2.5]} rotation-y={Math.PI / 2.4} scale={[1.6, 11, 1]} color="#fff4e6" />
-        <Lightformer form="rect" intensity={1.5} position={[6.5, -0.5, 1.5]} rotation-y={-Math.PI / 2.4} scale={[1.2, 10, 1]} color="#eef2f8" />
-        <Lightformer form="rect" intensity={0.9} position={[0, 2.5, -8]} scale={[10, 2, 1]} color="#d9c39a" />
-        <Lightformer form="rect" intensity={0.35} position={[0, -7, 1]} rotation-x={-Math.PI / 2} scale={[10, 2, 1]} />
-      </Environment>
-      <directionalLight position={[4, 6, 8]} intensity={1.1 * intensity} color="#fff6ea" />
-      <directionalLight position={[-6, -2, 4]} intensity={0.35 * intensity} color="#cfd8ff" />
-      <ambientLight intensity={0.08} />
-    </>
-  );
-}
-
-/*
-  Draws only when there is something to see. While the visitor turns the watch, a part moves or
-  the camera travels, every frame is drawn; at rest the seconds hand steps a few times a second,
-  and an open movement runs a little faster. That leaves the processor free for scrolling, and
-  the battery alone. If full-rate drawing can't keep up, `onSlow` lowers the resolution once.
-*/
-const AWAKE_MS = 1800;
-
-function Pacer({ explode, signal, continuous, onSlow }) {
-  const invalidate = useThree((s) => s.invalidate);
-  const canvas = useThree((s) => s.gl.domElement);
-  const until = useRef(0);
-  const slow = useRef({ frames: 0, time: 0, told: false });
-
-  const wake = useCallback(() => {
-    until.current = performance.now() + AWAKE_MS;
-    invalidate();
-  }, [invalidate]);
-
-  useEffect(wake, [wake, signal, continuous]);
-
-  useEffect(() => {
-    const onMove = (e) => (e.buttons || e.pointerType === "touch") && wake();
-    canvas.addEventListener("pointerdown", wake);
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("wheel", wake, { passive: true });
-    let last = explode?.current ?? 0;
-    let tick = 0;
-    const id = setInterval(() => {
-      const now = explode?.current ?? 0;
-      if (now !== last) {
-        last = now;
-        wake();
-      } else if (now > 0.02 || ++tick % 3 === 0) invalidate();
-    }, 45);
-    return () => {
-      clearInterval(id);
-      canvas.removeEventListener("pointerdown", wake);
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("wheel", wake);
-    };
-  }, [canvas, explode, invalidate, wake]);
-
-  useFrame((_, delta) => {
-    const s = slow.current;
-    if (!continuous && performance.now() > until.current) {
-      s.frames = s.time = 0;
-      return;
-    }
-    invalidate();
-    if (s.told || delta > 0.25) return;
-    s.time += delta;
-    if (++s.frames < 45) return;
-    if (s.time / s.frames > 1 / 40) {
-      s.told = true;
-      onSlow();
-    }
-    s.frames = s.time = 0;
-  });
-  return null;
-}
 
 function CameraRig({ preset, focusKey, watch, enabled }) {
   const goal = useRef(null);
@@ -159,6 +84,65 @@ function StudioCamera({ position }) {
   return null;
 }
 
+const REST_FPS = 16; // two frames for each step of a seconds hand that beats eight times a second
+const MOVEMENT_FPS = 30; // the balance swings faster: used while the watch is open or seen from behind
+const SLOW = 1 / 38; // seconds a frame may take before it counts as slow
+
+// Decides when to draw. Runs one light check per screen refresh and asks for a frame if one is due.
+function Pace({ active, explode, busyUntil, setDpr }) {
+  const get = useThree((s) => s.get);
+  const controls = useThree((s) => s.controls);
+  const tally = useRef({ frames: 0, slow: 0 });
+
+  useEffect(() => {
+    if (!controls) return;
+    const moving = () => {
+      busyUntil.current = Math.max(busyUntil.current, performance.now() + 500);
+    };
+    controls.addEventListener("start", moving);
+    controls.addEventListener("change", moving);
+    return () => {
+      controls.removeEventListener("start", moving);
+      controls.removeEventListener("change", moving);
+    };
+  }, [controls, busyUntil]);
+
+  useEffect(() => {
+    if (!active) return;
+    let id;
+    let last = 0;
+    let open = explode?.current ?? 0;
+    const check = (now) => {
+      id = requestAnimationFrame(check);
+      const amount = explode?.current ?? 0;
+      if (amount !== open) {
+        open = amount;
+        busyUntil.current = Math.max(busyUntil.current, now + 400);
+      }
+      const { camera, invalidate } = get();
+      const rest = amount > 0.02 || camera.position.z < 0 ? MOVEMENT_FPS : REST_FPS;
+      if (now > busyUntil.current && now - last < 1000 / rest) return;
+      last = now;
+      invalidate();
+    };
+    id = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(id);
+  }, [active, explode, busyUntil, get]);
+
+  // Half a second of slow frames while something moves: draw fewer pixels from now on.
+  useFrame((_, delta) => {
+    const t = tally.current;
+    if (performance.now() > busyUntil.current || delta > 0.25) return;
+    t.frames++;
+    if (delta > SLOW) t.slow++;
+    if (t.frames < 24) return;
+    if (t.slow > 14) setDpr((d) => Math.max(1, d - 0.25));
+    t.frames = 0;
+    t.slow = 0;
+  });
+  return null;
+}
+
 // Cancels a camera preset as soon as the visitor drags, so the two never fight.
 function useStopPresetOnDrag(controls, setPreset) {
   useEffect(() => {
@@ -170,7 +154,7 @@ function useStopPresetOnDrag(controls, setPreset) {
   }, [controls, setPreset]);
 }
 
-function Controls({ mode, controls, setPreset, autoRotate, reduced }) {
+function Controls({ mode, controls, setPreset, zoom }) {
   useStopPresetOnDrag(controls, setPreset);
   if (mode === "studio") return null;
   return (
@@ -178,17 +162,19 @@ function Controls({ mode, controls, setPreset, autoRotate, reduced }) {
       ref={controls}
       makeDefault
       enablePan={false}
+      enableZoom={zoom}
       enableDamping
       dampingFactor={0.08}
       rotateSpeed={0.7}
       zoomSpeed={0.7}
       minDistance={mode === "viewer" ? 4.5 : 7}
       maxDistance={mode === "viewer" ? 22 : 17}
-      autoRotate={autoRotate && !reduced}
-      autoRotateSpeed={0.6}
     />
   );
 }
+
+// Touch screens and machines with few cores get simpler glass and fewer pixels.
+const isSmallDevice = () => typeof window !== "undefined" && ((navigator.hardwareConcurrency ?? 8) <= 4 || window.matchMedia("(pointer: coarse)").matches);
 
 export const WatchStage = forwardRef(function WatchStage(
   {
@@ -213,17 +199,29 @@ export const WatchStage = forwardRef(function WatchStage(
     initialRotation,
     cameraPosition,
     quality: qualityOverride,
+    windFrom,
+    glass,
+    dialSize,
+    closed = false,
+    zoom = true,
+    fov = 26,
   },
   ref,
 ) {
   const controls = useRef();
   const watch = useRef();
-  const [dpr, setDpr] = useState(1.5);
+  const [small] = useState(isSmallDevice);
+  const [dpr, setDpr] = useState(small ? 1.5 : 1.75);
   const reduced = useReducedMotion();
-  // Phones and small machines get the lighter build: plain glass, half-size textures, no idle turning.
-  const light = typeof window !== "undefined" && ((navigator.hardwareConcurrency ?? 8) <= 4 || window.matchMedia("(pointer: coarse)").matches);
-  const quality = light ? "low" : "high";
-  const [autoRotate, setAutoRotate] = useState(mode === "product" && !light);
+  const quality = small ? "low" : "high";
+  // Every render of this component means something changed (a part picked, another strap), so
+  // the scene gets two seconds at full rate to settle; the first one also sets the hands.
+  const busyUntil = useRef(0);
+  const started = useRef(false);
+  useEffect(() => {
+    busyUntil.current = performance.now() + (started.current ? 2000 : 5000);
+    started.current = true;
+  });
 
   useImperativeHandle(ref, () => ({
     partWorldPosition: (key) => watch.current?.partWorldPosition(key) ?? null,
@@ -231,8 +229,7 @@ export const WatchStage = forwardRef(function WatchStage(
 
   const studio = mode === "studio";
   const initialCamera = cameraPosition ?? (mode === "viewer" ? CAMERA_PRESETS.three.position : [5.2, 2.4, 11]);
-  const modelProps = { appearance, sizeMm, caption, explode, selected, hovered, onPick, onHover, time, beat, quality: qualityOverride ?? (studio ? "high" : quality) };
-
+  const modelProps = { appearance, sizeMm, caption, explode, selected, hovered, onPick, onHover, time, beat, quality: qualityOverride ?? (studio ? "high" : quality), windFrom: reduced ? undefined : windFrom, glass, dialSize: dialSize ?? 1024, closed };
   const content = model3d?.url ? (
     <GltfWatch ref={watch} model={model3d} explode={explode} selected={selected} hovered={hovered} onPick={onPick} onHover={onHover} />
   ) : (
@@ -241,29 +238,27 @@ export const WatchStage = forwardRef(function WatchStage(
 
   return (
     <Canvas
-      className={className}
-      frameloop={!active ? "never" : studio ? "always" : "demand"}
+      // A finger moving up or down scrolls the page, as everywhere else; sideways turns the watch.
+      className={`!touch-pan-y ${className ?? ""}`}
+      frameloop={studio || active ? "demand" : "never"}
       dpr={studio ? 1 : [1, dpr]}
-      camera={{ position: initialCamera, fov: 26, near: 0.1, far: 100 }}
+      camera={{ position: initialCamera, fov, near: 0.1, far: 100 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: studio }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(0x000000, 0);
-        onReady?.();
+      onCreated={(state) => {
+        state.gl.setClearColor(0x000000, 0);
+        onReady?.(state);
       }}
-      onPointerDown={() => setAutoRotate(false)}
     >
-      {!studio && active && (
-        <Pacer explode={explode} signal={`${selected}|${hovered}|${preset}|${dpr}`} continuous={autoRotate && !reduced} onSlow={() => setDpr(1)} />
-      )}
-      <StudioLights resolution={light && !studio ? 256 : 512} />
+      {!studio && <Pace active={active} explode={explode} busyUntil={busyUntil} setDpr={setDpr} />}
+      <StudioLights />
       <Suspense fallback={null}>
         <group rotation={initialRotation ?? (mode === "product" ? [-0.12, -0.25, 0.08] : [0, 0, 0])}>
           {content}
         </group>
       </Suspense>
-      <Controls mode={mode} controls={controls} setPreset={setPreset} autoRotate={autoRotate} reduced={reduced} />
+      <Controls mode={mode} controls={controls} setPreset={setPreset} zoom={zoom} />
       {studio && <StudioCamera position={cameraPosition} />}
-      {(mode === "viewer" || mode === "product") && <FitFov />}
+      {(mode === "viewer" || mode === "product") && <FitFov base={fov} />}
       <CameraRig preset={preset} focusKey={focusKey} watch={watch} enabled={mode === "viewer" || mode === "product"} />
     </Canvas>
   );

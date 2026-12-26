@@ -183,7 +183,7 @@ export function sweep(frames, profile) {
       const b = i * ringSize;
       for (let j = 0; j < ringSize; j++) {
         const j2 = (j + 1) % ringSize;
-        indices.push(a + j, b + j, b + j2, a + j, b + j2, a + j2);
+        indices.push(a + j, b + j2, b + j, a + j, a + j2, b + j2);
       }
     }
   });
@@ -205,8 +205,8 @@ export function sweep(frames, profile) {
       flip ? indices.push(center, start + j2, start + j) : indices.push(center, start + j, start + j2);
     }
   };
-  cap(0, false);
-  cap((frames.length - 1) * ringSize, true);
+  cap(0, true);
+  cap((frames.length - 1) * ringSize, false);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));

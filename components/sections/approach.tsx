@@ -169,9 +169,25 @@ export function Approach() {
     };
   }, []);
 
+  // No Christmas decorations here (see <Festive>): the snow fades out while this section
+  // holds the middle of the screen, and data-no-festive hides the ones inside it.
+  useEffect(() => {
+    const sec = section.current;
+    if (!sec) return;
+    const root = document.documentElement;
+    const io = new IntersectionObserver(([e]) => root.classList.toggle("festive-off", e.isIntersecting), {
+      rootMargin: "-50% 0px -50% 0px",
+    });
+    io.observe(sec);
+    return () => {
+      io.disconnect();
+      root.classList.remove("festive-off");
+    };
+  }, [fallback]);
+
   if (fallback) {
     return (
-      <section data-world="stars" data-world-dim="0.6" data-label={t.approach.nav} aria-labelledby="approach-title" className="py-20 md:py-32">
+      <section ref={section} data-no-festive="" data-world="stars" data-world-dim="0.6" data-label={t.approach.nav} aria-labelledby="approach-title" className="py-20 md:py-32">
         <div className="wrap">
           <Eyebrow index="04" label="Approach" />
           <h2 id="approach-title" className="display-l mt-5">
@@ -196,6 +212,7 @@ export function Approach() {
   return (
     <section
       ref={section}
+      data-no-festive=""
       data-world="stars"
       data-world-dim="0.3"
       data-world-rest=""
@@ -216,7 +233,7 @@ export function Approach() {
                 </h2>
               </div>
               <span className="tag lg flex items-center gap-2 rounded-full px-3 py-1.5 text-ink">
-                <span className="size-1.5 animate-pulse rounded-full bg-[#3d7be0]" />
+                <span className="size-1.5 animate-pulse rounded-full bg-live" />
                 <span ref={status}>RECEIVING</span>
               </span>
             </div>

@@ -21,6 +21,7 @@ async function BrandHeader({ params }) {
   return (
     <>
       <PageIntro
+        plate={`brand-${brand.slug}`}
         eyebrow={`${brand.city ? `${brand.city}, ` : ""}${brand.country} · Since ${brand.founded}`}
         title={brand.name}
         lede={brand.description}
@@ -56,10 +57,10 @@ async function BrandCatalog({ params, searchParams }) {
 export default function BrandPage({ params, searchParams }) {
   return (
     <>
-      <Suspense fallback={<div className="shell min-h-[60vh] pt-[calc(var(--header-h)+5rem)]" />}>
+      <Suspense fallback={<div className="shell min-h-[110svh] pt-[calc(var(--header-h)+5rem)]" />}>
         <BrandHeader params={params} />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="min-h-screen" />}>
         <BrandCatalog params={params} searchParams={searchParams} />
       </Suspense>
     </>

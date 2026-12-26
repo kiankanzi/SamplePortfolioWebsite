@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import { getBrands } from "@/services/catalog";
 import { PageIntro } from "@/components/layout/page-intro";
+import { WarmLink } from "@/components/ui/warm-link";
 
 export const metadata = {
   title: "The maisons",
@@ -13,6 +13,7 @@ export default async function BrandsPage() {
   return (
     <>
       <PageIntro
+        plate="maisons"
         eyebrow="Directory"
         title="Twelve maisons"
         lede="Each was chosen for what it does better than anyone else: a case, a calibre, a way of finishing a bridge. Brand names are used to identify the watches only; Échappement is an independent demonstration store."
@@ -29,9 +30,9 @@ export default async function BrandsPage() {
                     {b.country}, since {b.founded}
                   </p>
                   <h2 className="display display-md mt-4">
-                    <Link href={`/brands/${b.slug}`} className="after:absolute after:inset-0 after:content-[''] transition-colors group-hover:text-brass">
+                    <WarmLink href={`/brands/${b.slug}`} className="after:absolute after:inset-0 after:content-[''] transition-colors group-hover:text-brass">
                       {b.name}
-                    </Link>
+                    </WarmLink>
                   </h2>
                   <p className="mt-4 max-w-sm text-sm text-ink-soft">{b.tagline}</p>
                   <p className="mt-6 text-sm font-medium text-ink-soft">

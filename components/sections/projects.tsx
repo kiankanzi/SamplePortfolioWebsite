@@ -41,10 +41,10 @@ export async function Projects() {
 
         <ShowMore
           limit={3}
-          className={`mt-8 grid gap-x-[2vw] gap-y-10 md:mt-14 md:grid-cols-2 md:gap-y-16 ${list.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}
+          className={`mt-16 grid gap-x-[2vw] gap-y-18 md:mt-20 md:grid-cols-2 md:gap-y-24 ${list.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}
           items={list.map((p, i) => (
             <Fluid key={p.slug} depth={i % 2 ? 1 : 0.7}>
-              <ProjectCard project={p} newTab={t.ui.newTab} rtl={t.dir === "rtl"} />
+              <ProjectCard project={p} newTab={t.ui.newTab} vpn={t.ui.vpn} rtl={t.dir === "rtl"} />
             </Fluid>
           ))}
         />
