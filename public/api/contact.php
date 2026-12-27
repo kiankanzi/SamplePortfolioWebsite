@@ -12,10 +12,14 @@
 
   Answers JSON: 200 {ok:true}; 422 with the fields to fix; 429 when one visitor sends
   too many; 503 when not configured; 502 when the enquiry could be neither saved nor sent.
-  Needs PHP 7.4 or newer with PDO MySQL and mbstring (standard on cPanel).
+  Needs PHP 7.4 or newer. Saving to the database also needs the pdo_mysql extension;
+  without it the enquiry is still emailed.
 */
 
 declare(strict_types=1);
+
+// Notices belong in the error log; printed here they would break the JSON answer.
+ini_set('display_errors', '0');
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -46,7 +50,8 @@ if (!is_array($body)) {
     reply(400, ['ok' => false, 'error' => 'invalid_json']);
 }
 
-$text = static fn ($v, int $max): string => is_string($v) ? mb_substr(trim($v), 0, $max) : '';
+// Counts characters, not bytes, with PCRE: some hosts ship PHP without mbstring.
+$text = static fn ($v, int $max): string => is_string($v) && preg_match('/^.{0,' . $max . '}/su', trim($v), $m) ? $m[0] : '';
 // Header-bound fields stay on one line, so they can never add mail headers.
 $line = static fn (string $v): string => trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $v));
 
@@ -68,7 +73,7 @@ $isEmail = preg_match($emailRe, $contact) === 1;
 $errors = [];
 if ($name === '') $errors[] = 'name';
 if (!$isEmail && preg_match($phoneRe, $contact) !== 1) $errors[] = 'contact';
-if (mb_strlen($message) < 10) $errors[] = 'message';
+if (preg_match_all('/./su', $message) < 10) $errors[] = 'message';
 if ($errors) {
     reply(422, ['ok' => false, 'errors' => $errors]);
 }

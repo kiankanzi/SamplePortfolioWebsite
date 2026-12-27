@@ -123,7 +123,7 @@ hidden `.htaccess`), replacing the previous files.
 - Year-long caching for hashed build files, no-cache for pages, gzip, security headers.
 - `/.well-known/` is left alone, so cPanel's AutoSSL can issue the certificate.
 
-**Contact form:** `public/api/contact.php` (PHP 7.4+, PDO MySQL, mbstring) validates each
+**Contact form:** `public/api/contact.php` (PHP 7.4+, with `pdo_mysql` to save enquiries) validates each
 enquiry, saves it to the `enquiries` table (created on first use) and emails it to
 `support@ravand.dev`; the visitor's email is the reply-to. It sends through the login of
 `no-reply@ravand.dev` (`smtp_*` settings) and falls back to PHP's `mail()`, which shared hosts
