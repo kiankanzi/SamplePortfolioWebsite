@@ -22,6 +22,13 @@ return [
     'contact_to' => 'support@ravand.dev',   // where enquiries are sent
     'mail_from' => 'no-reply@ravand.dev',   // a mailbox on this domain
 
+    // The login of the mailbox above, so the mail server accepts what the form sends.
+    'smtp_host' => 'localhost',             // the mail server runs on the same machine
+    'smtp_name' => 'mail.ravand.dev',       // the name on its certificate
+    'smtp_port' => 465,
+    'smtp_user' => 'no-reply@ravand.dev',
+    'smtp_pass' => 'the password of the no-reply mailbox',
+
     'max_per_hour' => 5,                    // enquiries one visitor can send per hour
     'salt' => 'replace with a long random string', // makes stored visitor IPs unreadable
 ];
