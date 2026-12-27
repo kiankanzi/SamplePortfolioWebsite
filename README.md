@@ -121,14 +121,17 @@ hidden `.htaccess`), replacing the previous files.
 
 **Contact form:** `public/api/contact.php` (PHP 7.4+, PDO MySQL, mbstring) validates each
 enquiry, saves it to the `enquiries` table (created on first use) and emails it to
-`support@ravand.dev` with PHP's `mail()`; the visitor's email is the reply-to. A hidden
+`support@ravand.dev`; the visitor's email is the reply-to. It sends through the login of
+`no-reply@ravand.dev` (`smtp_*` settings) and falls back to PHP's `mail()`, which shared hosts
+often block or drop. When an email is missing, look at `emailed` in the `enquiries` table (0 =
+the server refused it) and at the `[contact]` lines in the PHP error log for the reason. A hidden
 honeypot field drops bots, and one visitor can send 5 enquiries an hour. If the database
 is down the enquiry is still emailed; if mail fails it is still saved; only when both fail
 does the visitor see "not sent".
 
 **Settings:** copy `deploy/ravand-config.sample.php` to your cPanel home folder, one level
 **above** `public_html`, as `ravand-config.php`, and fill in the database name, user and
-password (cPanel > MySQL Database Wizard) and the salt. It is never inside the website, so
+password (cPanel > MySQL Database Wizard), the `no-reply` mailbox password and the salt. It is never inside the website, so
 it can't be downloaded. Create `support@ravand.dev` and `no-reply@ravand.dev` in cPanel >
 Email Accounts.
 

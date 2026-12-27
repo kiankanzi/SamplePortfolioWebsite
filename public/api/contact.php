@@ -6,6 +6,10 @@
   and emails it to the team. Settings live outside the web root, in
   ~/ravand-config.php (one level above public_html); see deploy/ravand-config.sample.php.
 
+  The email goes out through the sending mailbox's own SMTP login (smtp_* settings). Without
+  them, or if that fails, it falls back to PHP's mail(), which many shared hosts block or
+  drop without a word. Every failure is written to the PHP error log as "[contact] ...".
+
   Answers JSON: 200 {ok:true}; 422 with the fields to fix; 429 when one visitor sends
   too many; 503 when not configured; 502 when the enquiry could be neither saved nor sent.
   Needs PHP 7.4 or newer with PDO MySQL and mbstring (standard on cPanel).
@@ -108,6 +112,66 @@ try {
 }
 
 /* ---------- Email ---------- */
+
+/*
+  Hands a finished message to the mail server, signed in as smtp_user, over TLS.
+  Returns '' when the server accepted it, otherwise the step that failed and the answer.
+*/
+function smtp_send(array $config, string $from, string $to, string $message): string
+{
+    $host = (string) ($config['smtp_host'] ?? 'localhost');
+    // The certificate is issued for the public name, also when we connect to localhost.
+    $tls = ['peer_name' => (string) ($config['smtp_name'] ?? $host), 'verify_peer' => true, 'verify_peer_name' => true];
+    // PHP explains a refused certificate in warnings only, so collect them for the log.
+    $warnings = [];
+    set_error_handler(static function (int $level, string $text) use (&$warnings): bool {
+        $warnings[] = trim((string) preg_replace('/^\w+\(\): |\s+/', ' ', $text));
+        return true;
+    });
+    $socket = stream_socket_client(
+        'ssl://' . $host . ':' . (int) ($config['smtp_port'] ?? 465),
+        $code,
+        $reason,
+        8,
+        STREAM_CLIENT_CONNECT,
+        stream_context_create(['ssl' => $tls]),
+    );
+    restore_error_handler();
+    if (!$socket) {
+        return 'connect: ' . ($warnings[0] ?? ($reason ?: 'no answer'));
+    }
+    stream_set_timeout($socket, 8);
+
+    $steps = [
+        ['greeting', null, 220],
+        ['EHLO', 'EHLO ' . substr((string) strrchr($from, '@'), 1), 250],
+        ['AUTH', 'AUTH LOGIN', 334],
+        ['user name', base64_encode((string) ($config['smtp_user'] ?? $from)), 334],
+        ['password', base64_encode((string) $config['smtp_pass']), 235],
+        ['sender', "MAIL FROM:<$from>", 250],
+        ['recipient', "RCPT TO:<$to>", 250],
+        ['DATA', 'DATA', 354],
+        ['message', preg_replace('/^\./m', '..', $message) . "\r\n.", 250],
+    ];
+    $problem = '';
+    foreach ($steps as [$step, $command, $expected]) {
+        if ($command !== null) {
+            fwrite($socket, $command . "\r\n");
+        }
+        // Long answers come as several lines, "250-..."; the last one is "250 ...".
+        do {
+            $answer = (string) fgets($socket, 1024);
+        } while (substr($answer, 3, 1) === '-');
+        if ((int) $answer !== $expected) {
+            $problem = $step . ': ' . (trim($answer) ?: 'no answer');
+            break;
+        }
+    }
+    @fwrite($socket, "QUIT\r\n");
+    fclose($socket);
+    return $problem;
+}
+
 $to = (string) ($config['contact_to'] ?? 'support@ravand.dev');
 $from = (string) ($config['mail_from'] ?? 'no-reply@ravand.dev');
 $b64 = static fn (string $v): string => '=?UTF-8?B?' . base64_encode($v) . '?=';
@@ -129,15 +193,28 @@ $headers = [
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
 ];
-$sent = mail(
-    $to,
-    $b64('New enquiry: ' . $name . ($type !== '' ? " ($type)" : '')),
-    chunk_split(base64_encode(implode("\r\n", $lines))),
-    implode("\r\n", $headers),
-    '-f' . $from,
-);
+$subject = $b64('New enquiry: ' . $name . ($type !== '' ? " ($type)" : ''));
+$content = chunk_split(base64_encode(implode("\r\n", $lines)));
+$ref = $id ? "enquiry #$id" : 'an unsaved enquiry';
+$sent = false;
+
+if (($config['smtp_pass'] ?? '') !== '') {
+    $all = array_merge(
+        ['Date: ' . date('r'), "To: <$to>", 'Subject: ' . $subject, 'Message-ID: <' . bin2hex(random_bytes(12)) . strrchr($from, '@') . '>'],
+        $headers,
+    );
+    $problem = smtp_send($config, $from, $to, implode("\r\n", $all) . "\r\n\r\n" . $content);
+    $sent = $problem === '';
+    if (!$sent) {
+        error_log("[contact] SMTP failed for $ref at $problem");
+    }
+}
+// PHP 8 removes mail() altogether where the host disables it, so ask first.
 if (!$sent) {
-    error_log('[contact] mail() failed for enquiry ' . ($id ?? '(unsaved)'));
+    $sent = function_exists('mail') && mail($to, $subject, $content, implode("\r\n", $headers), '-f' . $from);
+    if (!$sent) {
+        error_log("[contact] mail() is blocked or failed for $ref");
+    }
 }
 if ($sent && $pdo && $id) {
     $pdo->prepare('UPDATE enquiries SET emailed = 1 WHERE id = ?')->execute([$id]);

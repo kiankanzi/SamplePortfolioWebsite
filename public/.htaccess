@@ -4,6 +4,11 @@
 
 Options -Indexes -MultiViews
 DirectoryIndex index.html index.php
+# PHP writes its error log next to the script; it is for the owner only.
+<Files "error_log">
+  Require all denied
+</Files>
+
 AddDefaultCharset UTF-8
 AddType text/plain .txt
 AddType image/webp .webp
