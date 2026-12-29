@@ -42,6 +42,21 @@ Also: first-visit preloader, slanted page transitions, Lenis smooth scrolling, s
 that expand as glass sheets, text reveals that come and go. Everything respects
 `prefers-reduced-motion`, and content stays visible without JavaScript.
 
+## Chat assistant (demo)
+
+The orb in the corner of every page opens a chat panel. For now it is the interface only:
+the replies are prepared texts in `lib/content.ts` (`chat`), picked by keyword, and nothing
+leaves the browser. The panel says so under the text field.
+
+- `components/chat/dock.tsx`: the launcher, the only part loaded with the page.
+- `components/chat/orb.ts`: the orb, one small WebGL shader without a 3D library. Without
+  WebGL it is drawn in CSS.
+- `components/chat/panel.tsx`: the panel, loaded when a visitor reaches for the launcher.
+- `lib/assistant.ts`: where replies come from. To connect an AI model, only `answer()`
+  changes: it should call an endpoint on a server and yield the text as it arrives. The API
+  key lives on that server (an environment variable on Vercel, for example), never in this
+  repository or in browser code: this site is a static export, so everything in it is public.
+
 ## Languages and themes
 
 - **Persian** (default, right to left) lives at the plain URLs: `/`, `/about`, `/projects`,

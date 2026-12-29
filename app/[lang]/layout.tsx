@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
+import { ChatDock } from "@/components/chat/dock";
 import { FxLayer } from "@/components/fx-layer";
 import { I18nProvider } from "@/components/i18n";
 import { PageTransition } from "@/components/page-transition";
@@ -108,6 +109,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           </Suspense>
           <Suspense>
             <ScrollProgress />
+          </Suspense>
+          <Suspense>
+            <ChatDock />
           </Suspense>
         </I18nProvider>
       </body>

@@ -100,6 +100,8 @@ export function PageTransition() {
     handoff = null;
     const lenis = window.__lenis;
     lenis?.start();
+    // Measure the new page first: Lenis still holds the old one's height and would stop short.
+    lenis?.resize();
     const target = p.hash ? (shownAll<HTMLElement>(p.hash)[0] ?? null) : null;
     if (target && lenis) lenis.scrollTo(target as HTMLElement, { immediate: true, offset: -80 });
     else if (target) target.scrollIntoView();
