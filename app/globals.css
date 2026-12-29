@@ -929,7 +929,7 @@ body {
 .chat-launch {
   position: fixed;
   inset-inline-end: var(--chat-side);
-  bottom: 1rem;
+  bottom: 2rem;
   width: 4rem;
   height: 4rem;
   border-radius: 999px;
@@ -1019,11 +1019,15 @@ body {
     translate: 0 -50%;
   }
 }
-/* On phones the orb and the progress capsule share one row at the bottom of the screen. */
+/* Short screens: the first section's buttons end just above the orb. */
+@media (height < 40rem) {
+  .chat-launch {
+    bottom: 1.5rem;
+  }
+}
+/* On phones the orb stands beside the progress capsule, which moves over to leave it room. */
 @media (width < 40rem) {
   .chat-launch {
-    bottom: 0.375rem;
-    inset-inline-end: 0.75rem;
     width: 3.25rem;
     height: 3.25rem;
   }
