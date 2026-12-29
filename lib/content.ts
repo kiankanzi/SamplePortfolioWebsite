@@ -346,10 +346,17 @@ const fa = {
     stop: "توقف پاسخ",
     waiting: "در حال نوشتن…",
     stopped: "پاسخ متوقف شد",
-    failed: "پاسخ نرسید. اتصال اینترنت را بررسی کنید و دوباره بفرستید.",
+    /* Why an answer did not arrive. After "down", the ways to reach the team are listed. */
+    faults: {
+      net: "پاسخ نرسید. اتصال اینترنت را بررسی کنید و دوباره بفرستید.",
+      limit: "در زمان کوتاهی پیام‌های زیادی رسیده است. کمی بعد دوباره بفرستید.",
+      busy: "دستیار الان پاسخگو نیست. چند لحظه بعد دوباره بفرستید.",
+      down: "دستیار الان در دسترس نیست. از این راه‌ها به تیم پیام بدهید.",
+    },
     retry: "ارسال دوباره",
     latest: "رفتن به آخر گفتگو",
-    note: "نسخه‌ی نمایشی، پاسخ‌ها از پیش نوشته شده‌اند",
+    more: "ادامه بدهید",
+    note: "پاسخ‌ها را هوش مصنوعی می‌نویسد و ممکن است اشتباه باشند",
     start: "نوشتن درباره‌ی پروژه",
     email: "ایمیل",
     ask: {
@@ -359,16 +366,6 @@ const fa = {
       process: "مراحل کار چیست؟",
       work: "نمونه‌کارهایتان را نشان دهید",
       contact: "می‌خواهم با تیم صحبت کنم",
-    },
-    answers: {
-      services: "این سایت‌ها را طراحی می‌کنیم و می‌سازیم. اگر فقط طراحی رابط کاربری لازم دارید، آن را هم انجام می‌دهیم.",
-      price:
-        "هزینه به نوع سایت و امکاناتش بستگی دارد. کمی درباره‌ی پروژه‌تان بنویسید تا نیازها و محدوده‌ی کار را بررسی کنیم. ظرف یک روز کاری پاسخ می‌دهیم.",
-      time: "زمان کار به محدوده‌ی پروژه بستگی دارد. در گفتگوی اول نیازها را بررسی می‌کنیم و بعد مسیر اجرا را مشخص می‌کنیم.",
-      process: "از اولین گفتگو تا انتشار، سه مرحله داریم.",
-      work: "این‌ها چند نمونه از کارهای ما هستند. هر کدام را باز کنید تا سایت را ببینید.",
-      contact: "از هر راهی که راحت‌ترید پیام بدهید. ظرف یک روز کاری پاسخ می‌دهیم.",
-      other: "برای این سؤال پاسخ آماده‌ای نداریم. مستقیم از تیم بپرسید، ظرف یک روز کاری پاسخ می‌دهیم.",
     },
   },
 
@@ -703,10 +700,16 @@ const en: Content = {
     stop: "Stop reply",
     waiting: "Writing…",
     stopped: "Reply stopped",
-    failed: "The reply didn't arrive. Check your connection and send it again.",
+    faults: {
+      net: "The reply didn't arrive. Check your connection and send it again.",
+      limit: "A lot of messages arrived in a short time. Send it again in a little while.",
+      busy: "The assistant can't reply just now. Send it again in a moment.",
+      down: "The assistant isn't available right now. You can reach the team directly.",
+    },
     retry: "Send again",
     latest: "Go to the end of the chat",
-    note: "Demo version. The replies are written in advance.",
+    more: "Please continue",
+    note: "Replies are written by AI and can be wrong.",
     start: "Tell us about your project",
     email: "Email",
     ask: {
@@ -716,16 +719,6 @@ const en: Content = {
       process: "What are the steps?",
       work: "Show me your work",
       contact: "I'd like to talk to the team",
-    },
-    answers: {
-      services: "These are the sites we design and build. If you only need the interface designed, we do that too.",
-      price:
-        "The price depends on the type of site and its features. Tell us a little about your project so we can look at what it needs and define the scope. We reply within one business day.",
-      time: "It depends on the scope of the project. We go through your needs in the first conversation, then plan the next steps.",
-      process: "There are three stages, from the first conversation to launch.",
-      work: "Here are a few of our projects. Open any of them to visit the site.",
-      contact: "Reach us whichever way suits you. We reply within one business day.",
-      other: "We don't have a prepared answer for that one. Ask the team directly and we'll reply within one business day.",
     },
   },
 

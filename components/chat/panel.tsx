@@ -5,15 +5,19 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Mood } from "@/components/chat/orb";
 import { useHref, useT } from "@/components/i18n";
-import { NEXT, OPENERS, answer, subjectOf, type Subject, type Topic } from "@/lib/assistant";
+import { AnswerError, NEXT, OPENERS, answer, newId, type Fault, type Subject, type Topic } from "@/lib/assistant";
 import { stripLocale } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/scroll";
 
 type Turn = {
-  id: number;
+  /** Also names the question to the server, which never answers the same one twice. */
+  id: string;
   question: string;
   subject: Subject;
   text: string;
+  /** The answer was too long for one go. */
+  more?: boolean;
+  fault?: Fault;
   state: "waiting" | "writing" | "done" | "stopped" | "failed";
 };
 
@@ -47,7 +51,7 @@ const watchSize = watch(["change"], () => window.matchMedia(COVERS));
 /*
   The chat panel. It stays mounted once opened, so the conversation survives closing it and
   moving between pages. Each turn is a question and its answer; answer() in lib/assistant.ts
-  supplies the text and is the only part that changes when a real model is connected.
+  gets the text from the site's PHP endpoint.
 */
 export function ChatPanel({
   open,
@@ -78,7 +82,7 @@ export function ChatPanel({
   const [short, setShort] = useState(false);
   const [away, setAway] = useState(false);
   const last = turns.at(-1);
-  const busy = last?.state === "waiting" || last?.state === "writing";
+  const busy = turns.some((turn) => turn.state === "waiting" || turn.state === "writing");
   const compact = turns.length > 0 || short;
 
   const frame = useRef<HTMLDivElement>(null);
@@ -90,7 +94,7 @@ export function ChatPanel({
   const running = useRef<AbortController | null>(null);
   const isOpen = useRef(open);
   const follow = useRef(true);
-  const count = useRef(0);
+  const conversation = useRef("");
 
   const measure = () => {
     const el = body.current;
@@ -175,24 +179,26 @@ export function ChatPanel({
     follow.current = false;
   };
 
-  async function run(id: number, subject: Subject) {
+  async function run(id: string, question: string) {
     const control = new AbortController();
     running.current = control;
     follow.current = true;
     const patch = (change: Partial<Turn>) => setTurns((list) => list.map((turn) => (turn.id === id ? { ...turn, ...change } : turn)));
-    patch({ state: "waiting", text: "" });
+    patch({ state: "waiting", text: "", fault: undefined });
+    conversation.current ||= newId();
     setMood("think");
     let text = "";
     try {
-      for await (const part of answer(subject, t, control.signal)) {
+      const request = { conversation: conversation.current, request: id, message: question, lang: t.locale };
+      const { topic, more } = await answer(request, control.signal, (part) => {
         if (!text) setMood("speak");
         text += part;
         patch({ state: "writing", text });
-      }
-      patch({ state: "done" });
+      });
+      patch({ state: "done", subject: topic, more });
       if (!isOpen.current) onUnread();
-    } catch {
-      patch({ state: control.signal.aborted ? "stopped" : "failed" });
+    } catch (e) {
+      patch(control.signal.aborted ? { state: "stopped" } : { state: "failed", fault: e instanceof AnswerError ? e.fault : "net" });
     } finally {
       if (running.current === control) {
         running.current = null;
@@ -201,18 +207,20 @@ export function ChatPanel({
     }
   }
 
-  function ask(question: string, subject: Subject = subjectOf(question)) {
-    if (!question || busy) return;
-    const id = ++count.current;
-    setTurns((list) => [...list, { id, question, subject, text: "", state: "waiting" }]);
+  function ask(question: string) {
+    // running is checked as well, so that two quick taps send one question.
+    if (!question || busy || running.current) return;
+    const id = newId();
+    setTurns((list) => [...list, { id, question, subject: "other", text: "", state: "waiting" }]);
     setDraft("");
     focusField();
-    void run(id, subject);
+    void run(id, question);
   }
 
   function reset() {
     running.current?.abort();
     running.current = null;
+    conversation.current = "";
     setMood("idle");
     setTurns([]);
     focusField();
@@ -228,7 +236,7 @@ export function ChatPanel({
   const options = (topics: Topic[], className: string) =>
     topics.map((topic) => (
       <li key={topic}>
-        <button type="button" className={className} onClick={() => ask(c.ask[topic], topic)}>
+        <button type="button" className={className} onClick={() => ask(c.ask[topic])}>
           <span>{c.ask[topic]}</span>
           {className === "chat-opener" && <span aria-hidden="true">{t.arrow}</span>}
         </button>
@@ -237,6 +245,7 @@ export function ChatPanel({
 
   /* What an answer shows under its text, all of it taken from the site's own content. */
   const extra = (subject: Subject) => {
+    if (subject === "none") return null;
     if (subject === "services")
       return (
         <dl className="chat-card">
@@ -366,21 +375,37 @@ export function ChatPanel({
                         <span className="sr-only">{c.waiting}</span>
                       </p>
                     ) : (
-                      turn.text && <p className="chat-answer">{turn.text}</p>
+                      turn.text && (
+                        <p className="chat-answer" dir="auto">
+                          {turn.text}
+                        </p>
+                      )
                     )}
                     {turn.state === "stopped" && <p className="text-xs text-muted">{c.stopped}</p>}
                     {turn.state === "failed" && (
                       <div role="alert" className="chat-failed">
-                        <p>{c.failed}</p>
-                        <button type="button" className="chat-chip" onClick={() => run(turn.id, turn.subject)}>
+                        <p>{c.faults[turn.fault ?? "net"]}</p>
+                        <button type="button" className="chat-chip" disabled={busy} onClick={() => running.current || run(turn.id, turn.question)}>
                           {c.retry}
                         </button>
                       </div>
                     )}
+                    {turn.state === "failed" && turn.fault === "down" && <div className="chat-extra">{extra("contact")}</div>}
                     {turn.state === "done" && (
                       <div className="chat-extra">
                         {extra(turn.subject)}
-                        {turn === last && <ul className="chat-next">{options(NEXT[turn.subject], "chat-chip")}</ul>}
+                        {turn === last && (
+                          <ul className="chat-next">
+                            {turn.more && (
+                              <li>
+                                <button type="button" className="chat-chip" onClick={() => ask(c.more)}>
+                                  {c.more}
+                                </button>
+                              </li>
+                            )}
+                            {options(NEXT[turn.subject], "chat-chip")}
+                          </ul>
+                        )}
                       </div>
                     )}
                   </section>
