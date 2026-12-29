@@ -4,6 +4,7 @@ import { JetBrains_Mono, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 import { ChatDock } from "@/components/chat/dock";
+import { Festive } from "@/components/festive";
 import { FxLayer } from "@/components/fx-layer";
 import { I18nProvider } from "@/components/i18n";
 import { PageTransition } from "@/components/page-transition";
@@ -14,6 +15,7 @@ import { ScrollProgress } from "@/components/scroll-progress";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { TechMarquee } from "@/components/tech-marquee";
 import { ParticleWorld } from "@/components/world/particle-world";
 import { getContent, isLocale, locales } from "@/lib/content";
 import { alternatesFor } from "@/lib/i18n-server";
@@ -85,6 +87,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             {t.ui.skip}
           </a>
           <ParticleWorld />
+          <Festive />
           <Preloader />
           <SmoothScroll />
           {/*
@@ -104,6 +107,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <main id="main" className="relative flex-1">
             {children}
           </main>
+          <TechMarquee />
           <Suspense>
             <SiteFooter />
           </Suspense>

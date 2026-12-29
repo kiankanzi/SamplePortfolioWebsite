@@ -102,6 +102,7 @@ export const GltfWatch = forwardRef(function GltfWatch({ model, explode, selecte
       }}
       onPointerOut={() => onHover?.(null)}
       onClick={(e) => {
+        if (e.delta > 6) return; // the end of a turn, not a tap
         e.stopPropagation();
         const key = keyOf(e.object);
         if (key) onPick?.(key);

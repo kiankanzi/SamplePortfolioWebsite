@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { ContactForm } from "@/components/contact-form";
+import { CandyCanes } from "@/components/festive-decor";
 import { Fluid } from "@/components/fluid";
 import { Lines, Reveal } from "@/components/reveal";
 import { ScrollPanel } from "@/components/scroll-panel";
@@ -51,7 +52,8 @@ export async function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "
           </Reveal>
         </div>
 
-        <Fluid depth={0.5} className="lg:col-span-6 lg:self-end">
+        <Fluid depth={0.5} className="relative lg:col-span-6 lg:self-end">
+          <CandyCanes className="absolute bottom-full z-10 -mb-5 h-16 w-auto [inset-inline-end:1.5rem] md:h-20" />
           <ContactForm />
         </Fluid>
       </div>

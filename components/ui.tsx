@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Holly } from "@/components/festive-decor";
 import { useT } from "@/components/i18n";
 import { Scramble } from "@/components/scramble";
 
@@ -34,8 +35,9 @@ export function Eyebrow({ index, label }: { index: string; label: string }) {
   return (
     <p className={`tag flex items-center gap-2 text-muted ${t.dir === "rtl" ? "justify-end" : "justify-start"}`} dir="ltr">
       <span className="text-accent-bright">{index}</span>
-      <span className="h-px w-6 bg-over/20" />
+      <span className="h-px w-6 bg-gradient-to-r from-accent-bright to-live" />
       <Scramble text={label} />
+      <Holly className="h-[1.4em] w-auto" />
     </p>
   );
 }

@@ -1,4 +1,5 @@
 import { CountUp } from "@/components/count-up";
+import { Bauble } from "@/components/festive-decor";
 import { Fluid } from "@/components/fluid";
 import { Reveal } from "@/components/reveal";
 import { ScrollPanel } from "@/components/scroll-panel";
@@ -42,6 +43,7 @@ export async function Stats({ withIntro = true, world = "rings", navLabel }: { w
           {t.stats.items.map((s, i) => (
             // Each card is the <dl>'s own group (div > dt + dd), and the glass itself.
             <Fluid key={s.label} depth={0.6 + (i % 2) * 0.4} className="lg flex h-full flex-col gap-3 rounded-[var(--radius-stage)] p-5 md:p-7">
+              <Bauble tone={(["red", "gold", "green", "blue"] as const)[i % 4]} drop={i % 2 ? 26 : 12} className="absolute top-0 [inset-inline-end:1.1rem]" />
               <dt className="order-2 text-sm text-muted">{s.label}</dt>
               <dd
                 dir="ltr"

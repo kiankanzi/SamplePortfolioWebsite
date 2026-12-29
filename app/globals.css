@@ -22,6 +22,9 @@
   --color-accent-strong: #0a55c8;
   --color-accent-bright: #5b8ff0; /* text and glow on dark */
   --color-accent-soft: rgb(91 143 240 / 0.16);
+  /* Green is a small signal only: live, available, active, done. Blue stays the brand. */
+  --color-live: #22c55e;
+  --color-live-on-accent: #4ade80; /* on the blue pills, in both themes */
   --color-over: #ffffff; /* tints and hairlines: white on dark, ink on light */
 
   --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
@@ -56,6 +59,7 @@
   --color-accent-strong: #052f70;
   --color-accent-bright: #0b4fb8;
   --color-accent-soft: rgb(7 64 152 / 0.12);
+  --color-live: #16a34a;
   --color-over: #0b0b0f;
 }
 
@@ -356,8 +360,44 @@ body {
     background: currentColor;
     transition: transform 0.45s var(--ease-fluid);
   }
+  .pill-accent .pill-dot {
+    width: 0.4em;
+    height: 0.4em;
+    background: var(--color-live-on-accent);
+    box-shadow: 0 0 0.6em var(--color-live-on-accent);
+  }
   .pill:hover .pill-dot {
     transform: scale(0);
+  }
+
+  /* ---------- Technology strip above the footer ----------
+     Each list ends with the same space it has between items, so -50% of the track is
+     exactly one list and the loop is seamless. A list is never narrower than the screen. */
+  .marquee {
+    --marquee-gap: clamp(2.5rem, 5vw, 5rem);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 60s linear infinite;
+  }
+  .marquee-list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--marquee-gap);
+    min-width: 100vw;
+    padding-inline-end: var(--marquee-gap);
+    padding-block: 0.5rem;
+  }
+  @media (hover: hover) {
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
   }
 
   /* ---------- Footer: link arrows, availability, back to top, next page ---------- */
@@ -424,8 +464,8 @@ body {
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 999px;
-    background: #22c55e;
-    box-shadow: 0 0 0 3px rgb(34 197 94 / 0.16);
+    background: var(--color-live);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-live) 16%, transparent);
   }
   .avail-dot::after {
     content: "";
@@ -434,10 +474,6 @@ body {
     border-radius: inherit;
     background: inherit;
     animation: avail-halo 2.8s var(--ease-fluid) infinite;
-  }
-  :root[data-theme="light"] .avail-dot {
-    background: #16a34a;
-    box-shadow: 0 0 0 3px rgb(22 163 74 / 0.14);
   }
 
   /* Back to top: lifts slightly while its arrow rolls up and a copy rolls in. */
@@ -740,6 +776,71 @@ body {
   60% { transform: translate(-2%, -1%); }
   80% { transform: translate(3%, 3%); }
   100% { transform: translate(0, 0); }
+}
+
+/* ---------- Seasonal touch (html.festive, 1 December to 6 January; see <Festive>) ---------- */
+.festive-snow {
+  display: none;
+  position: fixed;
+  pointer-events: none;
+}
+:root.festive .festive-snow {
+  display: block;
+}
+/* In front of the content, so it falls across every section, but under the header. */
+.festive-snow {
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  transition:
+    opacity 0.4s var(--ease-fluid),
+    visibility 0.4s;
+}
+/* Set by the collaboration steps section, which stays free of decorations. */
+:root.festive-off .festive-snow {
+  opacity: 0;
+  visibility: hidden;
+}
+/* Decorations placed around the page (components/festive-decor.tsx). */
+.festive-decor {
+  display: none;
+  pointer-events: none;
+}
+:root.festive .festive-decor {
+  display: block;
+  flex: none;
+}
+:root.festive [data-no-festive] .festive-decor {
+  display: none;
+}
+/* Headroom for the snowman above the technology strip. */
+:root.festive .festive-room {
+  padding-top: clamp(4rem, 7vw, 6rem);
+}
+/* Over the top right of the mark; hidden while the preloader's mark flies in. */
+.festive-hat {
+  position: absolute;
+  top: -0.86rem;
+  left: 1.85rem;
+  width: 1.5rem;
+  height: auto;
+  transform: rotate(14deg);
+}
+:root.pv-flying .festive-hat {
+  opacity: 0;
+}
+/* Snow along the top edge of a card, thinning out before the rounded corners. */
+.festive-cap {
+  position: absolute;
+  top: -6px;
+  inset-inline: 0.7rem;
+  z-index: 1;
+  height: 20px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='20'><path d='M0 5C20 1 40 1 60 5S100 9 120 5V10C112 10 110 17 104 17S98 10 90 10S80 13 74 13S68 10 58 10S46 18 40 18S34 10 24 10S14 14 9 14S4 10 0 10Z' fill='%23f6f9ff'/></svg>") 0 0 repeat-x;
+  filter: drop-shadow(0 1px 1.5px rgb(30 50 100 / 0.5));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
 }
 
 /* Glass ring that trails the pointer (desktop only). */
@@ -2001,6 +2102,11 @@ body:has(.chat-frame:hover) .cursor-ring {
   }
 }
 
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
 @keyframes avail-halo {
   0% {
     opacity: 0.55;
@@ -2084,6 +2190,26 @@ body:has(.chat-frame:hover) .cursor-ring {
   .avail-dot::after,
   .chat-dock * {
     animation: none;
+  }
+  /* Standing still, the strip shows every tool once, wrapped and centred. */
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee-track {
+    width: auto;
+    animation: none;
+  }
+  .marquee-list {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem 2.5rem;
+    min-width: 0;
+    padding-inline: 1rem;
+  }
+  .marquee-list[aria-hidden] {
+    display: none;
   }
   .logo:hover .logo-ribbon,
   .logo:focus-visible .logo-ribbon {

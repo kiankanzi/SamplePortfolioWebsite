@@ -121,7 +121,7 @@ export function SiteHeader() {
                     className="group flex items-center justify-between rounded-full px-4 py-2.5 transition-colors duration-300 hover:bg-over/10"
                   >
                     <RollText>{item.label}</RollText>
-                    {active ? <span className="size-1.5 rounded-full bg-accent-bright shadow-[0_0_10px_var(--color-accent-bright)] group-hover:hidden" /> : null}
+                    {active ? <span className="size-1.5 rounded-full bg-live shadow-[0_0_10px_var(--color-live)] group-hover:hidden" /> : null}
                     <span aria-hidden="true" className="hidden text-accent-bright group-hover:inline">
                       {t.arrow}
                     </span>

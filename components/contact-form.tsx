@@ -54,7 +54,7 @@ export function ContactForm() {
   if (status === "sent") {
     return (
       <div role="status" className="lg lg-strong flex min-h-[22rem] flex-col items-center justify-center rounded-[var(--radius-stage)] p-8 text-center">
-        <span className="pill-accent flex size-12 items-center justify-center rounded-full text-xl text-white">✓</span>
+        <span className="pill-accent flex size-12 items-center justify-center rounded-full text-xl text-live-on-accent">✓</span>
         <h3 className="mt-5 text-xl font-bold">{f.sentTitle}</h3>
         <p className="mt-2 text-muted">{f.sentText}</p>
         <button
