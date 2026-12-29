@@ -263,9 +263,13 @@ function chat_knowledge(array $s): string
     return $text;
 }
 
-function chat_rules(string $knowledge, string $lang): string
+function chat_rules(string $knowledge, string $lang, string $question): string
 {
     $page = $lang === 'en' ? 'English' : 'Persian';
+    // Said outright and last, because weaker models drift into the language of the rules.
+    $reply = preg_match('/[\x{0600}-\x{06FF}]/u', $question) === 1
+        ? 'The latest message is in Persian. Reply in Persian.'
+        : 'The latest message is in Latin letters. Reply in English, or in Persian if it is Persian typed in Latin letters.';
     return <<<TEXT
 You are the virtual assistant on a company's website. You speak for the company described in FACTS and answer its visitors.
 
@@ -303,7 +307,7 @@ Start every reply with exactly one of these tags, then the reply itself. The tag
 FACTS
 $knowledge
 
-The visitor is on the $page page.
+The visitor is on the $page page. $reply
 TEXT;
 }
 

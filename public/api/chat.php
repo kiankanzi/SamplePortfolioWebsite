@@ -92,7 +92,7 @@ try {
 
     /* ---------- Limits ---------- */
     chat_require_ready($s);
-    $rules = chat_rules($known = chat_knowledge($s), $lang);
+    $rules = chat_rules($known = chat_knowledge($s), $lang, $message);
     $dir = chat_dir($s);
     $total = $dir . '/limits/total.json';
     if (random_int(1, 40) === 1) {
