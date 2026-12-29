@@ -74,9 +74,13 @@ Without PHP (`npm run dev`, or a Vercel preview) the chat opens and says it isn'
   faded, filtered, clipped or masked ancestor contains. So motion never fades or filters
   a parent of glass: reveals that hold glass only move, fluid cards fade their content
   while the pane keeps its full frost, and entrance animations leave no filter behind.
-- **Loading**: every section is its own Suspense boundary, so React hydrates the page in
-  short pieces. On a first load, sections below the first screen skip layout until the
-  page is ready (`components/render-ahead.tsx`). The particle world and code field start
+- **Loading**: every section below the first screen is its own Suspense boundary, so React
+  hydrates the page in short pieces. The header and the first section have none, so they
+  are in the first paint and nothing jumps. The loader is played by a small script in the
+  page (`lib/preloader-script.ts`), so it does not wait for React. The logos of the
+  technology strip are one cached file (`components/tech-icons.svg`). On a first load,
+  sections below the first screen skip layout until the page is ready
+  (`components/render-ahead.tsx`). The particle world and code field start
   after the loader, in idle time; the world morphs on the GPU. The 3D approach scene is
   built in quiet moments soon after load (in steps, shaders compiled one material at a
   time), never mid-scroll.
