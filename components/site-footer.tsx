@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SnowCap } from "@/components/festive-decor";
 import { useHref, useT } from "@/components/i18n";
 import { NextPage } from "@/components/next-page";
 import { RollText } from "@/components/ui";
@@ -55,9 +56,10 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="pt-10 md:pt-16">
+    <footer className="pt-3">
       <div className="wrap pb-3">
         <div className="lg rounded-[var(--radius-stage)] px-6 py-7 md:px-10 md:py-9">
+          <SnowCap />
           <div className="grid grid-cols-2 gap-x-6 gap-y-7 text-sm md:grid-cols-12">
             <p className="col-span-2 max-w-xs text-xl leading-snug font-medium max-md:hidden md:col-span-5 md:text-2xl">{t.ui.tagline}</p>
             <ul className="space-y-1.5 md:col-span-2">
