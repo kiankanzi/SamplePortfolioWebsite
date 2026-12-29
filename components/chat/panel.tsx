@@ -249,7 +249,7 @@ export function ChatPanel({
     if (subject === "services")
       return (
         <dl className="chat-card">
-          {t.plan.types.map((line, i) => (
+          {c.services.map((line, i) => (
             <div key={line}>
               <dt>{t.form.types[i]}</dt>
               <dd>{line}</dd>

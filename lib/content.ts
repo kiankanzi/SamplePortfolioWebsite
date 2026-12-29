@@ -252,30 +252,6 @@ const fa = {
     ] as Project[],
   },
 
-  plan: {
-    nav: "طرح پروژه",
-    title: "پروژه‌تان را بچینید",
-    note: "نوع سایت و امکاناتش را انتخاب کنید تا طرح اولیه‌اش را همین‌جا ببینید.",
-    /* One line per project type, in the order of form.types. */
-    types: [
-      "کسب‌وکار، خدمات و راه‌های تماستان را در چند صفحه معرفی می‌کند.",
-      "مشتری محصول را پیدا می‌کند، به سبد خرید می‌برد و سفارش می‌دهد.",
-      "یک صفحه با یک هدف مشخص، مثل معرفی محصول یا ثبت‌نام.",
-      "کاربران وارد حسابشان می‌شوند و کارشان را آنلاین انجام می‌دهند.",
-    ],
-    extrasLabel: "امکانات",
-    extras: {
-      lang: "دوزبانه",
-      pay: "پرداخت آنلاین",
-      booking: "رزرو آنلاین",
-      search: "جست‌وجو",
-      blog: "مجله",
-      view3d: "نمای سه‌بعدی",
-    },
-    cta: "ادامه با این طرح",
-    message: "امکانات موردنظر:",
-  },
-
   approach: {
     nav: "مراحل همکاری",
     title: "از اولین گفتگو تا انتشار",
@@ -355,6 +331,13 @@ const fa = {
     },
     retry: "ارسال دوباره",
     latest: "رفتن به آخر گفتگو",
+    /* What each kind of site is for, in the order of form.types. */
+    services: [
+      "کسب‌وکار، خدمات و راه‌های تماستان را در چند صفحه معرفی می‌کند.",
+      "مشتری محصول را پیدا می‌کند، به سبد خرید می‌برد و سفارش می‌دهد.",
+      "یک صفحه با یک هدف مشخص، مثل معرفی محصول یا ثبت‌نام.",
+      "کاربران وارد حسابشان می‌شوند و کارشان را آنلاین انجام می‌دهند.",
+    ],
     more: "ادامه بدهید",
     note: "پاسخ‌ها را هوش مصنوعی می‌نویسد و ممکن است اشتباه باشند",
     start: "نوشتن درباره‌ی پروژه",
@@ -607,30 +590,6 @@ const en: Content = {
     ],
   },
 
-  plan: {
-    nav: "Planner",
-    title: "Plan your project",
-    note: "Choose a type of site and its features to see a first sketch right here.",
-    /* One line per project type, in the order of form.types. */
-    types: [
-      "Presents your business, your services and how to reach you, across a few pages.",
-      "Customers find a product, add it to the cart and place an order.",
-      "One page with one clear goal, such as a product launch or a sign-up.",
-      "People sign in to their account and get their work done online.",
-    ],
-    extrasLabel: "Features",
-    extras: {
-      lang: "Two languages",
-      pay: "Payments",
-      booking: "Booking",
-      search: "Search",
-      blog: "Blog",
-      view3d: "3D view",
-    },
-    cta: "Continue with this plan",
-    message: "Features I'd like:",
-  },
-
   approach: {
     nav: "Our process",
     title: "From the first conversation to launch",
@@ -708,6 +667,13 @@ const en: Content = {
     },
     retry: "Send again",
     latest: "Go to the end of the chat",
+    /* What each kind of site is for, in the order of form.types. */
+    services: [
+      "Presents your business, your services and how to reach you, across a few pages.",
+      "Customers find a product, add it to the cart and place an order.",
+      "One page with one clear goal, such as a product launch or a sign-up.",
+      "People sign in to their account and get their work done online.",
+    ],
     more: "Please continue",
     note: "Replies are written by AI and can be wrong.",
     start: "Tell us about your project",

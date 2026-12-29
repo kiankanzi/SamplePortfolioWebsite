@@ -189,7 +189,7 @@ export function Approach() {
     return (
       <section ref={section} data-no-festive="" data-world="stars" data-world-dim="0.6" data-label={t.approach.nav} aria-labelledby="approach-title" className="py-20 md:py-32">
         <div className="wrap">
-          <Eyebrow index="05" label="Approach" />
+          <Eyebrow index="04" label="Approach" />
           <h2 id="approach-title" className="display-l mt-5">
             {t.approach.title}
           </h2>
@@ -227,7 +227,7 @@ export function Approach() {
           <div className="wrap pointer-events-none relative flex h-full flex-col pt-24 pb-20 md:pt-28 md:pb-24">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <Eyebrow index="05" label="Approach" />
+                <Eyebrow index="04" label="Approach" />
                 <h2 id="approach-title" className="mt-4 text-xl font-medium md:text-2xl">
                   {t.approach.title}
                 </h2>
