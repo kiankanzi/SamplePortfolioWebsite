@@ -1,6 +1,7 @@
 # Ravand · روند: Apache rules for the static export on cPanel hosting.
 # Persian pages are built under /fa/ but served at the plain URLs (/, /about/, ...);
-# English stays under /en/. The contact form posts to /api/contact.php.
+# English stays under /en/. The contact form posts to /api/contact.php and the chat
+# assistant to /api/chat.php.
 
 Options -Indexes -MultiViews
 DirectoryIndex index.html index.php
@@ -8,6 +9,14 @@ DirectoryIndex index.html index.php
 <Files "error_log">
   Require all denied
 </Files>
+# Only chat.php uses this one.
+<Files "chat-core.php">
+  Require all denied
+</Files>
+# Answers of the chat are sent as they are written; compressing them would hold them back.
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/api/chat\.php$" no-gzip=1 no-brotli=1
+</IfModule>
 
 AddDefaultCharset UTF-8
 AddType text/plain .txt
@@ -63,7 +72,7 @@ ErrorDocument 404 /fa/missing/index.html
   <If "%{REQUEST_URI} =~ m#^/_next/static/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
-  # The form endpoint is never cached.
+  # The form and chat endpoints are never cached.
   <ElseIf "%{REQUEST_URI} =~ m#^/api/#">
     Header set Cache-Control "no-store"
   </ElseIf>
