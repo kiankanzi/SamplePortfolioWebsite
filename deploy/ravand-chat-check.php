@@ -77,9 +77,9 @@ if ($wrong !== '') {
 if ($ok($status === 200, 'the key is accepted', 'HTTP ' . $status . ($status === 200 ? '' : ' ' . chat_provider_fault($status, $body)[1]))) {
     $ids = array_column(json_decode($body, true)['data'] ?? [], 'id');
     if (!in_array($s['chat_model'], $ids, true)) {
-        $line('note', 'chat_model is not in the list this key may use', implode(', ', array_slice($ids, 0, 60)) ?: 'the list is empty');
+        $line('note', 'chat_model is not among the ' . count($ids) . ' models of the provider', 'copy the exact ID from its panel');
     } else {
-        $ok(true, 'chat_model is in the list of ' . count($ids) . ' models');
+        $ok(true, 'chat_model is one of the provider\'s ' . count($ids) . ' models (whether this key may use it shows below)');
     }
 }
 

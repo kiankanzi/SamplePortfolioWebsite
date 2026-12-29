@@ -25,7 +25,7 @@ The browser talks to `/api/chat.php` only. That file adds the rules, the facts a
 
 1. Sign in at `my.parspack.com` and open **AI Studio** in the side menu.
 2. Make sure the account has credit. ParsPack holds 1 dollar when the service is switched on and gives it back if it isn't used within 24 hours.
-3. Open **مدل‌ها** (Models), find the model and copy its exact ID from its details. The sample settings use `deepseek/deepseek-v4-flash`, the ID in ParsPack's own guides. Prices are shown on the same page.
+3. Open **مدل‌ها** (Models), find the model and copy its exact ID from its details. The sample settings use `deepseek/deepseek-v4-flash`, the ID in ParsPack's own guides. Prices are shown on the same page. The list shows every model, also those a restricted key may not use.
 4. Open **کلیدهای API** > **ایجاد کلید API**. Give it a name and set:
    - a **budget limit**, so a mistake can never cost more than that;
    - **only this model**;
@@ -86,7 +86,7 @@ Visitors only see a short message. The reason is in the PHP error log, usually `
 | `settings file not found` | `ravand-config.php` must be directly above `public_html` |
 | `chat_api_key is not filled in` | the key is empty or still a placeholder |
 | `HTTP 401` | wrong or deleted key |
-| `HTTP 402 insufficient_balance` | add credit in the ParsPack panel |
+| `HTTP 402 insufficient_balance` | add credit in the ParsPack panel. |
 | `HTTP 403 disallowed_ip` | allow this server's IP on the key |
 | `HTTP 400 model_not_allowed`, `HTTP 404 model_not_found` | correct `chat_model`, or allow it on the key |
 | `HTTP 429 rate_limit_exceeded` | a request, token or budget limit of the key is reached |
