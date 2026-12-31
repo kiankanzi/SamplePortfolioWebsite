@@ -215,8 +215,10 @@ const vert = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
   uniform float uMix;
+  uniform float uFestive;
   varying float vRand;
   varying float vDepth;
+  varying float vLamp;
   void main() {
     // Each particle leaves on its own schedule and swirls a little on the way.
     float k = clamp(uMix * 1.6 - aDelay * 0.6, 0.0, 1.0);
@@ -229,6 +231,9 @@ const vert = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     float tw = 0.75 + 0.25 * sin(uTime * (1.0 + aRand * 2.0) + aRand * 40.0);
     gl_PointSize = uSize * uPixelRatio * (0.55 + aRand * 0.9) * tw / -mv.z;
+    // At Christmas one point in a hundred is larger: small gold, red and green lights.
+    vLamp = aRand > 0.8 && aRand < 0.81 ? uFestive : 0.0;
+    gl_PointSize *= 1.0 + vLamp * 2.1;
     vRand = aRand;
     vDepth = clamp((-mv.z - 3.0) / 14.0, 0.0, 1.0);
   }
@@ -237,14 +242,17 @@ const frag = /* glsl */ `
   uniform float uOpacity;
   uniform vec3 uBase;
   uniform vec3 uBlue;
+  uniform vec3 uLights[3];
   varying float vRand;
   varying float vDepth;
+  varying float vLamp;
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float d = length(c);
     float a = smoothstep(0.5, 0.0, d);
     a *= a;
     vec3 col = vRand > 0.84 ? uBlue : uBase;
+    if (vLamp > 0.0) col = vRand < 0.8066 ? uLights[0] : vRand < 0.8084 ? uLights[1] : uLights[2];
     gl_FragColor = vec4(col, a * uOpacity * (1.0 - vDepth * 0.65));
   }
 `;
@@ -297,6 +305,8 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
       uOpacity: { value: 0.9 },
       uBase: { value: new THREE.Color(0.86, 0.9, 1.0) },
       uBlue: { value: new THREE.Color(0.36, 0.56, 0.94) },
+      uLights: { value: [new THREE.Color(1, 0.72, 0.34), new THREE.Color(1, 0.3, 0.24), new THREE.Color(0.24, 0.86, 0.5)] },
+      uFestive: { value: document.documentElement.classList.contains("festive") ? 1 : 0 },
     },
   });
   const points = new THREE.Points(geo, mat);
@@ -343,6 +353,15 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
   const hubDot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), pulseMat);
   hubDot.position.copy(a0);
   arcs.add(hubDot);
+
+  // In season the Earth hangs like a bauble, with a string of lights round it.
+  const season = mat.uniforms.uFestive.value;
+  const festive = season
+    ? await import("@/components/world/festive-world")
+        .then((m) => m.createFestiveWorld(2.55, dpr, count <= 10000))
+        .catch(() => null)
+    : null;
+  if (festive) body.add(festive.group);
 
   let from: ShapeKey = "earth";
   let to: ShapeKey = "earth";
@@ -391,6 +410,9 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     arcs.visible = earthWeight > 0.02;
     arcMat.opacity = 0.75 * earthWeight;
     pulseMat.opacity = earthWeight;
+    festive?.update(time, earthWeight * dim);
+    // On the Earth the string does the talking; the other shapes carry their own lights.
+    mat.uniforms.uFestive.value = season * (1 - 0.8 * earthWeight);
     pulses.forEach((p, i) => {
       const u = (time * 0.18 + i * 0.137) % 1;
       p.position.copy(curves[i].getPoint(u));
@@ -415,6 +437,7 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     pulseGeo.dispose();
     arcGeos.forEach((g) => g.dispose());
     hubDot.geometry.dispose();
+    festive?.dispose();
     renderer.dispose();
   };
 
@@ -431,6 +454,8 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
     arcMat.color.set(light ? 0x074098 : 0x5b8ff0);
     pulseMat.color.set(light ? 0x0b4fb8 : 0xbcd2ff);
     mat.uniforms.uSize.value = light ? 30 : 38;
+    mat.uniforms.uLights.value.forEach((c: THREE.Color, i: number) => c.set(light ? [0xb06f08, 0xc9281d, 0x0f7a45][i] : [0xffc069, 0xff5546, 0x4be08f][i]));
+    festive?.setTheme(light);
     [mat, arcMat, pulseMat].forEach((m) => (m.needsUpdate = true));
   };
 
