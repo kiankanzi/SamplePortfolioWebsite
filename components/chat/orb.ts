@@ -6,7 +6,8 @@ import { prefersReducedMotion } from "@/lib/scroll";
   of the Ravand mark, drawn by one small fragment shader on a canvas no larger than the logo
   (no 3D library). There is a single one. It lives in whichever slot asks for it (the
   launcher, the welcome screen or the panel's header) and flies from one to the next.
-  It glances about, blinks, follows the pointer and answers to the conversation's mood.
+  Its eyes rest on the centre of the screen and, on a computer, follow the mouse. It blinks,
+  and the conversation's mood only plays around that gaze.
   The slots size it (globals.css); the canvas redraws at the slot's exact pixels whenever the
   viewport, the zoom or the screen changes, so its edge is sharp at every size.
   Between two movements it holds still and draws nothing, and it stops in hidden tabs.
@@ -113,17 +114,10 @@ function program(gl: WebGLRenderingContext) {
   return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
 }
 
-/* Where it looks at rest: turn to the side, turn up, seconds. Written for the right half of
-   the screen, where the page lies to its left; mirrored on the left half. */
-const GLANCES = [
-  [-0.4, 0.03, 2.6],
-  [0.34, 0.04, 1.9],
-  [0.02, -0.1, 1.5],
-  [-0.3, 0.2, 1.7],
-];
-const ROUND = GLANCES.reduce((sum, g) => sum + g[2], 0);
+/* Seconds a mouse may lie still before the eyes go back to the centre of the screen. */
+const PATIENCE = 3;
 /* How quickly each part of the pose follows its target (springs without overshoot). */
-const PACE = { yaw: 7.5, pitch: 7.5, eyeX: 16, eyeY: 16, wide: 10, glow: 6, tilt: 8 };
+const PACE = { yaw: 9, pitch: 9, eyeX: 16, eyeY: 16, wide: 10, glow: 6, tilt: 8 };
 type Part = keyof typeof PACE;
 const PARTS = Object.keys(PACE) as Part[];
 
@@ -155,9 +149,10 @@ export function createOrb(): Orb | null {
   let since = 0;
   let time = 0;
   let blink = 2.2;
-  let side = 1;
-  let look: { x: number; y: number } | null = null;
-  let forget = 0;
+  let spot = { x: 0, y: 0 }; // where the logo stands on the screen
+  let measured = 0;
+  let mouse: { x: number; y: number } | null = null;
+  let moved = 0;
   let last = 0;
   let raf = 0;
   let flight: Animation | null = null;
@@ -174,25 +169,34 @@ export function createOrb(): Orb | null {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
+  const measure = () => {
+    const box = canvas.parentElement?.getBoundingClientRect();
+    if (box?.width) spot = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    measured = time;
+  };
+  /* The turn that points the eyes at the mouse, or else at the centre of the screen: small
+     enough that both eyes stay well inside the ball's edge. */
+  const gaze = () => {
+    if (mouse && time - moved > PATIENCE) mouse = null;
+    const { x, y } = mouse ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const far = Math.hypot(x - spot.x, y - spot.y) + 240;
+    return { yaw: ((x - spot.x) / far) * 0.54, pitch: ((spot.y - y) / far) * 0.44 };
+  };
+
   const step = (dt: number) => {
     time += dt;
     const t = time - since;
-    const to = zero();
-    if (mood === "idle") {
-      let left = time % ROUND;
-      for (const [x, y, hold] of GLANCES) {
-        [to.yaw, to.pitch] = [x * side, y];
-        if ((left -= hold) < 0) break;
-      }
-      if (look) [to.yaw, to.pitch] = [look.x * 0.62, look.y * 0.5];
-    } else if (mood === "listen") {
-      [to.yaw, to.pitch, to.wide, to.glow, to.tilt] = [-0.12 * side, 0.04, 1, 0.5, 0.12];
-      if (look) [to.yaw, to.pitch] = [look.x * 0.5, look.y * 0.4];
+    const to = { ...zero(), ...gaze() };
+    if (mood === "listen") {
+      [to.wide, to.glow, to.tilt] = [1, 0.5, 0.12];
     } else if (mood === "think") {
-      [to.yaw, to.pitch, to.glow] = [Math.sin(t * 1.5) * 0.46, 0.26 + Math.cos(t * 3) * 0.05, 0.7 + 0.3 * Math.sin(t * 3)];
-    } else {
+      to.yaw += Math.sin(t * 1.5) * 0.14;
+      to.pitch += Math.cos(t * 3) * 0.05;
+      to.glow = 0.7 + 0.3 * Math.sin(t * 3);
+    } else if (mood === "speak") {
       const beat = Math.sin(t * 5.2);
-      [to.yaw, to.pitch, to.glow, to.wide] = [Math.sin(t * 0.9) * 0.14, 0.02 + beat * 0.055, 0.5, 0.25 + 0.25 * beat];
+      to.pitch += beat * 0.055;
+      [to.glow, to.wide] = [0.5, 0.25 + 0.25 * beat];
     }
     // The eyes lead, the ball follows.
     to.eyeX = (to.yaw - now.yaw) * 0.32;
@@ -215,6 +219,7 @@ export function createOrb(): Orb | null {
     if ((lite || !moving) && !slowTick(at)) return;
     const dt = last ? Math.min(0.1, (at - last) / 1000) : 1 / 60;
     last = at;
+    if (time - measured > 1) measure();
     const steps = Math.ceil(dt * 90);
     for (let i = 0; i < steps; i++) step(dt / steps);
     if (moving || lid !== shownLid || PARTS.some((part) => Math.abs(speed[part]) > 0.004)) draw();
@@ -231,10 +236,10 @@ export function createOrb(): Orb | null {
 
   /* Matches the canvas to the pixels its slot covers on this screen. */
   const fit = () => {
-    const box = canvas.getBoundingClientRect();
     const width = canvas.parentElement?.clientWidth ?? 0;
     if (!width) return;
-    side = box.left + box.width / 2 < window.innerWidth / 2 - 1 ? -1 : 1;
+    measure();
+    if (still) Object.assign(now, gaze()); // without motion it simply looks there
     const px = Math.min(400, Math.round(width * Math.min(3, window.devicePixelRatio || 1)));
     if (canvas.width !== px) canvas.width = canvas.height = px;
     draw(); // at once: sizing a canvas clears it
@@ -252,17 +257,14 @@ export function createOrb(): Orb | null {
   const onVisibility = () => (document.hidden ? rest() : run());
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
-    const r = canvas.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2);
-    const dy = e.clientY - (r.top + r.height / 2);
-    const far = Math.hypot(dx, dy) + 160;
-    look = { x: dx / far, y: -dy / far };
-    clearTimeout(forget);
-    forget = window.setTimeout(() => (look = null), 2600);
+    mouse = { x: e.clientX, y: e.clientY };
+    moved = time;
   };
+  const onLeave = () => (mouse = null);
   document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("resize", fit);
   if (!still) window.addEventListener("pointermove", onMove, { passive: true });
+  root.addEventListener("pointerleave", onLeave);
   canvas.addEventListener("webglcontextlost", () => {
     rest();
     canvas.remove();
@@ -299,10 +301,10 @@ export function createOrb(): Orb | null {
       flight?.cancel();
       sizes.disconnect();
       density?.removeEventListener("change", onDensity);
-      clearTimeout(forget);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", fit);
       window.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onLeave);
       root.classList.remove("orb-on");
       canvas.remove();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
