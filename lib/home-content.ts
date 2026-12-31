@@ -1,0 +1,83 @@
+import type { Locale } from "@/lib/content";
+
+/*
+  Copy of the homepage sections that are drawn on the server only (questions, contact).
+  It is kept out of lib/content.ts on purpose: that file is part of the script every page
+  loads, in both languages. Import this one from Server Components only, and pass what a
+  client component needs as props, so these texts reach the visitor as HTML and nothing else.
+*/
+const fa = {
+  questions: {
+    nav: "سؤال‌ها",
+    title: "سؤال‌های پیش از شروع",
+    still: "سؤالتان اینجا نیست؟",
+    ask: "از دستیار روند بپرسید",
+    items: [
+      {
+        q: "هزینه چطور مشخص می‌شود؟",
+        a: "به نوع سایت، امکانات و محدوده‌ی کار بستگی دارد. نیازتان را در فرم بنویسید. ظرف یک روز کاری پاسخ می‌دهیم.",
+      },
+      {
+        q: "ساخت سایت چقدر طول می‌کشد؟",
+        a: "به محدوده‌ی کار بستگی دارد. در اولین گفتگو نیازتان را بررسی می‌کنیم و بعد برنامه‌ی کار را با هم می‌چینیم.",
+      },
+      {
+        q: "پیش از ساخت، طرح را می‌بینم؟",
+        a: "بله. اول ساختار و ظاهر صفحه‌ها را طراحی می‌کنیم و بازخوردتان را اعمال می‌کنیم. ساخت بعد از تأیید شما شروع می‌شود.",
+      },
+      {
+        q: "سایت می‌تواند فارسی و انگلیسی باشد؟",
+        a: "بله. همین سایت یک نمونه است: دو زبان، هرکدام با جهت نوشتن خودش.",
+      },
+      {
+        q: "می‌شود فقط طراحی را به شما بسپاریم؟",
+        a: "بله. اگر برنامه‌نویس دارید، صفحه‌ها را طراحی می‌کنیم و فایل‌ها را تحویل می‌دهیم.",
+      },
+      {
+        q: "در پایان، سایت مال کیست؟",
+        a: "سایت روی دامنه‌ی خودتان منتشر می‌شود.",
+      },
+    ],
+  },
+};
+
+type HomeContent = typeof fa;
+
+const en: HomeContent = {
+  questions: {
+    nav: "Questions",
+    title: "Questions before we start",
+    still: "Your question isn't here?",
+    ask: "Ask the Ravand assistant",
+    items: [
+      {
+        q: "How is the price worked out?",
+        a: "It depends on the type of site, its features and the scope of the work. Describe what you need in the form and we reply within one business day.",
+      },
+      {
+        q: "How long does a project take?",
+        a: "It depends on the scope. We look at what you need in the first conversation and then plan the work with you.",
+      },
+      {
+        q: "Will I see the design before you build it?",
+        a: "Yes. We design the structure and look of the pages first and apply your feedback. Building starts once you approve.",
+      },
+      {
+        q: "Can the site be in Persian and English?",
+        a: "Yes. This site is an example: both languages, each with its own reading direction.",
+      },
+      {
+        q: "Can you design the interface only?",
+        a: "Yes. If you have your own developers, we design the pages and hand over the files.",
+      },
+      {
+        q: "Who owns the site at the end?",
+        a: "It is published on your own domain.",
+      },
+    ],
+  },
+};
+
+const home: Record<Locale, HomeContent> = { fa, en };
+
+export const getHomeContent = (locale: Locale): HomeContent => home[locale];

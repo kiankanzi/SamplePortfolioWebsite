@@ -4,6 +4,7 @@ import { Brands } from "@/components/sections/brands";
 import { Contact } from "@/components/sections/contact";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
+import { Questions } from "@/components/sections/questions";
 import { Stats } from "@/components/sections/stats";
 
 /*
@@ -28,6 +29,9 @@ export default function Home() {
       </Suspense>
       <Suspense>
         <Approach />
+      </Suspense>
+      <Suspense>
+        <Questions />
       </Suspense>
       <Suspense>
         <Contact />

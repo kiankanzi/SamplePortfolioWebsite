@@ -901,12 +901,15 @@ body {
   }
 }
 
-.orb-slot {
+.orb-slot,
+.orb-still {
   display: block;
   border-radius: 999px;
 }
-/* The same pose as the shader's first frame, so the change-over does not show. */
-.orb-slot::before {
+/* The same pose as the shader's first frame, so the change-over does not show.
+   .orb-still is a picture of the orb: it never receives the live one. */
+.orb-slot::before,
+.orb-still::before {
   content: "";
   display: block;
   aspect-ratio: 1;
@@ -2135,6 +2138,55 @@ body:has(.chat-frame:hover) .cursor-ring {
 }
 .btt:focus-visible {
   border-radius: 999px;
+}
+
+/* ---------- Questions (homepage) ----------
+   Native <details>. The answer fades in and the plus turns; heights are never animated,
+   which would lay out the whole page on every frame. */
+.faq > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 4.25rem;
+  padding-block: 1rem;
+  font-size: clamp(1.05rem, 1.25vw, 1.4rem);
+  line-height: 1.6;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq > summary::-webkit-details-marker {
+  display: none;
+}
+.faq-plus {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  color: var(--color-accent-bright);
+  transition: transform 0.35s var(--ease-fluid);
+}
+.faq[open] .faq-plus {
+  transform: rotate(45deg);
+}
+.faq > p {
+  max-width: 62ch;
+  padding-block-end: 1.6rem;
+  color: var(--color-muted);
+  line-height: 1.85;
+}
+.faq[open] > p {
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.45s var(--ease-fluid);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
 }
 
 /* ---------- Lite tier: phones and tablets (html.fx-lite, set in the head script) ----------

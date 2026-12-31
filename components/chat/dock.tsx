@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import type { Mood, Orb } from "@/components/chat/orb";
 import { useT } from "@/components/i18n";
+import { ASK_ASSISTANT } from "@/lib/ask-assistant";
 import { onReady } from "@/lib/ready";
 
 /*
@@ -27,6 +28,7 @@ export function ChatDock() {
   const orb = useRef<Orb | null>(null);
   const slot = useRef<HTMLElement | null>(null);
   const refocus = useRef(false);
+  const from = useRef<HTMLElement | null>(null);
 
   // Moving to another page closes the panel, as it does the menu; the conversation is kept.
   const pathname = usePathname();
@@ -98,13 +100,24 @@ export function ChatDock() {
       setOpen(true);
     });
   };
+  // A link in the page can open the chat too ("Ask the Ravand assistant").
+  useEffect(() => {
+    const ask = () => {
+      from.current = document.activeElement as HTMLElement | null;
+      show();
+    };
+    window.addEventListener(ASK_ASSISTANT, ask);
+    return () => window.removeEventListener(ASK_ASSISTANT, ask);
+  }, []);
   const close = () => {
     refocus.current = true;
     setOpen(false);
   };
-  // Focus returns to the launcher, unless a link has taken the visitor elsewhere.
+  // Focus returns to what opened the chat, unless a link has taken the visitor elsewhere.
   useEffect(() => {
-    if (!open && refocus.current) launcher.current?.focus({ preventScroll: true });
+    if (open) return;
+    if (refocus.current) (from.current ?? launcher.current)?.focus({ preventScroll: true });
+    from.current = null;
     refocus.current = false;
   }, [open]);
   const onUnread = useCallback(() => setUnread(true), []);
