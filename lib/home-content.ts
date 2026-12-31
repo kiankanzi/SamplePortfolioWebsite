@@ -39,6 +39,20 @@ const fa = {
       },
     ],
   },
+  contact: {
+    note: "کمی درباره‌ی پروژه‌تان بنویسید. پیام شما را بررسی می‌کنیم و ظرف یک روز کاری پاسخ می‌دهیم.",
+    next: {
+      title: "بعد از ارسال",
+      items: ["پیامتان را می‌خوانیم", "ظرف یک روز کاری پاسخ می‌دهیم", "گفتگو می‌کنیم و محدوده و برنامه‌ی کار را می‌فرستیم"],
+    },
+    help: {
+      title: "چه بنویسید",
+      items: ["کسب‌وکارتان چیست", "سایت باید چه کاری انجام دهد", "چه سایت‌هایی را می‌پسندید", "چه تاریخی در نظر دارید"],
+    },
+    phone: "تلفن و تلگرام",
+    email: "ایمیل",
+    address: "نشانی",
+  },
 };
 
 type HomeContent = typeof fa;
@@ -75,6 +89,20 @@ const en: HomeContent = {
         a: "It is published on your own domain.",
       },
     ],
+  },
+  contact: {
+    note: "Tell us a little about your project. We'll review your message and get back to you within one business day.",
+    next: {
+      title: "What happens next",
+      items: ["We read your message", "You hear from us within one business day", "We talk, then send you the scope and plan"],
+    },
+    help: {
+      title: "Useful to mention",
+      items: ["What your business does", "What the site should do for you", "Websites you like", "A date you have in mind"],
+    },
+    phone: "Phone and Telegram",
+    email: "Email",
+    address: "Address",
   },
 };
 

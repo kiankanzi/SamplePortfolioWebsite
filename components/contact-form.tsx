@@ -108,25 +108,35 @@ export function ContactForm() {
         </label>
       </div>
 
-      <fieldset className="mt-5">
-        <legend className="text-sm font-medium">{f.type}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {f.types.map((type, i) => (
-            <label key={type} className="cursor-pointer">
-              <input type="radio" name="type" value={type} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="inline-flex h-10 items-center rounded-full bg-over/[0.06] px-4 text-sm text-muted shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] transition-[background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:bg-accent/80 peer-checked:text-white peer-checked:shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_0_24px_-6px_rgb(91_143_240)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-bright hover:bg-over/10 hover:text-ink">
-                {type}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {/* The device's own list: light, familiar on phones and complete with keyboard and screen reader support. */}
+      <label className="mt-5 block">
+        <span className="text-sm font-medium">{f.type}</span>
+        <span className="relative block">
+          <select name="type" className={`${field} cursor-pointer appearance-none pe-11 *:bg-paper *:text-ink`}>
+            {f.types.map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-muted"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </span>
+      </label>
 
       <label className="mt-5 block">
         <span className="text-sm font-medium">{f.message}</span>
         <textarea
           name="message"
-          rows={3}
+          rows={4}
           className={`${field} resize-y leading-7`}
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "err-message" : undefined}

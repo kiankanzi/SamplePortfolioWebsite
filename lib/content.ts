@@ -277,7 +277,6 @@ const fa = {
   contact: {
     nav: "تماس",
     lines: ["از ایده‌تان", "برای ما بگویید"],
-    note: "کمی درباره‌ی پروژه‌تان بنویسید. پیام شما را بررسی می‌کنیم و ظرف یک روز کاری پاسخ می‌دهیم. ترجیح می‌دهید مستقیم ایمیل بزنید؟",
   },
 
   form: {
@@ -615,7 +614,6 @@ const en: Content = {
   contact: {
     nav: "Contact",
     lines: ["Tell us", "what you're planning."],
-    note: "Tell us a little about your project. We'll review your message and get back to you within one business day. Prefer email? You can reach us directly at",
   },
 
   form: {
