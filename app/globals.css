@@ -80,6 +80,12 @@ textarea {
   user-select: text;
 }
 
+/* The list of a <select> takes the page's colours in both themes. */
+option {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
 /* Only the root paints the void, so the particle world (a fixed layer below the
    content) shows through the body. */
 body {
@@ -2144,6 +2150,7 @@ body:has(.chat-frame:hover) .cursor-ring {
 .compare {
   position: relative;
   overflow: hidden;
+  width: 100%;
   aspect-ratio: 1280 / 800;
   max-height: 80svh; /* fits a laptop screen; both pictures lose the same strip at the bottom */
   border-radius: var(--radius-stage);
@@ -2190,6 +2197,19 @@ body:has(.chat-frame:hover) .cursor-ring {
   border: 0;
   border-radius: 0;
 }
+/* On touch screens only the handle takes the finger: a swipe that starts elsewhere on the
+   picture scrolls the page and leaves the comparison alone. */
+@media (pointer: coarse) {
+  .compare > input {
+    pointer-events: none;
+  }
+  .compare > input::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+  .compare > input::-moz-range-thumb {
+    pointer-events: auto;
+  }
+}
 .compare-bar {
   position: absolute;
   inset: 0;
@@ -2224,16 +2244,14 @@ body:has(.chat-frame:hover) .cursor-ring {
   outline-offset: 3px;
 }
 
+/* The filter is four radio buttons read with sibling selectors. :has() would do it with less
+   markup, but the browser re-checks it on every frame of a scroll, anywhere on the page. */
 .work-filter {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
 }
 .work-filter > label {
-  position: relative;
-  cursor: pointer;
-}
-.work-filter span {
   display: flex;
   align-items: center;
   height: 2.75rem;
@@ -2241,15 +2259,22 @@ body:has(.chat-frame:hover) .cursor-ring {
   border-radius: 999px;
   font-size: 0.925rem;
   color: var(--color-muted);
+  cursor: pointer;
   transition:
     background-color 0.25s ease-out,
     color 0.25s ease-out;
 }
-.work-filter :checked + span {
+#work-all:checked ~ .work-filter > [for="work-all"],
+#work-business:checked ~ .work-filter > [for="work-business"],
+#work-store:checked ~ .work-filter > [for="work-store"],
+#work-platform:checked ~ .work-filter > [for="work-platform"] {
   background: var(--color-ink);
   color: var(--color-void);
 }
-.work-filter :focus-visible + span {
+#work-all:focus-visible ~ .work-filter > [for="work-all"],
+#work-business:focus-visible ~ .work-filter > [for="work-business"],
+#work-store:focus-visible ~ .work-filter > [for="work-store"],
+#work-platform:focus-visible ~ .work-filter > [for="work-platform"] {
   outline: 2px solid var(--color-accent-bright);
   outline-offset: 2px;
 }
@@ -2288,9 +2313,9 @@ body:has(.chat-frame:hover) .cursor-ring {
   object-fit: cover;
   transition: scale 0.6s var(--ease-fluid);
 }
-.work-set:has([value="business"]:checked) li:not([data-kind="business"]),
-.work-set:has([value="store"]:checked) li:not([data-kind="store"]),
-.work-set:has([value="platform"]:checked) li:not([data-kind="platform"]) {
+#work-business:checked ~ .work-grid > li:not([data-kind="business"]),
+#work-store:checked ~ .work-grid > li:not([data-kind="store"]),
+#work-platform:checked ~ .work-grid > li:not([data-kind="platform"]) {
   display: none;
 }
 @media (width >= 48rem) {
@@ -2303,12 +2328,12 @@ body:has(.chat-frame:hover) .cursor-ring {
     grid-column: span 3;
   }
   .work-grid > li:nth-child(-n + 3),
-  .work-set:not(:has([value="all"]:checked)) li {
+  :is(#work-business, #work-store, #work-platform):checked ~ .work-grid > li {
     grid-column: span 4;
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .work-filter > label:hover > :not(:checked) + span {
+  .work-filter > label:hover {
     color: var(--color-ink);
   }
   .work-grid a:hover .work-shot > img {

@@ -27,7 +27,8 @@ export function PlanCompare({ slug, label }: { slug: string; label: string }) {
       <img
         src={`${shot}-1280.webp`}
         srcSet={`${shot}-720.webp 720w, ${shot}-1280.webp 1280w, ${shot}-1920.webp 1920w`}
-        sizes="(min-width: 64rem) 90vw, 94vw"
+        // The first entry keeps 3x phone screens on the 720 px file: 2x is as sharp to the eye at half the bytes.
+        sizes="(max-width: 48rem) and (min-resolution: 2.5dppx) 54vw, (min-width: 64rem) 90vw, 94vw"
         width={1280}
         height={800}
         alt=""

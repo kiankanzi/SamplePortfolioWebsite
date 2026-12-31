@@ -33,6 +33,8 @@ behind every page and the interface floats above it in liquid glass.
   middle of the screen and leaning with scroll speed, instead of playing an entrance.
 - **Approach** (`components/sections/approach.tsx`): a pinned 3D story of the three
   project steps, scrubbed by scroll.
+- **Plan and live site** (`components/plan-compare.tsx`): one project as a drawing laid over
+  the finished page, with a handle to compare them. A native range input moves a clip.
 
 Also: first-visit preloader, slanted page transitions, Lenis smooth scrolling, sections
 that expand as glass sheets, text reveals that come and go. Everything respects
@@ -59,8 +61,10 @@ Without PHP (`npm run dev`, or a Vercel preview) the chat opens and says it isn'
   `/contact`. **English** (left to right) lives under `/en`. Both are prerendered from
   `app/[lang]` into `out/fa/` and `out/en/`; `public/.htaccess` serves `out/fa/` at the plain
   URLs and redirects `/fa/…` (see Hosting).
-- All copy is in `lib/content.ts`, one dictionary per language (`fa`, `en`) with the same
-  shape. Server components read it with `getT()` (`lib/i18n-server.ts`, via
+- Copy is in `lib/content.ts`, one dictionary per language (`fa`, `en`) with the same shape;
+  every page loads that file as part of its script. Copy that only Server Components use (the
+  homepage's work, questions and contact sections) is in `lib/home-content.ts`, which never
+  reaches the script. Server components read it with `getT()` (`lib/i18n-server.ts`, via
   `next/root-params`); client components with `useT()` (`components/i18n.tsx`). Link with
   `localePath()` / `useHref()` so English links keep the `/en` prefix.
 - **Light and dark mode**: `html[data-theme]`, set before first paint from the visitor's last
@@ -159,7 +163,7 @@ Apache + PHP + MySQL setup serving `out/`), so in development it shows "not sent
 
 ## Structure
 
-- `app/[lang]/page.tsx`: homepage (hero, stats, brands, sample projects, approach, contact)
+- `app/[lang]/page.tsx`: homepage (hero, stats, brands, selected work, approach, questions, contact)
 - `app/[lang]/about`, `app/[lang]/projects`, `app/[lang]/contact`: the other pages
 - `public/api/contact.php`: the contact form endpoint (see Hosting)
 - `public/api/chat.php`, `public/api/chat-core.php`: the chat assistant's endpoint and its parts
@@ -175,10 +179,15 @@ Apache + PHP + MySQL setup serving `out/`), so in development it shows "not sent
 - `app/globals.css`: design tokens (both themes), liquid glass, type scale and motion classes
 - `lib/lite.ts`: the lite tier for phones and tablets, and the shared 30 fps beat
 - `lib/content.ts`: all copy in Persian and English, the projects, and placeholder figures and brands
+- `lib/home-content.ts`: copy of the homepage's work, questions and contact sections (server only)
+- `components/sections/projects.tsx`, `questions.tsx`, `contact.tsx`: those sections. The work
+  filter and the questions run without script
 - `components/project-card.tsx`, `components/project-shot.tsx`: a project card (opens the live
   site in a new tab) and its screenshot in a browser frame
 - `public/work/`: project screenshots, `<slug>-720.webp` and `<slug>-1280.webp` (16:10, the top
-  of each site's home page)
+  of each site's home page). The projects named in `lib/home-content.ts` also have a `-560.webp`
+  for the homepage grid; the featured one has `-1920.webp` and `-plan.svg`, a drawing on the
+  same 1280 x 800 grid (made from the finished page)
 
 ## Placeholders to replace before launch
 

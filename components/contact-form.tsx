@@ -28,8 +28,10 @@ export function ContactForm() {
     if (!emailRe.test(contact) && !phoneRe.test(contact)) next.contact = f.errContact;
     if ((data.message ?? "").trim().length < 10) next.message = f.errMessage;
     setErrors(next);
-    if (Object.keys(next).length) {
-      form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    const first = Object.keys(next)[0];
+    if (first) {
+      // By name: the fields are only marked invalid once React has rendered the errors.
+      form.querySelector<HTMLElement>(`[name=${first}]`)?.focus();
       return;
     }
 
@@ -112,7 +114,7 @@ export function ContactForm() {
       <label className="mt-5 block">
         <span className="text-sm font-medium">{f.type}</span>
         <span className="relative block">
-          <select name="type" className={`${field} cursor-pointer appearance-none pe-11 *:bg-paper *:text-ink`}>
+          <select name="type" className={`${field} cursor-pointer appearance-none pe-11`}>
             {f.types.map((type) => (
               <option key={type}>{type}</option>
             ))}

@@ -15,7 +15,7 @@ const FEATURED = "atiehprint";
 /*
   03 Selected work: one project as a plan and as the live site, then the others as pictures
   that open the live sites. The filter is a group of radio buttons that CSS reads
-  (.work-set in globals.css), so it works without script and the grid never renders again.
+  (.work-set in globals.css), so it needs no script and the grid never renders again.
 */
 export async function Projects() {
   const t = await getT();
@@ -70,16 +70,19 @@ export async function Projects() {
           </article>
         )}
 
-        <div className="work-set mt-16 md:mt-24">
-          <fieldset className="work-filter">
-            <legend className="sr-only">{c.show}</legend>
+        <fieldset className="work-set relative mt-16 min-w-0 md:mt-24">
+          <legend className="sr-only">{c.show}</legend>
+          {/* The buttons come before the labels and the grid, so plain sibling selectors can read them. */}
+          {Object.keys(c.filters).map((kind) => (
+            <input key={kind} id={`work-${kind}`} type="radio" name="work-kind" value={kind} defaultChecked={kind === "all"} className="sr-only" />
+          ))}
+          <div className="work-filter">
             {Object.entries(c.filters).map(([kind, label]) => (
-              <label key={kind}>
-                <input type="radio" name="work-kind" value={kind} defaultChecked={kind === "all"} className="sr-only" />
-                <span>{label}</span>
+              <label key={kind} htmlFor={`work-${kind}`}>
+                {label}
               </label>
             ))}
-          </fieldset>
+          </div>
           <ul className="work-grid">
             {list.map((p) => {
               const known = c.projects[p.slug];
@@ -92,7 +95,8 @@ export async function Projects() {
                       <img
                         src={`${shot}-720.webp`}
                         srcSet={`${known ? `${shot}-560.webp 560w, ` : ""}${shot}-720.webp 720w, ${shot}-1280.webp 1280w`}
-                        sizes={p === list[0] ? "(min-width: 48rem) 30vw, 94vw" : "(min-width: 48rem) 30vw, 46vw"}
+                        // The first picture is full width on phones; 3x screens get the 2x file (see PlanCompare).
+                        sizes={p === list[0] ? "(max-width: 48rem) and (min-resolution: 2.5dppx) 58vw, (min-width: 48rem) 30vw, 94vw" : "(min-width: 48rem) 30vw, 46vw"}
                         width={1280}
                         height={800}
                         alt=""
@@ -121,7 +125,7 @@ export async function Projects() {
               );
             })}
           </ul>
-        </div>
+        </fieldset>
 
         <div className="mt-12 flex justify-center md:mt-16">
           <PillLink href={href("/projects")} tone="light">

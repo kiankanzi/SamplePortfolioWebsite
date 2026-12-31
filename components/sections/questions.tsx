@@ -27,7 +27,7 @@ export async function Questions() {
             <span aria-hidden="true" className="orb-still w-12 flex-none" />
             <div>
               <p className="text-sm text-muted">{c.still}</p>
-              <AskAssistant className="py-1 font-medium underline decoration-over/25 underline-offset-[6px] transition-[text-decoration-color] duration-300 hover:decoration-accent-bright">
+              <AskAssistant className="-mb-2 py-2 font-medium underline decoration-over/25 underline-offset-[6px] transition-[text-decoration-color] duration-300 hover:decoration-accent-bright">
                 {c.ask}
               </AskAssistant>
             </div>
