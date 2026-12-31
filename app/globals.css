@@ -80,6 +80,12 @@ textarea {
   user-select: text;
 }
 
+/* The list of a <select> takes the page's colours in both themes. */
+option {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
 /* Only the root paints the void, so the particle world (a fixed layer below the
    content) shows through the body. */
 body {
@@ -901,12 +907,15 @@ body {
   }
 }
 
-.orb-slot {
+.orb-slot,
+.orb-still {
   display: block;
   border-radius: 999px;
 }
-/* The same pose as the shader's first frame, so the change-over does not show. */
-.orb-slot::before {
+/* The same pose as the shader's first frame, so the change-over does not show.
+   .orb-still is a picture of the orb: it never receives the live one. */
+.orb-slot::before,
+.orb-still::before {
   content: "";
   display: block;
   aspect-ratio: 1;
@@ -2135,6 +2144,267 @@ body:has(.chat-frame:hover) .cursor-ring {
 }
 .btt:focus-visible {
   border-radius: 999px;
+}
+
+/* ---------- Selected work (homepage) ---------- */
+.compare {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1280 / 800;
+  max-height: 80svh; /* fits a laptop screen; both pictures lose the same strip at the bottom */
+  border-radius: var(--radius-stage);
+  background: #0a0d14;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.compare > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+/* The input reaches half a handle past each edge, so the pointer and the line always meet.
+   Its invisible thumb is as tall as the picture; sideways drags move it, up and down scrolls. */
+.compare > input {
+  position: absolute;
+  top: 0;
+  left: -1.75rem;
+  width: calc(100% + 3.5rem);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.compare > input::-webkit-slider-runnable-track {
+  height: 100%;
+}
+.compare > input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3.5rem;
+  height: 100%;
+}
+.compare > input::-moz-range-track {
+  height: 100%;
+}
+.compare > input::-moz-range-thumb {
+  width: 3.5rem;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+/* On touch screens only the handle takes the finger: a swipe that starts elsewhere on the
+   picture scrolls the page and leaves the comparison alone. */
+@media (pointer: coarse) {
+  .compare > input {
+    pointer-events: none;
+  }
+  .compare > input::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+  .compare > input::-moz-range-thumb {
+    pointer-events: auto;
+  }
+}
+.compare-bar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.compare-bar::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -1px;
+  width: 2px;
+  background: #fff;
+}
+.compare-bar > svg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: clamp(2.5rem, 4vw, 3.25rem);
+  translate: -50% -50%;
+  padding: 0.7rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #0a55c8;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  transition: scale 0.2s var(--ease-fluid);
+}
+.compare > input:active ~ .compare-bar > svg {
+  scale: 0.92;
+}
+.compare > input:focus-visible ~ .compare-bar > svg {
+  outline: 3px solid var(--color-accent-bright);
+  outline-offset: 3px;
+}
+
+/* The filter is four radio buttons read with sibling selectors. :has() would do it with less
+   markup, but the browser re-checks it on every frame of a scroll, anywhere on the page. */
+.work-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+}
+.work-filter > label {
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  padding-inline: clamp(0.65rem, 1.5vw, 1.15rem);
+  border-radius: 999px;
+  font-size: clamp(0.875rem, 1.1vw, 0.95rem);
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease-out,
+    color 0.25s ease-out;
+}
+#work-all:checked ~ .work-filter > [for="work-all"],
+#work-business:checked ~ .work-filter > [for="work-business"],
+#work-store:checked ~ .work-filter > [for="work-store"],
+#work-platform:checked ~ .work-filter > [for="work-platform"] {
+  background: var(--color-ink);
+  color: var(--color-void);
+}
+#work-all:focus-visible ~ .work-filter > [for="work-all"],
+#work-business:focus-visible ~ .work-filter > [for="work-business"],
+#work-store:focus-visible ~ .work-filter > [for="work-store"],
+#work-platform:focus-visible ~ .work-filter > [for="work-platform"] {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 0.85rem;
+  margin-top: 1.5rem;
+}
+.work-grid > li {
+  transition: opacity 0.35s ease-out;
+  @starting-style {
+    opacity: 0;
+  }
+}
+.work-grid > li:first-child {
+  grid-column: span 2;
+}
+.work-grid a {
+  position: relative;
+  display: block;
+  border-radius: 1rem;
+}
+.work-shot {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1280 / 800;
+  border-radius: 1rem;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.work-shot > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s var(--ease-fluid);
+}
+#work-business:checked ~ .work-grid > li:not([data-kind="business"]),
+#work-store:checked ~ .work-grid > li:not([data-kind="store"]),
+#work-platform:checked ~ .work-grid > li:not([data-kind="platform"]) {
+  display: none;
+}
+@media (width >= 48rem) {
+  .work-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.75rem 1.25rem;
+    margin-top: 2rem;
+  }
+  .work-grid > li {
+    grid-column: span 3;
+  }
+  .work-grid > li:nth-child(-n + 3),
+  :is(#work-business, #work-store, #work-platform):checked ~ .work-grid > li {
+    grid-column: span 4;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-filter > label:hover {
+    color: var(--color-ink);
+  }
+  .work-grid a:hover .work-shot > img {
+    scale: 1.03;
+  }
+}
+/* The pictures rise into place with the scroll. The browser runs this by itself, off the
+   main thread; where it cannot, they are simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .work-grid a {
+      animation: work-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes work-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+/* ---------- Questions (homepage) ----------
+   Native <details>. The answer fades in and the plus turns; heights are never animated,
+   which would lay out the whole page on every frame. */
+.faq > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 4.25rem;
+  padding-block: 1rem;
+  font-size: clamp(1.05rem, 1.25vw, 1.4rem);
+  line-height: 1.6;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.faq > summary::-webkit-details-marker {
+  display: none;
+}
+.faq-plus {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  color: var(--color-accent-bright);
+  transition: transform 0.35s var(--ease-fluid);
+}
+.faq[open] .faq-plus {
+  transform: rotate(45deg);
+}
+.faq > p {
+  max-width: 62ch;
+  padding-block-end: 1.6rem;
+  color: var(--color-muted);
+  line-height: 1.85;
+}
+.faq[open] > p {
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.45s var(--ease-fluid);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
 }
 
 /* ---------- Lite tier: phones and tablets (html.fx-lite, set in the head script) ----------

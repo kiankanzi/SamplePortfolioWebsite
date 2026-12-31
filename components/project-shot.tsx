@@ -22,19 +22,22 @@ export function ProjectShot({ project, eager = false }: { project: Project; eage
         <span aria-hidden="true" className="w-[2.25rem]" />
       </div>
       <div className="relative flex-1">
-        {/* The site is a static export, so there is no image optimizer behind next/image: the two sizes are made ahead of time. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`${shot}-1280.webp`}
-          srcSet={`${shot}-720.webp 720w, ${shot}-1280.webp 1280w`}
-          sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 92vw"
-          width={1280}
-          height={800}
-          alt=""
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-top"
-        />
+        {/* The site is a static export, so there is no image optimizer behind next/image: the two sizes are made ahead of time.
+            <picture> keeps React from preloading the eager ones: the hint travels with the page's data, so any page
+            that links to the projects would download their screenshots. The browser finds them in the HTML as early. */}
+        <picture>
+          <img
+            src={`${shot}-1280.webp`}
+            srcSet={`${shot}-720.webp 720w, ${shot}-1280.webp 1280w`}
+            sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 92vw"
+            width={1280}
+            height={800}
+            alt=""
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-top"
+          />
+        </picture>
       </div>
     </div>
   );

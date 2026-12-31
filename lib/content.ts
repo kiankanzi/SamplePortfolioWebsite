@@ -162,7 +162,6 @@ const fa = {
   work: {
     nav: "نمونه‌کارها",
     title: "بخشی از کارهای ما",
-    note: "هر پروژه مسیر خودش را دارد؛ اینجا چند نمونه از وب‌سایت‌ها و محصولاتی را می‌بینید که طراحی و توسعه‌شان را بر عهده داشته‌ایم.",
     all: "مشاهده‌ی همه‌ی پروژه‌ها",
     listNav: "پروژه‌ها",
     listLabel: "فهرست پروژه‌ها",
@@ -277,7 +276,6 @@ const fa = {
   contact: {
     nav: "تماس",
     lines: ["از ایده‌تان", "برای ما بگویید"],
-    note: "کمی درباره‌ی پروژه‌تان بنویسید. پیام شما را بررسی می‌کنیم و ظرف یک روز کاری پاسخ می‌دهیم. ترجیح می‌دهید مستقیم ایمیل بزنید؟",
   },
 
   form: {
@@ -397,7 +395,7 @@ const en: Content = {
     description:
       "Ravand is an independent web design and development studio. We bring strategy, design and development together to build thoughtful digital experiences for businesses.",
     email: "support@ravand.dev",
-    phone: "+989122798088",
+    phone: "+98 912 279 8088",
     address: "Kaveh Blvd, Tehran, Iran",
     rights: "© 2026 Ravand",
   },
@@ -501,7 +499,6 @@ const en: Content = {
   work: {
     nav: "Our work",
     title: "A selection of our work",
-    note: "Every project comes with its own challenges. Here are a few websites and digital products we've helped bring to life.",
     all: "View all projects",
     listNav: "Projects",
     listLabel: "Project list",
@@ -615,7 +612,6 @@ const en: Content = {
   contact: {
     nav: "Contact",
     lines: ["Tell us", "what you're planning."],
-    note: "Tell us a little about your project. We'll review your message and get back to you within one business day. Prefer email? You can reach us directly at",
   },
 
   form: {
