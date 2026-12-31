@@ -49,7 +49,7 @@ chat completions format. The API key and the facts live outside `public_html`.
 - **Setup, key, tests and troubleshooting:** [`deploy/CHATBOT.md`](deploy/CHATBOT.md)
 - **What it may say:** `deploy/ravand-chat-knowledge.md`
 - **Its texts on the page:** `chat` in `lib/content.ts`
-- **Look and motion:** the chat section of `app/globals.css`; its logo is `components/chat/orb.ts`
+- **Look and motion:** the chat section of `app/globals.css` and `components/chat/panel.tsx`; its logo is `components/chat/orb.ts`
 
 Without PHP (`npm run dev`, or a Vercel preview) the chat opens and says it isn't available.
 
