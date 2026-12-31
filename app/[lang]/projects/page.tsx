@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { Fluid } from "@/components/fluid";
 import { ProjectCard } from "@/components/project-card";
 import { Lines } from "@/components/reveal";
@@ -33,21 +33,20 @@ export default async function ProjectsPage() {
         </div>
       </section>
 
-      {/* Below the first screen: hydrated in its own piece (see app/[lang]/page.tsx). */}
-      <Suspense>
-        <section data-world="mark" data-label={t.work.listNav} aria-label={t.work.listLabel} className="wrap pt-16 pb-10 md:pt-20">
-          {/* Three in a row on wide screens when the count allows it, as on the home page. */}
-          <ul className={`grid gap-x-[2vw] gap-y-18 md:grid-cols-2 md:gap-y-24 ${list.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
-            {list.map((p, i) => (
-              <li key={p.slug} id={p.slug} className="scroll-mt-28">
-                <Fluid depth={i % 2 ? 1 : 0.7}>
-                  <ProjectCard project={p} newTab={t.ui.newTab} vpn={t.ui.vpn} rtl={t.dir === "rtl"} level={2} eager />
-                </Fluid>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </Suspense>
+      {/* The first cards show on the first screen, so the list has no Suspense boundary (see
+          app/[lang]/page.tsx). Their row loads at once, the rest as the visitor gets near. */}
+      <section data-world="mark" data-label={t.work.listNav} aria-label={t.work.listLabel} className="wrap pt-16 pb-10 md:pt-20">
+        {/* Three in a row on wide screens when the count allows it, as on the home page. */}
+        <ul className={`grid gap-x-[2vw] gap-y-18 md:grid-cols-2 md:gap-y-24 ${list.length % 3 === 0 ? "lg:grid-cols-3" : ""}`}>
+          {list.map((p, i) => (
+            <li key={p.slug} id={p.slug} className="scroll-mt-28">
+              <Fluid depth={i % 2 ? 1 : 0.7}>
+                <ProjectCard project={p} newTab={t.ui.newTab} vpn={t.ui.vpn} rtl={t.dir === "rtl"} level={2} eager={i < 3} />
+              </Fluid>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

@@ -38,6 +38,21 @@ Also: first-visit preloader, slanted page transitions, Lenis smooth scrolling, s
 that expand as glass sheets, text reveals that come and go. Everything respects
 `prefers-reduced-motion`, and content stays visible without JavaScript.
 
+## Chat assistant
+
+The 3D logo in the corner opens a chat that answers in Persian and English. The page
+(`components/chat/`, `lib/assistant.ts`) posts each question to the site's own PHP endpoint,
+`public/api/chat.php`, and shows the answer as it is written. The endpoint adds the rules, the
+company's facts and the earlier turns, and calls ParsPack AI Studio, or any API in OpenAI's
+chat completions format. The API key and the facts live outside `public_html`.
+
+- **Setup, key, tests and troubleshooting:** [`deploy/CHATBOT.md`](deploy/CHATBOT.md)
+- **What it may say:** `deploy/ravand-chat-knowledge.md`
+- **Its texts on the page:** `chat` in `lib/content.ts`
+- **Look and motion:** the chat section of `app/globals.css`; its logo is `components/chat/orb.ts`
+
+Without PHP (`npm run dev`, or a Vercel preview) the chat opens and says it isn't available.
+
 ## Languages and themes
 
 - **Persian** (default, right to left) lives at the plain URLs: `/`, `/about`, `/projects`,
@@ -59,9 +74,13 @@ that expand as glass sheets, text reveals that come and go. Everything respects
   faded, filtered, clipped or masked ancestor contains. So motion never fades or filters
   a parent of glass: reveals that hold glass only move, fluid cards fade their content
   while the pane keeps its full frost, and entrance animations leave no filter behind.
-- **Loading**: every section is its own Suspense boundary, so React hydrates the page in
-  short pieces. On a first load, sections below the first screen skip layout until the
-  page is ready (`components/render-ahead.tsx`). The particle world and code field start
+- **Loading**: every section below the first screen is its own Suspense boundary, so React
+  hydrates the page in short pieces. The header and the first section have none, so they
+  are in the first paint and nothing jumps. The loader is played by a small script in the
+  page (`lib/preloader-script.ts`), so it does not wait for React. The logos of the
+  technology strip are one cached file (`components/tech-icons.svg`). On a first load,
+  sections below the first screen skip layout until the page is ready
+  (`components/render-ahead.tsx`). The particle world and code field start
   after the loader, in idle time; the world morphs on the GPU. The 3D approach scene is
   built in quiet moments soon after load (in steps, shaders compiled one material at a
   time), never mid-scroll.
@@ -105,10 +124,10 @@ guillemets), because روند is also an everyday word; see the Persian copywrit
 ## Hosting (cPanel: Apache, PHP, MySQL)
 
 The site is a static export (`output: "export"` in `next.config.ts`) served by Apache, with
-a small PHP endpoint for the contact form.
+small PHP endpoints for the contact form and the chat assistant.
 
 **Build:** `npm run build` writes the whole site to `out/` (HTML, assets, `.htaccess`,
-`api/contact.php`). Upload the **contents** of `out/` to `public_html/` (including the
+`api/`). Upload the **contents** of `out/` to `public_html/` (including the
 hidden `.htaccess`), replacing the previous files.
 
 **`public/.htaccess`** (copied into `out/`):
@@ -143,8 +162,10 @@ Apache + PHP + MySQL setup serving `out/`), so in development it shows "not sent
 - `app/[lang]/page.tsx`: homepage (hero, stats, brands, sample projects, approach, contact)
 - `app/[lang]/about`, `app/[lang]/projects`, `app/[lang]/contact`: the other pages
 - `public/api/contact.php`: the contact form endpoint (see Hosting)
+- `public/api/chat.php`, `public/api/chat-core.php`: the chat assistant's endpoint and its parts
 - `public/.htaccess`: Apache routing, caching and security headers (see Hosting)
-- `deploy/ravand-config.sample.php`: settings template for the form (kept outside `public_html`)
+- `deploy/ravand-config.sample.php`: settings template for the form and the chat (kept outside `public_html`)
+- `deploy/CHATBOT.md`, `deploy/ravand-chat-knowledge.md`, `deploy/ravand-chat-check.php`: the assistant's setup guide, its facts, and a check to run on the server
 - `app/[lang]/missing/`: the "page not found" page Apache serves for unknown addresses
 - `components/world/`: the particle world behind every page
 - `components/circuit-field.tsx`: dot-matrix "code" field with tracking boxes in the hero

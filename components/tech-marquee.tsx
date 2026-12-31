@@ -1,45 +1,31 @@
-import type { IconType } from "react-icons";
-import { GrMysql } from "react-icons/gr";
-import {
-  SiCss,
-  SiFigma,
-  SiGit,
-  SiGithub,
-  SiHtml5,
-  SiJavascript,
-  SiNextdotjs,
-  SiNodedotjs,
-  SiPhp,
-  SiPostgresql,
-  SiReact,
-  SiTailwindcss,
-  SiThreedotjs,
-  SiTypescript,
-  SiVercel,
-  SiVuedotjs,
-} from "react-icons/si";
 import { SnowCap, SnowmanAndGifts } from "@/components/festive-decor";
+import sprite from "@/components/tech-icons.svg";
 import { getT } from "@/lib/i18n-server";
 
-/* Names are the same in both languages. Add or remove a tool here; the loop adapts. */
-const tech: { name: string; Icon: IconType }[] = [
-  { name: "Next.js", Icon: SiNextdotjs },
-  { name: "React.js", Icon: SiReact },
-  { name: "Node.js", Icon: SiNodedotjs },
-  { name: "Vue.js", Icon: SiVuedotjs },
-  { name: "PHP", Icon: SiPhp },
-  { name: "TypeScript", Icon: SiTypescript },
-  { name: "JavaScript", Icon: SiJavascript },
-  { name: "Tailwind CSS", Icon: SiTailwindcss },
-  { name: "Three.js", Icon: SiThreedotjs },
-  { name: "PostgreSQL", Icon: SiPostgresql },
-  { name: "MySQL", Icon: GrMysql },
-  { name: "HTML5", Icon: SiHtml5 },
-  { name: "CSS", Icon: SiCss },
-  { name: "Figma", Icon: SiFigma },
-  { name: "Git", Icon: SiGit },
-  { name: "GitHub", Icon: SiGithub },
-  { name: "Vercel", Icon: SiVercel },
+/*
+  Names are the same in both languages; the loop adapts to the list. The logos are symbols in
+  tech-icons.svg, loaded once and kept by the browser, because written into the page they would
+  be sent four times over (two copies of the list, each as HTML and as React's data). To add a
+  tool, add its name and id here and a <symbol> with that id there.
+*/
+const tech: [name: string, id: string][] = [
+  ["Next.js", "next-js"],
+  ["React.js", "react-js"],
+  ["Node.js", "node-js"],
+  ["Vue.js", "vue-js"],
+  ["PHP", "php"],
+  ["TypeScript", "typescript"],
+  ["JavaScript", "javascript"],
+  ["Tailwind CSS", "tailwind-css"],
+  ["Three.js", "three-js"],
+  ["PostgreSQL", "postgresql"],
+  ["MySQL", "mysql"],
+  ["HTML5", "html5"],
+  ["CSS", "css"],
+  ["Figma", "figma"],
+  ["Git", "git"],
+  ["GitHub", "github"],
+  ["Vercel", "vercel"],
 ];
 
 /*
@@ -62,9 +48,11 @@ export async function TechMarquee() {
             <div className="marquee-track">
               {[false, true].map((copy) => (
                 <ul key={String(copy)} aria-hidden={copy || undefined} className="marquee-list">
-                  {tech.map(({ name, Icon }) => (
-                    <li key={name} className="flex flex-none items-center gap-3 text-muted transition-colors duration-300 hover:text-ink">
-                      <Icon aria-hidden="true" className="size-7 flex-none md:size-9" />
+                  {tech.map(([name, id]) => (
+                    <li key={id} className="flex flex-none items-center gap-3 text-muted transition-colors duration-300 hover:text-ink">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-7 flex-none md:size-9">
+                        <use href={`${sprite.src}#${id}`} />
+                      </svg>
                       <span className="text-base leading-none font-medium whitespace-nowrap md:text-lg">{name}</span>
                     </li>
                   ))}

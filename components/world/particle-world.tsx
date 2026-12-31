@@ -106,7 +106,9 @@ export function ParticleWorld() {
       pointer.y += (pointer.ty - pointer.y) * ease(0.05, f);
       const m = pick();
       dim += (m.dim - dim) * ease(0.08, f);
-      if (scene && !m.rest) {
+      // The chat panel covers the whole page on small screens (see components/chat).
+      const covered = document.documentElement.classList.contains("chat-cover");
+      if (scene && !m.rest && !covered) {
         // Lite tier: the full frame rate (60 at most) while something is moving, the shared 30 fps beat at rest.
         const moving = m.t !== shown.t || m.a !== shown.a || m.b !== shown.b || Math.abs(vel) > 0.5 || Math.abs(m.dim - dim) > 0.01 || now - stirred < 200;
         if (!lite || reduced || (moving ? now - lastDraw > 14 : slowTick(now))) {
@@ -117,7 +119,7 @@ export function ParticleWorld() {
           [shown.a, shown.b, shown.t] = [m.a, m.b, m.t];
         }
       }
-      // Behind a section's own panel (m.rest) the loop keeps watching but draws nothing.
+      // Behind a section's own panel (m.rest) or the open chat the loop keeps watching but draws nothing.
       if (!document.hidden && !reduced) raf = requestAnimationFrame(frame);
     };
     const kick = () => {

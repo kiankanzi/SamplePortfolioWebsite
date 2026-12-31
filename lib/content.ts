@@ -305,6 +305,53 @@ const fa = {
     again: "ارسال درخواست جدید",
   },
 
+  /* The assistant (components/chat). Its answers may only repeat facts found elsewhere in this file. */
+  chat: {
+    name: "دستیار روند",
+    role: "دستیار مجازی",
+    offline: "به اینترنت وصل نیستید",
+    open: "باز کردن گفتگو با دستیار روند",
+    unread: "پاسخ تازه دارید",
+    close: "بستن گفتگو",
+    reset: "گفتگوی تازه",
+    hint: "سؤالی دارید؟",
+    hello: "چه کمکی از ما برمی‌آید؟",
+    intro: "درباره‌ی خدمات، هزینه و مراحل کار بپرسید.",
+    placeholder: "سؤالتان را بنویسید",
+    send: "ارسال سؤال",
+    stop: "توقف پاسخ",
+    waiting: "در حال نوشتن…",
+    stopped: "پاسخ متوقف شد",
+    /* Why an answer did not arrive. After "down", the ways to reach the team are listed. */
+    faults: {
+      net: "پاسخ نرسید. اتصال اینترنت را بررسی کنید و دوباره بفرستید.",
+      limit: "در زمان کوتاهی پیام‌های زیادی رسیده است. کمی بعد دوباره بفرستید.",
+      busy: "دستیار الان پاسخگو نیست. چند لحظه بعد دوباره بفرستید.",
+      down: "دستیار الان در دسترس نیست. از این راه‌ها به تیم پیام بدهید.",
+    },
+    retry: "ارسال دوباره",
+    latest: "رفتن به آخر گفتگو",
+    /* What each kind of site is for, in the order of form.types. */
+    services: [
+      "کسب‌وکار، خدمات و راه‌های تماستان را در چند صفحه معرفی می‌کند.",
+      "مشتری محصول را پیدا می‌کند، به سبد خرید می‌برد و سفارش می‌دهد.",
+      "یک صفحه با یک هدف مشخص، مثل معرفی محصول یا ثبت‌نام.",
+      "کاربران وارد حسابشان می‌شوند و کارشان را آنلاین انجام می‌دهند.",
+    ],
+    more: "ادامه بدهید",
+    note: "پاسخ‌ها را هوش مصنوعی می‌نویسد و ممکن است اشتباه باشند",
+    start: "نوشتن درباره‌ی پروژه",
+    email: "ایمیل",
+    ask: {
+      services: "چه سایت‌هایی می‌سازید؟",
+      price: "هزینه چطور مشخص می‌شود؟",
+      time: "ساخت سایت چقدر طول می‌کشد؟",
+      process: "مراحل کار چیست؟",
+      work: "نمونه‌کارهایتان را نشان دهید",
+      contact: "می‌خواهم با تیم صحبت کنم",
+    },
+  },
+
   notFound: {
     title: "صفحه پیدا نشد",
     lines: ["این صفحه", "در دسترس نیست"],
@@ -594,6 +641,51 @@ const en: Content = {
     sentText:
       "Thanks for getting in touch. We'll review your inquiry and reply within one business day.",
     again: "Send another inquiry",
+  },
+
+  chat: {
+    name: "Ravand Assistant",
+    role: "Virtual assistant",
+    offline: "You are offline",
+    open: "Open chat with the Ravand assistant",
+    unread: "New reply",
+    close: "Close chat",
+    reset: "New chat",
+    hint: "Have a question?",
+    hello: "How can we help?",
+    intro: "Ask about our services, pricing or how we work.",
+    placeholder: "Type your question",
+    send: "Send question",
+    stop: "Stop reply",
+    waiting: "Writing…",
+    stopped: "Reply stopped",
+    faults: {
+      net: "The reply didn't arrive. Check your connection and send it again.",
+      limit: "A lot of messages arrived in a short time. Send it again in a little while.",
+      busy: "The assistant can't reply just now. Send it again in a moment.",
+      down: "The assistant isn't available right now. You can reach the team directly.",
+    },
+    retry: "Send again",
+    latest: "Go to the end of the chat",
+    /* What each kind of site is for, in the order of form.types. */
+    services: [
+      "Presents your business, your services and how to reach you, across a few pages.",
+      "Customers find a product, add it to the cart and place an order.",
+      "One page with one clear goal, such as a product launch or a sign-up.",
+      "People sign in to their account and get their work done online.",
+    ],
+    more: "Please continue",
+    note: "Replies are written by AI and can be wrong.",
+    start: "Tell us about your project",
+    email: "Email",
+    ask: {
+      services: "What kinds of websites do you build?",
+      price: "How is the price worked out?",
+      time: "How long does a website take?",
+      process: "What are the steps?",
+      work: "Show me your work",
+      contact: "I'd like to talk to the team",
+    },
   },
 
   notFound: {

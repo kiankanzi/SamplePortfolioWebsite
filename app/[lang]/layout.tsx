@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
+import { ChatDock } from "@/components/chat/dock";
 import { Festive } from "@/components/festive";
 import { FxLayer } from "@/components/fx-layer";
 import { I18nProvider } from "@/components/i18n";
@@ -18,6 +19,7 @@ import { TechMarquee } from "@/components/tech-marquee";
 import { ParticleWorld } from "@/components/world/particle-world";
 import { getContent, isLocale, locales } from "@/lib/content";
 import { alternatesFor } from "@/lib/i18n-server";
+import { preloaderScript } from "@/lib/preloader-script";
 import { headScript } from "@/lib/ready";
 import "../globals.css";
 
@@ -100,9 +102,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <Suspense>
             <FxLayer />
           </Suspense>
-          <Suspense>
-            <SiteHeader />
-          </Suspense>
+          {/* No boundary: like the first section, the header must be in the first paint (see page.tsx). */}
+          <SiteHeader />
           <main id="main" className="relative flex-1">
             {children}
           </main>
@@ -113,6 +114,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <Suspense>
             <ScrollProgress />
           </Suspense>
+          <Suspense>
+            <ChatDock />
+          </Suspense>
+          {/* Last on purpose: a script here waits for the stylesheet, and the browser reads no
+              further meanwhile. Higher up, the first paint could come without the headline. */}
+          <script dangerouslySetInnerHTML={{ __html: preloaderScript }} />
         </I18nProvider>
       </body>
     </html>

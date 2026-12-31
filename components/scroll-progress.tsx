@@ -87,7 +87,7 @@ export function ScrollProgress() {
   return (
     <nav
       aria-label={t.ui.progress}
-      className="lg fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full py-2 ps-4 pe-2 text-xs md:bottom-5 md:gap-4"
+      className="progress-capsule lg fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full py-2 ps-4 pe-2 text-xs md:bottom-5 md:gap-4"
     >
       <span ref={name} className="hidden min-w-[5.5rem] font-medium text-ink sm:inline" aria-live="off" />
       <ol className="flex items-center gap-1">

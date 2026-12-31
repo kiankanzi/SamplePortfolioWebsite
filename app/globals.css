@@ -73,6 +73,13 @@ html {
   user-select: none;
 }
 
+/* Text fields stay out of that: Safari does not let people type where selection is off. */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* Only the root paints the void, so the particle world (a fixed layer below the
    content) shows through the body. */
 body {
@@ -862,6 +869,768 @@ body {
   margin: -2.25rem 0 0 -2.25rem;
 }
 
+/* ---------- Chat assistant (components/chat) ----------
+   A launcher in the corner and a glass panel that opens over it. One logo (a canvas) moves
+   between three slots: the launcher, the welcome screen and the panel's header. Until its
+   shader has loaded, and where there is no WebGL, each slot shows a still one in CSS.
+   Its size follows the viewport's shorter side, so it suits a small phone, a phone on its
+   side and a very large screen alike; the shader redraws it to match (chat/orb.ts). */
+.chat-dock {
+  --chat-logo: clamp(3rem, 2.7rem + 2.3vmin, 5.5rem);
+  --chat-logo-big: clamp(5.25rem, 12.4dvh, 7rem);
+  --chat-side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  position: relative;
+  z-index: 45;
+  /* Stays on top until the orb has flown home. */
+  transition: z-index 0s 0.65s;
+}
+.chat-dock[data-open="true"] {
+  z-index: 60;
+  transition-delay: 0s;
+}
+:root:not(.js) .chat-dock {
+  display: none;
+}
+@media (width >= 40rem) {
+  .chat-dock {
+    --chat-side: 1.5rem;
+  }
+}
+@media (width >= 64rem) {
+  .chat-dock {
+    --chat-side: max(5vw, 2.5rem);
+  }
+}
+
+.orb-slot {
+  display: block;
+  border-radius: 999px;
+}
+/* The same pose as the shader's first frame, so the change-over does not show. */
+.orb-slot::before {
+  content: "";
+  display: block;
+  aspect-ratio: 1;
+  border-radius: inherit;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M39.5 27 30.5 56M68 27 59 56' stroke='%23f1f3f8' stroke-width='11' stroke-linecap='round'/></svg>") center / 100% 100% no-repeat,
+    radial-gradient(ellipse 46% 30% at 30% 20%, rgb(120 128 145 / 0.42), transparent),
+    radial-gradient(circle at 34% 34%, transparent 52%, rgb(20 74 190 / 0.75) 82%),
+    #0c0e14;
+}
+.orb-on .orb-slot::before {
+  content: none;
+}
+.orb-slot > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Launcher */
+.chat-launch {
+  position: fixed;
+  inset-inline-end: var(--chat-side);
+  bottom: 2rem;
+  width: var(--chat-logo);
+  height: var(--chat-logo);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chat-launch:focus-visible {
+  border-radius: 999px;
+}
+.chat-launch > .orb-slot {
+  width: 100%;
+  height: 100%;
+  transition: scale 0.45s var(--ease-fluid);
+}
+.chat-launch:active > .orb-slot {
+  scale: 0.94;
+}
+/* Light the orb throws around it. */
+.chat-launch::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgb(60 120 255 / 0.5) 30%, rgb(60 120 255 / 0.14) 50%, transparent 68%);
+  opacity: 0.7;
+  transition:
+    opacity 0.5s var(--ease-fluid),
+    scale 0.5s var(--ease-fluid);
+  pointer-events: none;
+}
+:root[data-theme="light"] .chat-launch::before {
+  opacity: 0.45;
+}
+.chat-dock[data-open="true"] :is(.chat-launch::before, .chat-launch > .orb-slot::before) {
+  opacity: 0;
+}
+.chat-unread {
+  position: absolute;
+  top: 0.1rem;
+  inset-inline-end: 0.1rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px var(--color-void);
+}
+.chat-hint {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(100% + 0.85rem);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  translate: -0.5rem -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s var(--ease-fluid),
+    translate 0.45s var(--ease-fluid);
+}
+:root[dir="ltr"] .chat-hint {
+  translate: 0.5rem -50%;
+}
+@media (width >= 64rem) {
+  .chat-launch:focus-visible .chat-hint,
+  .chat-hint[data-show="true"] {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+}
+@media (hover: hover) {
+  .chat-launch:hover > .orb-slot {
+    scale: 1.07;
+  }
+  .chat-launch:hover::before {
+    opacity: 1;
+    scale: 1.1;
+  }
+}
+@media (hover: hover) and (width >= 64rem) {
+  .chat-launch:hover .chat-hint {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+}
+/* Short screens: the first section's buttons end just above the orb. */
+@media (height < 40rem) {
+  .chat-launch {
+    bottom: 1.5rem;
+  }
+}
+/* On phones the orb stands beside the progress capsule, which moves over to leave it room. */
+@media (width < 40rem) {
+  .progress-capsule {
+    margin-left: 1.875rem;
+  }
+  :root[dir="ltr"] .progress-capsule {
+    margin-left: -1.875rem;
+  }
+}
+@media (width < 22.5rem) {
+  .progress-capsule {
+    gap: 0.35rem;
+    padding-inline: 0.65rem 0.35rem;
+  }
+  .progress-capsule li button > span:not([data-current]) {
+    width: 0.75rem;
+  }
+}
+/* The pointer's glass ring would blur the text being read. */
+body:has(.chat-frame:hover) .cursor-ring {
+  opacity: 0 !important;
+}
+
+/* Panel */
+.chat-frame {
+  position: fixed;
+  inset-inline-end: var(--chat-side);
+  bottom: 1.25rem;
+  width: 26rem;
+  height: min(42rem, 100dvh - 7rem);
+  outline: none;
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+.chat-dock[data-open="true"] .chat-frame {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.chat-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-stage);
+  transform-origin: 0% 100%;
+  opacity: 0;
+  transform: translateY(1rem) scale(0.97);
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.3s var(--ease-fluid);
+}
+:root[dir="ltr"] .chat-sheet {
+  transform-origin: 100% 100%;
+}
+.chat-dock[data-open="true"] .chat-sheet {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.55s var(--ease-arrive);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.97);
+  }
+}
+/* Denser than the site's other glass, so text stays clear over anything, and no refraction. */
+.chat-dock .chat-sheet {
+  background: linear-gradient(150deg, rgb(17 21 31 / 0.88), rgb(7 9 15 / 0.84));
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+  --lg-spot: 260px;
+  --lg-sheen: 0.25;
+}
+:root[data-theme="light"] .chat-dock .chat-sheet {
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.93), rgb(247 249 253 / 0.9));
+}
+.chat-dock .chat-sheet:hover::after {
+  opacity: 0.4;
+}
+.chat-orb-big,
+.chat-orb-small {
+  position: absolute;
+  pointer-events: none;
+}
+.chat-orb-big {
+  top: 4.75rem;
+  left: calc(50% - var(--chat-logo-big) / 2);
+  width: var(--chat-logo-big);
+  height: var(--chat-logo-big);
+}
+.chat-orb-small {
+  top: 0.95rem;
+  inset-inline-start: 1rem;
+  width: 2.35rem;
+  height: 2.35rem;
+}
+.chat-frame[data-compact="true"] .chat-orb-big,
+.chat-frame[data-compact="false"] .chat-orb-small {
+  visibility: hidden;
+}
+
+.chat-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  height: 4.25rem;
+  padding-inline: 1.15rem 0.75rem;
+}
+.chat-title {
+  flex: 1;
+  min-width: 0;
+  pointer-events: none; /* it slides over its neighbours to make room for the orb */
+  transition: translate 0.55s var(--ease-fluid);
+}
+.chat-title h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.chat-title p {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+.chat-title p[data-offline] {
+  color: #f0a35b;
+}
+:root[data-theme="light"] .chat-title p[data-offline] {
+  color: #9a4b00;
+}
+/* Makes room for the orb when it lands in the header. */
+.chat-frame[data-compact="true"] .chat-title {
+  translate: -3rem 0;
+}
+:root[dir="ltr"] .chat-frame[data-compact="true"] .chat-title {
+  translate: 3rem 0;
+}
+.chat-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    color 0.3s var(--ease-fluid),
+    background-color 0.3s var(--ease-fluid);
+}
+.chat-icon > svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.chat-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0.75rem 1.15rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-over) 18%, transparent) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 1.25rem), transparent);
+}
+.chat-talk {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.chat-welcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: calc(var(--chat-logo-big) + 1rem);
+  text-align: center;
+}
+.chat-frame[data-compact="true"] .chat-welcome {
+  padding-top: 0.5rem;
+}
+.chat-hello {
+  margin-bottom: 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* At the bottom, by the field and within reach of a thumb. */
+.chat-openers {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+}
+.chat-opener {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-over) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-over) 7%, transparent);
+  font-size: 0.9rem;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--ease-fluid),
+    box-shadow 0.3s var(--ease-fluid);
+}
+
+/* A turn: the question in a blue bubble, the answer as plain text with what belongs to it. */
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+.chat-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  font-size: 0.925rem;
+  line-height: 1.85;
+}
+:root[dir="ltr"] .chat-turn {
+  line-height: 1.65;
+}
+.chat-turn + .chat-turn {
+  margin-top: 1.6rem;
+}
+.chat-question {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.5rem 1rem;
+  border-radius: 1.15rem;
+  border-end-end-radius: 0.35rem;
+  background: #0a4fb8;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  color: #fff;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  animation: chat-in 0.45s var(--ease-arrive);
+}
+.chat-opener > span:last-child {
+  color: var(--color-muted);
+}
+.chat-answer,
+.chat-card :is(dd, p) {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.chat-answer {
+  white-space: pre-line;
+}
+.chat-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.7rem;
+}
+.chat-waiting > i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-accent-bright);
+  animation: chat-dot 1.2s ease-in-out infinite;
+}
+.chat-waiting > i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.chat-waiting > i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@keyframes chat-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+.chat-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  animation: chat-in 0.5s var(--ease-arrive);
+}
+.chat-card {
+  padding: 0.35rem 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-over) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-over) 7%, transparent);
+}
+.chat-card > * {
+  padding-block: 0.7rem;
+}
+.chat-card > * + * {
+  border-top: 1px solid color-mix(in srgb, var(--color-over) 8%, transparent);
+}
+.chat-card :is(dt, strong) {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.chat-card :is(dd, p) {
+  font-size: 0.825rem;
+  line-height: 1.8;
+  color: var(--color-muted);
+}
+.chat-steps {
+  counter-reset: step;
+}
+.chat-steps > li {
+  position: relative;
+  padding-inline-start: 1.75rem;
+  counter-increment: step;
+}
+.chat-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.7rem;
+  color: var(--color-accent-bright);
+}
+/* Runs to the panel's edges, so the next card shows there is more. */
+.chat-work {
+  display: flex;
+  gap: 0.6rem;
+  margin-inline: -1.15rem;
+  padding-inline: 1.15rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.15rem;
+  scrollbar-width: none;
+}
+.chat-work > li {
+  flex: none;
+  width: 12.5rem;
+  scroll-snap-align: start;
+}
+.chat-work a {
+  display: block;
+}
+.chat-work img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-over) 12%, transparent);
+}
+.chat-work strong {
+  display: block;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  font-size: 0.825rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-link {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 0.4em;
+}
+.chat-ways {
+  display: grid;
+  gap: 0.5rem;
+}
+.chat-ways a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.9rem;
+  padding-inline: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-over) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-over) 7%, transparent);
+  font-size: 0.9rem;
+  transition: background-color 0.3s var(--ease-fluid);
+}
+.chat-ways li:first-child a {
+  background: linear-gradient(135deg, rgb(24 86 200), rgb(7 64 152));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  color: #fff;
+}
+.chat-ways svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.chat-ways bdi {
+  margin-inline-start: auto;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+.chat-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chat-chip {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 1.25rem;
+  background: var(--color-accent-soft);
+  font-size: 0.825rem;
+  line-height: 1.6;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease-fluid);
+}
+.chat-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: #f0a35b;
+}
+:root[data-theme="light"] .chat-failed {
+  color: #9a4b00;
+}
+.chat-failed .chat-chip {
+  color: var(--color-ink);
+}
+
+/* Writing */
+.chat-foot {
+  position: relative;
+  flex: none;
+  padding: 0 0.75rem 0.7rem;
+}
+.chat-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 1.6rem;
+  background: color-mix(in srgb, var(--color-void) 55%, transparent);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-over) 12%, transparent);
+  transition: box-shadow 0.4s var(--ease-fluid);
+}
+.chat-field:focus-within {
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.28),
+    inset 0 0 0 1px rgb(91 143 240 / 0.75),
+    0 0 26px -10px rgb(91 143 240);
+}
+/* 16px or more, or iOS zooms the page when the field is focused. */
+.chat-field textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 8.5rem;
+  padding: 0.55rem 0.85rem;
+  resize: none;
+  background: none;
+  font-size: 1rem;
+  line-height: 1.6;
+  outline: none;
+  scrollbar-width: none;
+}
+.chat-field textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+.chat-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(30 95 215), rgb(7 64 152));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    opacity 0.3s var(--ease-fluid),
+    transform 0.35s var(--ease-fluid);
+}
+.chat-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.chat-send:not(:disabled):active {
+  transform: scale(0.94);
+}
+.chat-send > svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+:is(.chat-send, .chat-icon, .chat-latest):focus-visible {
+  border-radius: 999px;
+}
+:is(.chat-opener, .chat-ways a, .chat-chip):focus-visible {
+  border-radius: 1rem;
+  outline-offset: 2px;
+}
+.chat-note {
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-muted);
+}
+.chat-latest {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: calc(50% - 1.25rem);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-over) 12%, transparent),
+    0 8px 20px -8px rgb(0 0 0 / 0.6);
+  cursor: pointer;
+  opacity: 0;
+  translate: 0 0.4rem;
+  visibility: hidden;
+  transition:
+    opacity 0.25s var(--ease-fluid),
+    translate 0.35s var(--ease-fluid),
+    visibility 0s 0.25s;
+}
+.chat-latest[data-show="true"] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.chat-latest > svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+@media (hover: hover) {
+  .chat-icon:hover {
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-over) 9%, transparent);
+  }
+  .chat-opener:hover,
+  .chat-ways li:not(:first-child) a:hover {
+    background: color-mix(in srgb, var(--color-over) 10%, transparent);
+  }
+  .chat-ways li:first-child a:hover {
+    background: rgb(24 86 200);
+  }
+  .chat-chip:hover {
+    background: color-mix(in srgb, var(--color-accent-bright) 28%, transparent);
+  }
+}
+
+/* Small screens: the panel covers the page and keeps clear of the keyboard, whose height
+   the script passes in as --view-h and --view-top. */
+.chat-scrim {
+  display: none;
+}
+@media (max-width: 40rem), (max-height: 30rem) {
+  .chat-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgb(3 4 8 / 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease-out;
+  }
+  .chat-dock[data-open="true"] .chat-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .chat-frame {
+    inset-inline: 0.5rem;
+    top: calc(var(--view-top, 0px) + 0.5rem);
+    bottom: auto;
+    width: auto;
+    height: calc(var(--view-h, 100dvh) - 1rem);
+  }
+  .chat-dock .chat-sheet {
+    background: #0a0d14;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-theme="light"] .chat-dock .chat-sheet {
+    background: #f8f9fc;
+  }
+  :root.chat-cover {
+    overflow: hidden;
+  }
+}
+
 /* ---------- Preloader: the mark fills in as the counter runs, then flies to the logo ---------- */
 #preloader {
   position: fixed;
@@ -1096,7 +1865,8 @@ body {
   .cursor-ring {
     display: none;
   }
-  .avail-dot::after {
+  .avail-dot::after,
+  .chat-dock * {
     animation: none;
   }
   /* Standing still, the strip shows every tool once, wrapped and centred. */
@@ -1132,6 +1902,12 @@ body {
 
 /* Users who ask for less transparency get solid surfaces instead of glass. */
 @media (prefers-reduced-transparency: reduce) {
+  .chat-dock .chat-sheet,
+  :root[data-theme="light"] .chat-dock .chat-sheet {
+    background: var(--color-paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
   .lg,
   .pill-light,
   .pill-dark,
