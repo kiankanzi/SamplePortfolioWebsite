@@ -1,12 +1,33 @@
 import type { Locale } from "@/lib/content";
 
 /*
-  Copy of the homepage sections that are drawn on the server only (questions, contact).
+  Copy of the homepage sections that are drawn on the server only (work, questions, contact).
   It is kept out of lib/content.ts on purpose: that file is part of the script every page
   loads, in both languages. Import this one from Server Components only, and pass what a
   client component needs as props, so these texts reach the visitor as HTML and nothing else.
 */
+export type HomeProject = { name: string; sub: string; kind: "business" | "store" | "platform" };
+
 const fa = {
+  work: {
+    note: "طرح را پیش از ساخت می‌بینید و تأیید می‌کنید. دستگیره را بکشید و طرح را با سایت نهایی مقایسه کنید.",
+    plan: "طرح",
+    live: "سایت نهایی",
+    slide: "مقایسه‌ی طرح با سایت نهایی",
+    visit: "باز کردن atiehprint.com",
+    show: "نوع پروژه",
+    filters: { all: "همه", business: "وب‌سایت شرکتی", store: "فروشگاه اینترنتی", platform: "پلتفرم" },
+    /* In the order they are shown. A project that is not listed here comes last, under "all" only. */
+    projects: {
+      Fitora: { name: "فیتورا", sub: "باشگاه آنلاین", kind: "platform" },
+      "karen-gallery": { name: "گالری ساعت کارن", sub: "فروشگاه نمایشی ساعت", kind: "store" },
+      Sini: { name: "سینی", sub: "سفارش غذا", kind: "platform" },
+      honey: { name: "دسترنج", sub: "فروشگاه نمایشی عسل", kind: "store" },
+      travify: { name: "Travify", sub: "گردشگری", kind: "business" },
+      "tehran-vet-clinic": { name: "کلینیک دامپزشکی طهران", sub: "دامپزشکی", kind: "business" },
+      voltera: { name: "ولترا", sub: "شارژ خودروی برقی", kind: "business" },
+    } as Record<string, HomeProject | undefined>,
+  },
   questions: {
     nav: "سؤال‌ها",
     title: "سؤال‌های پیش از شروع",
@@ -58,6 +79,25 @@ const fa = {
 type HomeContent = typeof fa;
 
 const en: HomeContent = {
+  work: {
+    note: "You see and approve the plan before we build. Drag the handle to compare the two.",
+    plan: "Plan",
+    live: "Live site",
+    slide: "Compare the plan with the live site",
+    visit: "Open atiehprint.com",
+    show: "Project type",
+    filters: { all: "All", business: "Business websites", store: "Online stores", platform: "Platforms" },
+    /* In the order they are shown. A project that is not listed here comes last, under "all" only. */
+    projects: {
+      Fitora: { name: "Fitora", sub: "Online gym", kind: "platform" },
+      "karen-gallery": { name: "Karen Gallery", sub: "Watch boutique, demo", kind: "store" },
+      Sini: { name: "Sini", sub: "Food ordering", kind: "platform" },
+      honey: { name: "Dastranj", sub: "Honey shop, demo", kind: "store" },
+      travify: { name: "Travify", sub: "Travel", kind: "business" },
+      "tehran-vet-clinic": { name: "Tehran Vet Clinic", sub: "Veterinary care", kind: "business" },
+      voltera: { name: "Voltera", sub: "EV charging", kind: "business" },
+    } as Record<string, HomeProject | undefined>,
+  },
   questions: {
     nav: "Questions",
     title: "Questions before we start",

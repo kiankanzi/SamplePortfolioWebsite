@@ -28,7 +28,8 @@ export async function Contact({ headingLevel = "h2" }: { headingLevel?: "h1" | "
   const c = getHomeContent(t.locale).contact;
   const isPage = headingLevel === "h1";
   const Heading = headingLevel;
-  const call = `tel:+98${t.site.phone.replace(/\D/g, "").slice(1)}`;
+  // Written the local way (0912…) or with the country code: both dial the same number.
+  const call = `tel:+98${t.site.phone.replace(/\D/g, "").replace(/^(98|0)/, "")}`;
   return (
     <ScrollPanel
       tone="glass"
