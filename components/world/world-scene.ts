@@ -354,7 +354,7 @@ export async function createWorldScene(canvas: HTMLCanvasElement, count: number)
   hubDot.position.copy(a0);
   arcs.add(hubDot);
 
-  // In season the Earth hangs like a bauble, with a string of lights round it.
+  // In season the Earth has a string of lights round it.
   const season = mat.uniforms.uFestive.value;
   const festive = season
     ? await import("@/components/world/festive-world")

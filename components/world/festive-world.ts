@@ -1,10 +1,9 @@
 import * as THREE from "three";
 
 /*
-  Christmas in the particle world. The Earth becomes a bauble: a gold cap and ring where it
-  hangs from its thread, and a string of small lights wound round it. Everything is points
-  and one line, so it belongs to the same world. Loaded only while html.festive is set
-  (1 December to 6 January, see lib/ready.ts), and drawn only while the Earth is in view.
+  Christmas in the particle world: a string of small lights wound round the Earth. It is
+  points and one line, so it belongs to the same world. Loaded only while html.festive is
+  set (1 December to 6 January, see lib/ready.ts), and drawn only while the Earth is in view.
 */
 export type FestiveWorld = {
   group: THREE.Group;
@@ -15,8 +14,8 @@ export type FestiveWorld = {
 };
 
 /* Mostly warm white-gold; red and green are the accents. */
-const DARK = { gold: 0xffc069, red: 0xff4a3d, green: 0x3ddc8a, cap: 0xffc668, wire: 0xb08a4a };
-const LIGHT = { gold: 0xc77f0a, red: 0xd02f24, green: 0x12804a, cap: 0xc48a1c, wire: 0x8d7340 };
+const DARK = { gold: 0xffc069, red: 0xff4a3d, green: 0x3ddc8a, wire: 0xb08a4a };
+const LIGHT = { gold: 0xc77f0a, red: 0xd02f24, green: 0x12804a, wire: 0x8d7340 };
 
 const vert = /* glsl */ `
   attribute vec3 aColor;
@@ -25,33 +24,26 @@ const vert = /* glsl */ `
   uniform float uTime, uScale;
   varying vec3 vColor;
   varying float vOn;
-  varying float vMetal;
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
-    // Lights on the far side of the globe stay dim behind it; aBeat 0 (the cap) never fades or blinks.
+    // Lights on the far side of the globe stay dim behind it.
     float front = smoothstep(-0.15, 0.55, dot(normalize(normalMatrix * position), normalize(-mv.xyz)));
     float wave = 0.72 + 0.28 * sin(uTime * 1.3 + aBeat * 6.2832);
-    vOn = aBeat > 0.0 ? mix(0.1, 1.0, front) * wave : 1.0;
+    vOn = mix(0.1, 1.0, front) * wave;
     gl_PointSize = uScale * aSize / -mv.z;
     vColor = aColor;
-    // The cap is polished metal: bright bands where its side faces the lamps.
-    vMetal = aBeat > 0.0 ? 0.0 : 1.0;
-    vec3 n = normalize(normalMatrix * vec3(position.x, 0.02, position.z));
-    if (aBeat == 0.0) vColor *= 0.42 + 0.85 * pow(max(0.0, dot(n, vec3(-0.5, 0.0, 0.866))), 5.0) + 0.4 * pow(max(0.0, dot(n, vec3(0.8, 0.0, 0.6))), 9.0);
   }
 `;
 const bulbs = /* glsl */ `
   uniform float uOpacity, uCore;
   varying vec3 vColor;
   varying float vOn;
-  varying float vMetal;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float halo = pow(max(0.0, 1.0 - d), 2.4);
     float core = smoothstep(0.34, 0.12, d);
-    vec4 lamp = vec4(mix(vColor, vec3(1.0, 0.96, 0.9), core * uCore), max(halo * 0.8, core) * uOpacity * vOn);
-    gl_FragColor = vMetal > 0.5 ? vec4(vColor, smoothstep(1.0, 0.55, d) * uOpacity) : lamp;
+    gl_FragColor = vec4(mix(vColor, vec3(1.0, 0.96, 0.9), core * uCore), max(halo * 0.8, core) * uOpacity * vOn);
   }
 `;
 const wire = /* glsl */ `
@@ -93,28 +85,6 @@ export function createFestiveWorld(radius: number, pixelRatio: number, small: bo
       lit++;
     }
   }
-
-  // The cap: a ribbed collar, its lid, the ring and the thread it hangs from.
-  const foot = radius * 0.995;
-  const cap = (p: number[], s: number) => spots.push({ p, c: "cap", s, b: 0 });
-  const RIBS = small ? 22 : 30;
-  for (let i = 0; i < RIBS * 2; i++) {
-    const a = (i / (RIBS * 2)) * Math.PI * 2;
-    const r = 0.27 + (i % 2 ? -0.012 : 0.01);
-    for (let k = 0; k < 7; k++) cap([r * Math.sin(a), foot + 0.01 + k * 0.024, r * Math.cos(a)], i % 2 ? 0.24 : 0.34);
-  }
-  for (let ring = 1; ring < 7; ring++) {
-    const n = ring * 10;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      cap([ring * 0.042 * Math.sin(a), foot + 0.166, ring * 0.042 * Math.cos(a)], 0.3);
-    }
-  }
-  for (let i = 0; i < 56; i++) {
-    const a = (i / 56) * Math.PI * 2;
-    cap([0.082 * Math.sin(a), foot + 0.245 + 0.082 * Math.cos(a), 0.01], 0.32);
-  }
-  for (let i = 0; i < 120; i++) cap([0, foot + 0.33 + i * 0.03, 0.01], 0.2);
 
   const count = spots.length;
   const geo = new THREE.BufferGeometry();
