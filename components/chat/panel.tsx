@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from "react";
-import type { Mood } from "@/components/chat/orb";
+import type { Act, Mood } from "@/components/chat/orb";
 import { useHref, useT } from "@/components/i18n";
 import { AnswerError, NEXT, OPENERS, answer, newId, type Fault, type Subject, type Topic } from "@/lib/assistant";
 import { stripLocale } from "@/lib/content";
@@ -166,7 +166,7 @@ export function ChatPanel({
   onLeave: () => void;
   onUnread: () => void;
   placeOrb: (slot: HTMLElement | null) => void;
-  setMood: (mood: Mood) => void;
+  setMood: (mood: Mood, act?: Act) => void;
 }) {
   const t = useT();
   const c = t.chat;
@@ -355,6 +355,7 @@ export function ChatPanel({
     conversation.current ||= newId();
     setMood("think");
     let parts: string[] = [];
+    let after: Act | undefined;
     try {
       const request = { conversation: conversation.current, request: id, message: question, lang: t.locale };
       const { topic, more } = await answer(request, control.signal, (part) => {
@@ -363,13 +364,15 @@ export function ChatPanel({
         patch({ state: "writing", parts });
       });
       patch({ state: "done", subject: topic, more });
+      after = "smile";
       if (!isOpen.current) onUnread();
     } catch (e) {
+      if (!control.signal.aborted) after = "sorry";
       patch(control.signal.aborted ? { state: "stopped" } : { state: "failed", fault: e instanceof AnswerError ? e.fault : "net" });
     } finally {
       if (running.current === control) {
         running.current = null;
-        setMood("idle");
+        setMood("idle", after);
       }
     }
   }
