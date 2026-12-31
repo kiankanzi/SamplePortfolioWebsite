@@ -40,7 +40,7 @@ that expand as glass sheets, text reveals that come and go. Everything respects
 
 ## Chat assistant
 
-The orb in the corner opens a chat that answers in Persian and English. The page
+The 3D logo in the corner opens a chat that answers in Persian and English. The page
 (`components/chat/`, `lib/assistant.ts`) posts each question to the site's own PHP endpoint,
 `public/api/chat.php`, and shows the answer as it is written. The endpoint adds the rules, the
 company's facts and the earlier turns, and calls ParsPack AI Studio, or any API in OpenAI's
@@ -49,7 +49,7 @@ chat completions format. The API key and the facts live outside `public_html`.
 - **Setup, key, tests and troubleshooting:** [`deploy/CHATBOT.md`](deploy/CHATBOT.md)
 - **What it may say:** `deploy/ravand-chat-knowledge.md`
 - **Its texts on the page:** `chat` in `lib/content.ts`
-- **Look and motion:** the chat section of `app/globals.css`; the orb is `components/chat/orb.ts`
+- **Look and motion:** the chat section of `app/globals.css`; its logo is `components/chat/orb.ts`
 
 Without PHP (`npm run dev`, or a Vercel preview) the chat opens and says it isn't available.
 

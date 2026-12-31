@@ -1,12 +1,15 @@
-import { ease, isLite, slowTick } from "@/lib/lite";
+import { isLite, slowTick } from "@/lib/lite";
 import { prefersReducedMotion } from "@/lib/scroll";
 
 /*
-  The assistant's orb: a glass sphere with ribbons of light flowing inside it, drawn by one
-  small fragment shader on a canvas no larger than the orb (no 3D library).
-  There is a single orb. It lives in whichever slot asks for it (the launcher, the welcome
-  screen or the panel's header) and flies from one to the next.
-  It idles at 30 frames a second, shares the site's ambient beat, and stops in hidden tabs.
+  The assistant's logo: a satin black ball with two porcelain eyes that lean like the strokes
+  of the Ravand mark, drawn by one small fragment shader on a canvas no larger than the logo
+  (no 3D library). There is a single one. It lives in whichever slot asks for it (the
+  launcher, the welcome screen or the panel's header) and flies from one to the next.
+  It glances about, blinks, follows the pointer and answers to the conversation's mood.
+  The slots size it (globals.css); the canvas redraws at the slot's exact pixels whenever the
+  viewport, the zoom or the screen changes, so its edge is sharp at every size.
+  Between two movements it holds still and draws nothing, and it stops in hidden tabs.
 */
 export type Mood = "idle" | "listen" | "think" | "speak";
 export type Orb = {
@@ -15,63 +18,83 @@ export type Orb = {
   dispose(): void;
 };
 
-const ENERGY: Record<Mood, number> = { idle: 0, listen: 0.3, think: 1, speak: 0.55 };
-
 const VERTEX = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const FRAGMENT = `
 precision highp float;
-uniform float size, time, energy, light;
-uniform vec2 look;
+uniform float size, lid, wide, glow, tilt;
+uniform vec2 turn, gaze;
 
-mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float box(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+
+// A flat lamp seen in direction d: c is where it hangs, b its half size.
+float lamp(vec3 d, vec3 c, vec2 b, float r, float roll, float soft) {
+  c = normalize(c);
+  float z = dot(d, c);
+  if (z <= 0.) return 0.;
+  vec3 t = normalize(cross(vec3(0., 1., 0.), c));
+  float k = cos(roll), s = sin(roll);
+  vec2 q = mat2(k, -s, s, k) * vec2(dot(d, t), dot(d, cross(c, t))) / z;
+  return 1. - smoothstep(-soft, soft, box(q, b, r));
+}
+// The room it stands in: a tall window at the upper left, a long lamp above, a blue one behind on the right.
+vec3 room(vec3 d, float soft) {
+  vec3 c = mix(vec3(.006, .008, .014), vec3(.05, .056, .075), smoothstep(-.2, 1., d.y));
+  c += vec3(2.7, 2.85, 3.1) * lamp(d, vec3(-.62, .74, -.02), vec2(.4, .52), .1, .22, .012 + soft) * mix(.35, 1., smoothstep(.3, .95, d.y));
+  c += vec3(.55, .62, .78) * lamp(d, vec3(.25, 1., .25), vec2(.9, .1), .1, .1, .1 + soft);
+  c += vec3(.15, .51, 1.8) * lamp(d, vec3(.95, -.12, -.55), vec2(.34, .9), .3, 0., .38 + soft);
+  return c;
+}
+
+mat3 pose() {
+  float cy = cos(turn.x), sy = sin(turn.x), cx = cos(turn.y), sx = -sin(turn.y), cz = cos(tilt), sz = sin(tilt);
+  return mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy) * mat3(1., 0., 0., 0., cx, sx, 0., -sx, cx) * mat3(cz, sz, 0., -sz, cz, 0., 0., 0., 1.);
+}
+
+// Distance along the surface to the nearer eye; q is a direction in the ball's own frame.
+float eyes(vec3 q) {
+  if (q.z < 0.) return 9.;
+  q = normalize(q);
+  float az = atan(q.x, q.z) - gaze.x, el = asin(clamp(q.y, -1., 1.)) - .1 - gaze.y;
+  vec2 e = vec2((az - (az > 0. ? .315 : -.315)) * cos(el * .8) - el * .27 * mix(.3, 1., lid), el);
+  float h = mix(.026, .205 + wide * .03, lid);
+  e.y -= clamp(e.y, -h, h);
+  return length(e) - (.112 + wide * .012) * mix(.55, 1., lid);
+}
 
 void main() {
-  vec2 p = (gl_FragCoord.xy * 2. - size) / size * 1.03;
-  float d = length(p);
-  float cover = 1. - smoothstep(1. - 4. / size, 1., d);
+  vec2 p = (gl_FragCoord.xy * 2. - size) / size * 1.02;
+  float px = 2.04 / size;
+  vec3 ro = vec3(0., 0., 4.6), rd = normalize(vec3(p * .976, -4.6));
+  float b = dot(ro, rd);
+  float edge = length(ro - rd * b); // closest approach to the centre, for a clean edge
+  float cover = 1. - smoothstep(1. - px * 1.1, 1. + px * .35, edge);
   if (cover <= 0.) { gl_FragColor = vec4(0.); return; }
 
-  // The point on the glass, and the ray bent into the sphere.
-  vec3 n = vec3(p, sqrt(max(0., 1. - d * d)));
-  vec3 ray = refract(vec3(0., 0., -1.), n, .74);
-  float depth = 2. * dot(-ray, n);
+  vec3 n = normalize(ro + rd * (-b - sqrt(max(b * b - dot(ro, ro) + 1., 0.))));
+  mat3 m = pose();
+  vec3 q = n * m;
 
-  // Ribbons: thin sheets of light folded by slow waves, gathered along the ray. Seen
-  // edge-on they brighten to near white; seen flat they are a faint blue veil.
-  vec3 glow = vec3(0.);
-  float fold = .34 + energy * .12;
-  float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5);
-  for (int i = 0; i < 22; i++) {
-    vec3 q = n + ray * depth * (float(i) + .3 + jitter * .4) / 22.;
-    float inside = smoothstep(.02, .55, 1. - dot(q, q));
-    q.xz *= turn(time * .45 + look.x * .8);
-    q.yz *= turn(.55 - look.y * .6);
-    q += fold * sin(q.yzx * 2.6 + time * vec3(.8, 1.1, .7));
-    q += fold * .45 * sin(q.zxy * 4.4 - time * vec3(1.1, .7, .9));
-    float a = q.y + .2 * sin(q.x * 2.2 + time);
-    float b = q.x * .8 - q.z * .6 + .25 * sin(q.y * 3. - time * .8);
-    float sheetA = .012 / (.012 + a * a);
-    float sheetB = .007 / (.007 + b * b);
-    float veil = inside * (sheetA * sheetA + .6 * sheetB * sheetB + .03);
-    glow += veil * mix(vec3(.03, .2, .95), vec3(.3, .58, 1.), smoothstep(-.4, .8, q.x + q.z));
-  }
-  glow *= .18 + energy * .07;
-  glow *= smoothstep(.12, 1.05 - energy * .25, glow.b); // black glass between the threads
-  glow += glow * glow * .8;
+  // The eyes are pressed into the surface and softly filled.
+  float e = eyes(q), k = .004;
+  vec2 g = vec2(
+    eyes(normalize(q + vec3(k, 0., 0.))) - eyes(normalize(q - vec3(k, 0., 0.))),
+    eyes(normalize(q + vec3(0., k, 0.))) - eyes(normalize(q - vec3(0., k, 0.)))
+  ) / (2. * k);
+  vec3 grad = m * vec3(g, 0.);
+  float bevel = smoothstep(.034, 0., e) * smoothstep(-.02, 0., e);
+  float lit = 1. - smoothstep(-px * 1.1, px * 1.1, e);
+  vec3 nn = normalize(n - grad * bevel * 1.25 + grad * lit * (1. - smoothstep(0., -.1, e)) * .55);
+  vec3 r = reflect(rd, nn);
+  float facing = 1. - max(0., dot(nn, -rd));
+  float key = max(0., dot(nn, normalize(vec3(-.55, .75, .62))) * .72 + .28);
 
-  // Glass: nearly black inside, a thin bright rim on the lit side, light pooling opposite.
-  vec2 lamp = normalize(vec2(-.5 + look.x * .5, .8 + look.y * .5));
-  float side = dot(p / max(d, .001), lamp);
-  float rim = pow(1. - n.z, 3.2);
-  vec3 color = mix(vec3(.004, .009, .03), vec3(.012, .06, .2), .5 + .5 * dot(p, lamp));
-  color += light * vec3(.01, .07, .22);
-  color += glow;
-  color += vec3(.3, .52, 1.) * rim * (.16 + .75 * smoothstep(-.1, 1., side) + .5 * smoothstep(.1, 1., -side));
-  color += vec3(.1, .3, .9) * smoothstep(.45, 1., d) * smoothstep(.2, 1., -side) * .35;
-  float arc = smoothstep(.055, .0, abs(d - .87)) * smoothstep(.78, .99, side);
-  color += vec3(.9, .95, 1.) * (arc * .5 + pow(max(0., dot(n, normalize(vec3(lamp, .75)))), 14.) * .1);
-  color = 1. - exp(-color * 1.5);
-  gl_FragColor = vec4(color * cover, cover);
+  vec3 col = vec3(.012, .014, .02) * (1. + .5 * nn.y) + vec3(.03, .034, .045) * key;
+  col += room(r, .3) * (.05 + .5 * pow(facing, 5.)) * mix(1., .55, bevel);
+  col += vec3(.14, .38, 1.) * pow(facing, 3.4) * smoothstep(-.3, .9, dot(n.xy, vec2(.9165, -.4))) * (.8 + .35 * glow);
+  col += vec3(.02, .08, .34) * glow * exp(-max(e, 0.) * 11.) * .5;
+  col = mix(col, vec3(.97, .98, 1.) * (1.05 + .75 * key + .15 * glow) + room(r, .05) * .1, lit);
+  col = pow(1. - exp(-col * 1.55), vec3(.92));
+  gl_FragColor = vec4(col * cover, cover);
 }`;
 
 function program(gl: WebGLRenderingContext) {
@@ -90,7 +113,21 @@ function program(gl: WebGLRenderingContext) {
   return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
 }
 
-/* Returns null where WebGL is missing; the slots then keep their CSS orb. */
+/* Where it looks at rest: turn to the side, turn up, seconds. Written for the right half of
+   the screen, where the page lies to its left; mirrored on the left half. */
+const GLANCES = [
+  [-0.4, 0.03, 2.6],
+  [0.34, 0.04, 1.9],
+  [0.02, -0.1, 1.5],
+  [-0.3, 0.2, 1.7],
+];
+const ROUND = GLANCES.reduce((sum, g) => sum + g[2], 0);
+/* How quickly each part of the pose follows its target (springs without overshoot). */
+const PACE = { yaw: 7.5, pitch: 7.5, eyeX: 16, eyeY: 16, wide: 10, glow: 6, tilt: 8 };
+type Part = keyof typeof PACE;
+const PARTS = Object.keys(PACE) as Part[];
+
+/* Returns null where WebGL is missing; the slots then keep their CSS logo. */
 export function createOrb(): Orb | null {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
@@ -101,19 +138,26 @@ export function createOrb(): Orb | null {
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.bindAttribLocation(prog, 0, "a");
-  gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
+  const corner = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(corner);
+  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const at = (name: string) => gl.getUniformLocation(prog, name);
-  const u = { size: at("size"), time: at("time"), energy: at("energy"), light: at("light"), look: at("look") };
+  const u = { size: at("size"), lid: at("lid"), wide: at("wide"), glow: at("glow"), tilt: at("tilt"), turn: at("turn"), gaze: at("gaze") };
 
   const root = document.documentElement;
   const still = prefersReducedMotion();
   const lite = isLite();
-  const aim = { x: 0, y: 0, tx: 0, ty: 0 };
-  let energy = 0;
-  let target = 0;
-  let time = 4; // a good first frame
+  const zero = () => ({ yaw: 0, pitch: 0, eyeX: 0, eyeY: 0, wide: 0, glow: 0, tilt: 0 });
+  const now = zero(); // starts facing forward, like the CSS logo it takes over from
+  const speed = zero();
+  let lid = 1; // 1 open, 0 shut
+  let mood: Mood = "idle";
+  let since = 0;
+  let time = 0;
+  let blink = 2.2;
+  let side = 1;
+  let look: { x: number; y: number } | null = null;
+  let forget = 0;
   let last = 0;
   let raf = 0;
   let flight: Animation | null = null;
@@ -121,31 +165,63 @@ export function createOrb(): Orb | null {
   const draw = () => {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform1f(u.size, canvas.width);
-    gl.uniform1f(u.time, time);
-    gl.uniform1f(u.energy, energy);
-    gl.uniform1f(u.light, root.dataset.theme === "light" ? 1 : 0);
-    gl.uniform2f(u.look, aim.x, aim.y);
+    gl.uniform1f(u.lid, lid);
+    gl.uniform1f(u.wide, now.wide);
+    gl.uniform1f(u.glow, now.glow);
+    gl.uniform1f(u.tilt, now.tilt);
+    gl.uniform2f(u.turn, now.yaw, now.pitch);
+    gl.uniform2f(u.gaze, now.eyeX, now.eyeY);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  const frame = (now: number) => {
+  const step = (dt: number) => {
+    time += dt;
+    const t = time - since;
+    const to = zero();
+    if (mood === "idle") {
+      let left = time % ROUND;
+      for (const [x, y, hold] of GLANCES) {
+        [to.yaw, to.pitch] = [x * side, y];
+        if ((left -= hold) < 0) break;
+      }
+      if (look) [to.yaw, to.pitch] = [look.x * 0.62, look.y * 0.5];
+    } else if (mood === "listen") {
+      [to.yaw, to.pitch, to.wide, to.glow, to.tilt] = [-0.12 * side, 0.04, 1, 0.5, 0.12];
+      if (look) [to.yaw, to.pitch] = [look.x * 0.5, look.y * 0.4];
+    } else if (mood === "think") {
+      [to.yaw, to.pitch, to.glow] = [Math.sin(t * 1.5) * 0.46, 0.26 + Math.cos(t * 3) * 0.05, 0.7 + 0.3 * Math.sin(t * 3)];
+    } else {
+      const beat = Math.sin(t * 5.2);
+      [to.yaw, to.pitch, to.glow, to.wide] = [Math.sin(t * 0.9) * 0.14, 0.02 + beat * 0.055, 0.5, 0.25 + 0.25 * beat];
+    }
+    // The eyes lead, the ball follows.
+    to.eyeX = (to.yaw - now.yaw) * 0.32;
+    to.eyeY = (to.pitch - now.pitch) * 0.32;
+    for (const part of PARTS) {
+      const k = PACE[part];
+      speed[part] += ((to[part] - now[part]) * k * k - 2 * k * speed[part]) * dt;
+      now[part] += speed[part] * dt;
+    }
+    const shut = (time - blink) / 0.2;
+    lid = shut > 0 && shut < 1 ? 1 - Math.sin(Math.PI * shut) : 1;
+    if (shut >= 1) blink = time + 2.4 + Math.random() * 2.6;
+  };
+
+  let shownLid = 1;
+  const frame = (at: number) => {
     raf = requestAnimationFrame(frame);
-    // Calm: the shared 30 fps beat. Lively, on a computer: every frame.
-    if ((lite || (target === 0 && energy < 0.02)) && !slowTick(now)) return;
-    const f = last ? Math.min(6, (now - last) / (1000 / 60)) : 1;
-    last = now;
-    energy += (target - energy) * ease(0.07, f);
-    aim.x += (aim.tx - aim.x) * ease(0.06, f);
-    aim.y += (aim.ty - aim.y) * ease(0.06, f);
-    time += (f / 60) * (0.55 + energy * 1.9);
-    draw();
+    const moving = lid < 1 || PARTS.some((part) => Math.abs(speed[part]) > 0.004);
+    // On a computer a movement gets every frame. Otherwise the site's shared 30 fps beat is enough.
+    if ((lite || !moving) && !slowTick(at)) return;
+    const dt = last ? Math.min(0.1, (at - last) / 1000) : 1 / 60;
+    last = at;
+    const steps = Math.ceil(dt * 90);
+    for (let i = 0; i < steps; i++) step(dt / steps);
+    if (moving || lid !== shownLid || PARTS.some((part) => Math.abs(speed[part]) > 0.004)) draw();
+    shownLid = lid;
   };
   const run = () => {
-    if (still) {
-      draw();
-      return;
-    }
-    if (!raf && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!still && !raf && !document.hidden && canvas.isConnected) raf = requestAnimationFrame(frame);
   };
   const rest = () => {
     cancelAnimationFrame(raf);
@@ -153,20 +229,39 @@ export function createOrb(): Orb | null {
     last = 0;
   };
 
+  /* Matches the canvas to the pixels its slot covers on this screen. */
+  const fit = () => {
+    const box = canvas.getBoundingClientRect();
+    const width = canvas.parentElement?.clientWidth ?? 0;
+    if (!width) return;
+    side = box.left + box.width / 2 < window.innerWidth / 2 - 1 ? -1 : 1;
+    const px = Math.min(400, Math.round(width * Math.min(3, window.devicePixelRatio || 1)));
+    if (canvas.width !== px) canvas.width = canvas.height = px;
+    draw(); // at once: sizing a canvas clears it
+  };
+  const sizes = new ResizeObserver(fit);
+  // Zooming, or moving the window to another screen, changes the pixels but not the size in CSS.
+  let density: MediaQueryList | null = null;
+  const onDensity = () => {
+    density?.removeEventListener("change", onDensity);
+    density = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    density.addEventListener("change", onDensity);
+    fit();
+  };
+
   const onVisibility = () => (document.hidden ? rest() : run());
-  // The orb turns a little towards the pointer.
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const r = canvas.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2);
     const dy = e.clientY - (r.top + r.height / 2);
     const far = Math.hypot(dx, dy) + 160;
-    aim.tx = dx / far;
-    aim.ty = -dy / far;
+    look = { x: dx / far, y: -dy / far };
+    clearTimeout(forget);
+    forget = window.setTimeout(() => (look = null), 2600);
   };
-  const theme = new MutationObserver(run);
-  theme.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("resize", fit);
   if (!still) window.addEventListener("pointermove", onMove, { passive: true });
   canvas.addEventListener("webglcontextlost", () => {
     rest();
@@ -180,9 +275,9 @@ export function createOrb(): Orb | null {
       const from = canvas.isConnected ? canvas.getBoundingClientRect() : null;
       flight?.cancel();
       slot.append(canvas);
-      const px = Math.round(slot.clientWidth * Math.min(2, window.devicePixelRatio || 1));
-      canvas.width = canvas.height = px;
-      draw();
+      sizes.disconnect();
+      sizes.observe(slot);
+      onDensity();
       run();
       root.classList.add("orb-on");
       const to = canvas.getBoundingClientRect();
@@ -194,14 +289,19 @@ export function createOrb(): Orb | null {
         { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
     },
-    setMood(mood) {
-      target = ENERGY[mood];
+    setMood(next) {
+      if (next === mood) return;
+      mood = next;
+      since = time;
     },
     dispose() {
       rest();
       flight?.cancel();
-      theme.disconnect();
+      sizes.disconnect();
+      density?.removeEventListener("change", onDensity);
+      clearTimeout(forget);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("resize", fit);
       window.removeEventListener("pointermove", onMove);
       root.classList.remove("orb-on");
       canvas.remove();

@@ -870,10 +870,14 @@ body {
 }
 
 /* ---------- Chat assistant (components/chat) ----------
-   A launcher in the corner and a glass panel that opens over it. One orb (a canvas) moves
+   A launcher in the corner and a glass panel that opens over it. One logo (a canvas) moves
    between three slots: the launcher, the welcome screen and the panel's header. Until its
-   shader has loaded, and where there is no WebGL, each slot draws a still orb in CSS. */
+   shader has loaded, and where there is no WebGL, each slot shows a still one in CSS.
+   Its size follows the viewport's shorter side, so it suits a small phone, a phone on its
+   side and a very large screen alike; the shader redraws it to match (chat/orb.ts). */
 .chat-dock {
+  --chat-logo: clamp(3rem, 2.7rem + 2.3vmin, 5.5rem);
+  --chat-logo-big: clamp(5.25rem, 12.4dvh, 7rem);
   --chat-side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
   position: relative;
   z-index: 45;
@@ -902,19 +906,17 @@ body {
   display: block;
   border-radius: 999px;
 }
+/* The same pose as the shader's first frame, so the change-over does not show. */
 .orb-slot::before {
   content: "";
   display: block;
   aspect-ratio: 1;
   border-radius: inherit;
   background:
-    radial-gradient(circle at 34% 20%, rgb(214 230 255 / 0.55), transparent 16%),
-    radial-gradient(ellipse 70% 26% at 58% 46%, rgb(70 140 255 / 0.85), transparent 70%),
-    radial-gradient(circle at 24% 72%, rgb(16 72 200 / 0.8), transparent 46%),
-    #050b1c;
-  box-shadow:
-    inset 0 0 0.3em rgb(91 143 240 / 0.8),
-    inset 0.1em 0.15em 0.4em rgb(160 195 255 / 0.5);
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M39.5 27 30.5 56M68 27 59 56' stroke='%23f1f3f8' stroke-width='11' stroke-linecap='round'/></svg>") center / 100% 100% no-repeat,
+    radial-gradient(ellipse 46% 30% at 30% 20%, rgb(120 128 145 / 0.42), transparent),
+    radial-gradient(circle at 34% 34%, transparent 52%, rgb(20 74 190 / 0.75) 82%),
+    #0c0e14;
 }
 .orb-on .orb-slot::before {
   content: none;
@@ -930,8 +932,8 @@ body {
   position: fixed;
   inset-inline-end: var(--chat-side);
   bottom: 2rem;
-  width: 4rem;
-  height: 4rem;
+  width: var(--chat-logo);
+  height: var(--chat-logo);
   border-radius: 999px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1027,10 +1029,6 @@ body {
 }
 /* On phones the orb stands beside the progress capsule, which moves over to leave it room. */
 @media (width < 40rem) {
-  .chat-launch {
-    width: 3.25rem;
-    height: 3.25rem;
-  }
   .progress-capsule {
     margin-left: 1.875rem;
   }
@@ -1115,9 +1113,9 @@ body:has(.chat-frame:hover) .cursor-ring {
 }
 .chat-orb-big {
   top: 4.75rem;
-  left: calc(50% - 3.25rem);
-  width: 6.5rem;
-  height: 6.5rem;
+  left: calc(50% - var(--chat-logo-big) / 2);
+  width: var(--chat-logo-big);
+  height: var(--chat-logo-big);
 }
 .chat-orb-small {
   top: 0.95rem;
@@ -1206,7 +1204,7 @@ body:has(.chat-frame:hover) .cursor-ring {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-top: 7.5rem;
+  padding-top: calc(var(--chat-logo-big) + 1rem);
   text-align: center;
 }
 .chat-frame[data-compact="true"] .chat-welcome {
