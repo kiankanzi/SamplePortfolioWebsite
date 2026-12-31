@@ -102,11 +102,12 @@ export async function answer(ask: Ask, signal: AbortSignal, onText: (part: strin
       signal.removeEventListener("abort", stop);
     });
 
-  // Writes out what has arrived, faster when a lot is waiting.
+  // Writes out what has arrived a few words at a time, more when a lot is waiting. The panel
+  // fades each piece in, so few and larger pieces read as calmly as single words and cost less.
   while (open || words.length > 0) {
     if (signal.aborted) throw new AnswerError("net");
-    if (words.length > 0) onText(words.splice(0, prefersReducedMotion() || document.hidden ? words.length : Math.ceil(words.length / 24)).join(""));
-    await new Promise((resolve) => setTimeout(resolve, 42));
+    if (words.length > 0) onText(words.splice(0, prefersReducedMotion() || document.hidden ? words.length : Math.max(2, Math.ceil(words.length / 11))).join(""));
+    await new Promise((resolve) => setTimeout(resolve, 90));
   }
   if (signal.aborted || !end) throw fault ?? new AnswerError("net");
   return end;

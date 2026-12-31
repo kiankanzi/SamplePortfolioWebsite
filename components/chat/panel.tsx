@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from "react";
 import type { Mood } from "@/components/chat/orb";
 import { useHref, useT } from "@/components/i18n";
 import { AnswerError, NEXT, OPENERS, answer, newId, type Fault, type Subject, type Topic } from "@/lib/assistant";
 import { stripLocale } from "@/lib/content";
+import { ease } from "@/lib/lite";
 import { prefersReducedMotion } from "@/lib/scroll";
 
 type Turn = {
@@ -14,7 +15,8 @@ type Turn = {
   id: string;
   question: string;
   subject: Subject;
-  text: string;
+  /** The answer in the pieces it arrived in, so that each can fade in. */
+  parts: string[];
   /** The answer was too long for one go. */
   more?: boolean;
   fault?: Fault;
@@ -31,12 +33,11 @@ const icons = {
   reset: "M4 10a6 6 0 1 0 2-4.5M4 3.5v3.2h3.2",
   up: "M10 16V4M5 9l5-5 5 5",
   down: "M10 4v12M5 11l5 5 5-5",
-  form: "M4 16h12M5 12.5 13.5 4l2.5 2.5L7.5 15 4.5 15.5z",
   mail: "M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5",
   chat: "M3.5 10 16.5 4.5 14 16l-4.5-3.5L8 15.5 7.5 11z",
 };
 
-/* On small screens the panel covers the page (see .chat-frame in globals.css). */
+/* On small screens the panel is a sheet that covers the page (see .chat-frame in globals.css). */
 const COVERS = "(max-width: 40rem), (max-height: 30rem)";
 const watch = (event: string[], target: () => EventTarget) => (cb: () => void) => {
   const el = target();
@@ -47,6 +48,103 @@ const watch = (event: string[], target: () => EventTarget) => (cb: () => void) =
 };
 const watchLine = watch(["online", "offline"], () => window);
 const watchSize = watch(["change"], () => window.matchMedia(COVERS));
+
+/* The newest pieces fade in; the ones before them are plain text again. */
+const FRESH = 6;
+function Words({ parts }: { parts: string[] }) {
+  const old = Math.max(0, parts.length - FRESH);
+  return (
+    <>
+      {parts.slice(0, old).join("")}
+      {parts.slice(old).map((part, i) => (
+        <span key={old + i}>{part}</span>
+      ))}
+    </>
+  );
+}
+
+/* What an answer shows under its text, all of it taken from the site's own content. */
+function Extra({ subject, onLeave }: { subject: Subject; onLeave: () => void }) {
+  const t = useT();
+  const c = t.chat;
+  const href = useHref();
+  const page = stripLocale(usePathname());
+  if (subject === "none") return null;
+  if (subject === "services")
+    return (
+      <dl className="chat-list">
+        {c.services.map((line, i) => (
+          <div key={line}>
+            <dt>{t.form.types[i]}</dt>
+            <dd>{line}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  if (subject === "process")
+    return (
+      <ol className="chat-list chat-steps">
+        {t.approach.steps.map((step) => (
+          <li key={step.title}>
+            <strong>{step.title}</strong>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    );
+  if (subject === "work")
+    return (
+      <>
+        <ul className="chat-work" data-lenis-prevent="">
+          {t.work.projects.slice(0, 4).map((project) => (
+            <li key={project.slug}>
+              <a href={project.url} target="_blank" rel="noreferrer">
+                <span className="chat-shot">
+                  {/* A static export has no image optimizer; the small size is made ahead of time. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/work/${project.slug}-720.webp`} width={720} height={450} alt="" loading="lazy" decoding="async" />
+                </span>
+                <strong>{project.title.trim()}</strong>
+                <span className="sr-only"> ({t.ui.newTab})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <Link href={href("/projects")} className="chat-link" onClick={onLeave}>
+          {t.work.all}
+        </Link>
+      </>
+    );
+  const telegram = t.socials.find((s) => s.href.includes("t.me"));
+  return (
+    <div className="chat-ways">
+      <Link href={page === "/" ? "#contact" : href("/#contact")} className="chat-start" onClick={onLeave}>
+        {c.start}
+        <span aria-hidden="true">{t.arrow}</span>
+      </Link>
+      {(subject === "contact" || subject === "other") && (
+        <ul>
+          <li>
+            <a href={`mailto:${t.site.email}`}>
+              <Icon d={icons.mail} />
+              {c.email}
+              <bdi>{t.site.email}</bdi>
+            </a>
+          </li>
+          {telegram && (
+            <li>
+              <a href={telegram.href} target="_blank" rel="noreferrer">
+                <Icon d={icons.chat} />
+                {telegram.label}
+                <span className="sr-only"> ({t.ui.newTab})</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 /*
   The chat panel. It stays mounted once opened, so the conversation survives closing it and
@@ -72,8 +170,6 @@ export function ChatPanel({
 }) {
   const t = useT();
   const c = t.chat;
-  const href = useHref();
-  const page = stripLocale(usePathname());
   const online = useSyncExternalStore(watchLine, () => navigator.onLine, () => true);
   const covers = useSyncExternalStore(watchSize, () => window.matchMedia(COVERS).matches, () => false);
 
@@ -83,23 +179,60 @@ export function ChatPanel({
   const [away, setAway] = useState(false);
   const last = turns.at(-1);
   const busy = turns.some((turn) => turn.state === "waiting" || turn.state === "writing");
-  const compact = turns.length > 0 || short;
+  const talking = turns.length > 0;
+  const compact = talking || short;
+  const status = !online ? c.offline : busy ? c.waiting : c.role;
 
   const frame = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const talk = useRef<HTMLDivElement>(null);
+  const welcome = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const bigSlot = useRef<HTMLSpanElement>(null);
   const smallSlot = useRef<HTMLSpanElement>(null);
   const running = useRef<AbortController | null>(null);
   const isOpen = useRef(open);
-  const follow = useRef(true);
+  /* What the view keeps to while an answer is written: its question, the end, or nothing. */
+  const follow = useRef<"question" | "end" | null>("question");
   const conversation = useRef("");
+  const clearing = useRef(false);
+  const scrolling = useRef(0);
+  /* Where the newest question was tapped or typed, so its bubble can set off from there. */
+  const origin = useRef<DOMRect | null>(null);
 
-  const measure = () => {
+  /* The end of the conversation. Not scrollHeight: a bubble on its way in stretches that. */
+  const end = useCallback(() => {
     const el = body.current;
-    if (el) setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 56);
-  };
+    if (!el || !talk.current) return 0;
+    return Math.max(0, talk.current.offsetTop + talk.current.offsetHeight - el.clientHeight);
+  }, []);
+  const measure = useCallback(() => {
+    if (body.current) setAway(end() - body.current.scrollTop > 56);
+  }, [end]);
+  /* Glides there; each new piece of an answer sets a new goal on the way. Nothing is measured
+     while it moves, and the visitor's own scrolling always wins. */
+  const glide = useCallback((to: number) => {
+    const el = body.current;
+    if (!el) return;
+    cancelAnimationFrame(scrolling.current);
+    let at = el.scrollTop;
+    if (Math.abs(to - at) < 1) return;
+    if (prefersReducedMotion()) {
+      el.scrollTop = to;
+      return;
+    }
+    let before = 0;
+    const tick = (now: number) => {
+      if (!follow.current) return;
+      at += (to - at) * ease(0.13, before ? Math.min(6, (now - before) / 16.7) : 1);
+      before = now;
+      const there = Math.abs(to - at) < 0.7;
+      el.scrollTop = there ? to : at;
+      if (!there) scrolling.current = requestAnimationFrame(tick);
+    };
+    scrolling.current = requestAnimationFrame(tick);
+  }, []);
 
   // The orb: large on the welcome screen, in the header during a conversation, home when closed.
   useLayoutEffect(() => {
@@ -141,59 +274,93 @@ export function ChatPanel({
     };
   }, [open, covers]);
 
-  // Without room for the welcome orb, it moves to the header. The button to the end of the
+  // The welcome screen's text stands at the bottom; the room above it is the logo's stage.
+  // Without enough room the logo moves to the header. The button to the end of the
   // conversation shows while there is more below, whether from scrolling or a long answer.
-  useEffect(() => {
-    if (!frame.current || !talk.current) return;
-    const ro = new ResizeObserver(() => {
-      if (frame.current) setShort(frame.current.clientHeight < 560);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    const text = welcome.current?.firstElementChild as HTMLElement | null;
+    if (!el || !text || !talk.current) return;
+    const fit = () => {
+      const stage = (welcome.current?.offsetTop ?? 0) + (welcome.current?.clientHeight ?? 0) - text.offsetHeight;
+      el.style.setProperty("--stage", `${Math.max(0, stage)}px`);
+      setShort(stage < 150);
       measure();
-    });
-    ro.observe(frame.current);
-    ro.observe(talk.current);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    for (const part of [el, text, talk.current]) ro.observe(part);
     return () => ro.disconnect();
-  }, []);
+  }, [measure]);
 
   // Stop writing when the visitor leaves the site's language or the page goes away.
-  useEffect(() => () => running.current?.abort(), []);
+  useEffect(
+    () => () => {
+      running.current?.abort();
+      cancelAnimationFrame(scrolling.current);
+    },
+    [],
+  );
 
   // The field grows with its text, up to a few lines.
   useLayoutEffect(() => {
     const el = input.current;
     if (!el) return;
+    const from = el.offsetHeight;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 136)}px`;
+    const to = Math.min(el.scrollHeight, 136);
+    if (from && from !== to) {
+      el.style.height = `${from}px`;
+      void el.offsetHeight; // so that the change to the new height is a transition
+    }
+    el.style.height = `${to}px`;
   }, [draft]);
 
   // Keep the newest answer in view, but never push its question off the top.
   useLayoutEffect(() => {
-    const el = body.current;
-    if (!el || !follow.current || !last) return;
-    const question = el.querySelector<HTMLElement>("[data-turn]:last-of-type");
-    const end = el.scrollHeight - el.clientHeight;
-    const top = Math.min(end, question ? question.offsetTop - 12 : end);
-    el.scrollTo({ top, behavior: last.state === "waiting" && !prefersReducedMotion() ? "smooth" : "instant" });
-  }, [last]);
+    if (!last || !follow.current) return;
+    const question = body.current?.querySelector<HTMLElement>("[data-turn]:last-of-type");
+    glide(follow.current === "end" || !question ? end() : Math.min(end(), question.offsetTop - 12));
+  }, [last, end, glide]);
+
+  // A question travels from where it was asked to its place in the conversation.
+  useLayoutEffect(() => {
+    const from = origin.current;
+    origin.current = null;
+    const bubble = body.current?.querySelector<HTMLElement>("[data-turn]:last-of-type .chat-question");
+    if (!from || !bubble || prefersReducedMotion()) return;
+    const to = bubble.getBoundingClientRect();
+    const x = from.width ? from.left + from.width / 2 - to.left - to.width / 2 : 0;
+    const y = from.top + from.height / 2 - to.top - to.height / 2;
+    bubble.animate(
+      [
+        { transform: `translate(${x}px, ${y}px) scale(0.97)`, opacity: 0 },
+        { opacity: 1, offset: 0.4 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }, [turns.length]);
 
   const letGo = () => {
-    follow.current = false;
+    follow.current = null;
   };
 
   async function run(id: string, question: string) {
     const control = new AbortController();
     running.current = control;
-    follow.current = true;
+    follow.current = "question";
     const patch = (change: Partial<Turn>) => setTurns((list) => list.map((turn) => (turn.id === id ? { ...turn, ...change } : turn)));
-    patch({ state: "waiting", text: "", fault: undefined });
+    patch({ state: "waiting", parts: [], fault: undefined });
     conversation.current ||= newId();
     setMood("think");
-    let text = "";
+    let parts: string[] = [];
     try {
       const request = { conversation: conversation.current, request: id, message: question, lang: t.locale };
       const { topic, more } = await answer(request, control.signal, (part) => {
-        if (!text) setMood("speak");
-        text += part;
-        patch({ state: "writing", text });
+        if (parts.length === 0) setMood("speak");
+        parts = [...parts, part];
+        patch({ state: "writing", parts });
       });
       patch({ state: "done", subject: topic, more });
       if (!isOpen.current) onUnread();
@@ -207,123 +374,105 @@ export function ChatPanel({
     }
   }
 
-  function ask(question: string) {
+  /* from is what was pressed; a typed question sets off from the field. */
+  function ask(question: string, from?: Element | null) {
     // running is checked as well, so that two quick taps send one question.
-    if (!question || busy || running.current) return;
+    if (!question || busy || running.current || clearing.current) return;
     const id = newId();
-    setTurns((list) => [...list, { id, question, subject: "other", text: "", state: "waiting" }]);
+    const field = input.current?.getBoundingClientRect();
+    origin.current = from?.getBoundingClientRect() ?? (field ? new DOMRect(0, field.top, 0, field.height) : null);
+    setTurns((list) => [...list, { id, question, subject: "other", parts: [], state: "waiting" }]);
     setDraft("");
     focusField();
     void run(id, question);
   }
 
+  function stop() {
+    running.current?.abort();
+    focusField();
+  }
+
+  // The conversation leaves first, then the welcome screen comes back.
   function reset() {
+    if (clearing.current) return;
     running.current?.abort();
     running.current = null;
     conversation.current = "";
     setMood("idle");
-    setTurns([]);
+    setAway(false);
     focusField();
+    const clear = () => {
+      clearing.current = false;
+      setTurns([]);
+    };
+    if (prefersReducedMotion() || !talk.current) return clear();
+    clearing.current = true;
+    talk.current.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-0.5rem)" }], { duration: 140, easing: "ease-out" }).finished.then(clear, clear);
   }
 
+  // Only the button submits the form: it sends, and while an answer is being written it stops that.
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    ask(draft.trim());
+    if (busy) stop();
+    else ask(draft.trim());
   };
 
-  const formHref = page === "/" ? "#contact" : href("/#contact");
-  const telegram = t.socials.find((s) => s.href.includes("t.me"));
+  /* Phones: the sheet can be pulled down by its header. It follows the finger, resists being
+     pulled up, and closes on a flick or when pulled far enough. */
+  const pull = useRef<{ from: number; y: number; at: number; speed: number; by: number } | null>(null);
+  const shift = (by: number) => {
+    if (frame.current) frame.current.style.translate = by ? `0 ${by}px` : "";
+    if (scrim.current) scrim.current.style.opacity = by > 0 ? String(Math.max(0, 1 - by / (frame.current?.offsetHeight || 1))) : "";
+  };
+  const onPull = {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if (!covers || pull.current || !e.isPrimary || (e.target as Element).closest("button")) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      pull.current = { from: e.clientY, y: e.clientY, at: e.timeStamp, speed: 0, by: 0 };
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const p = pull.current;
+      if (!p || !e.isPrimary) return;
+      p.speed = p.speed * 0.4 + ((e.clientY - p.y) / Math.max(1, e.timeStamp - p.at)) * 0.6;
+      [p.y, p.at] = [e.clientY, e.timeStamp];
+      const by = e.clientY - p.from;
+      p.by = by > 0 ? by : -10 * Math.log1p(-by / 24);
+      shift(p.by);
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => letDown(e.timeStamp),
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => letDown(e.timeStamp),
+  };
+  const letDown = (now: number) => {
+    const p = pull.current;
+    pull.current = null;
+    if (!p || !p.by) return;
+    if (now - p.at > 90) p.speed = 0; // held still before letting go
+    // Left where it is, the sheet slides on from there; it goes back to its place when reopened.
+    if (p.by > 140 || (p.by > 16 && p.speed > 0.45)) {
+      if (scrim.current) scrim.current.style.opacity = "";
+      return onClose();
+    }
+    shift(0);
+    if (!prefersReducedMotion())
+      frame.current?.animate([{ translate: `0 ${p.by}px` }, { translate: "0 0" }], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  };
+  useLayoutEffect(() => {
+    if (open) shift(0);
+  }, [open]);
+
   const options = (topics: Topic[], className: string) =>
     topics.map((topic) => (
       <li key={topic}>
-        <button type="button" className={className} onClick={() => ask(c.ask[topic])}>
+        <button type="button" className={className} onClick={(e) => ask(c.ask[topic], e.currentTarget.firstElementChild)}>
           <span>{c.ask[topic]}</span>
-          {className === "chat-opener" && <span aria-hidden="true">{t.arrow}</span>}
+          {className === "chat-opener" && <i aria-hidden="true">{t.arrow}</i>}
         </button>
       </li>
     ));
 
-  /* What an answer shows under its text, all of it taken from the site's own content. */
-  const extra = (subject: Subject) => {
-    if (subject === "none") return null;
-    if (subject === "services")
-      return (
-        <dl className="chat-card">
-          {c.services.map((line, i) => (
-            <div key={line}>
-              <dt>{t.form.types[i]}</dt>
-              <dd>{line}</dd>
-            </div>
-          ))}
-        </dl>
-      );
-    if (subject === "process")
-      return (
-        <ol className="chat-card chat-steps">
-          {t.approach.steps.map((step) => (
-            <li key={step.title}>
-              <strong>{step.title}</strong>
-              <p>{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      );
-    if (subject === "work")
-      return (
-        <>
-          <ul className="chat-work" data-lenis-prevent="">
-            {t.work.projects.slice(0, 4).map((project) => (
-              <li key={project.slug}>
-                <a href={project.url} target="_blank" rel="noreferrer">
-                  {/* A static export has no image optimizer; the small size is made ahead of time. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/work/${project.slug}-720.webp`} width={720} height={450} alt="" loading="lazy" decoding="async" />
-                  <strong>{project.title.trim()}</strong>
-                  <span className="sr-only"> ({t.ui.newTab})</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <Link href={href("/projects")} className="chat-link" onClick={onLeave}>
-            {t.work.all}
-          </Link>
-        </>
-      );
-    return (
-      <ul className="chat-ways">
-        <li>
-          <Link href={formHref} onClick={onLeave}>
-            <Icon d={icons.form} />
-            {c.start}
-          </Link>
-        </li>
-        {(subject === "contact" || subject === "other") && (
-          <>
-            <li>
-              <a href={`mailto:${t.site.email}`}>
-                <Icon d={icons.mail} />
-                {c.email}
-                <bdi>{t.site.email}</bdi>
-              </a>
-            </li>
-            {telegram && (
-              <li>
-                <a href={telegram.href} target="_blank" rel="noreferrer">
-                  <Icon d={icons.chat} />
-                  {telegram.label}
-                  <span className="sr-only"> ({t.ui.newTab})</span>
-                </a>
-              </li>
-            )}
-          </>
-        )}
-      </ul>
-    );
-  };
-
   return (
     <>
-      <div aria-hidden="true" className="chat-scrim" onClick={onClose} />
+      <div ref={scrim} aria-hidden="true" className="chat-scrim" onClick={onClose} />
       <div
         ref={frame}
         role="dialog"
@@ -332,37 +481,51 @@ export function ChatPanel({
         tabIndex={-1}
         inert={!open}
         data-compact={compact}
+        data-talking={talking}
         className="chat-frame"
         onKeyDown={(e) => {
           if (e.key === "Escape") onClose();
         }}
       >
         <div className="chat-sheet lg lg-strong">
-          <header className="chat-head">
-            <div className="chat-title">
+          <span aria-hidden="true" className="chat-stage" />
+          <header className="chat-head" {...onPull}>
+            <div className="chat-title" data-show={compact || !online}>
               <h2 id="chat-name">{c.name}</h2>
-              <p data-offline={!online || undefined}>{online ? c.role : c.offline}</p>
+              <p key={status} data-offline={!online || undefined}>
+                {status}
+              </p>
             </div>
-            {turns.length > 0 && (
-              <button type="button" className="chat-icon" onClick={reset} aria-label={c.reset} title={c.reset}>
-                <Icon d={icons.reset} />
-              </button>
-            )}
+            <button type="button" className="chat-icon chat-reset" inert={!talking} onClick={reset} aria-label={c.reset} title={c.reset}>
+              <Icon d={icons.reset} />
+            </button>
             <button type="button" className="chat-icon" onClick={onClose} aria-label={c.close} title={c.close}>
               <Icon d={icons.close} />
             </button>
           </header>
 
-          <div ref={body} className="chat-body" data-lenis-prevent="" onScroll={measure} onWheel={letGo} onTouchMove={letGo}>
-            <div ref={talk} className="chat-talk">
-              {turns.length === 0 ? (
-                <div className="chat-welcome">
-                  <p className="chat-hello">{c.hello}</p>
-                  <p className="text-sm text-muted">{c.intro}</p>
-                  <ul className="chat-openers">{options(OPENERS, "chat-opener")}</ul>
-                </div>
-              ) : (
-                turns.map((turn) => (
+          <div className="chat-main">
+            <div ref={welcome} className="chat-welcome" inert={talking} data-lenis-prevent="">
+              <div>
+                <p className="chat-hello">{c.hello}</p>
+                <p className="chat-intro">{c.intro}</p>
+                <ul className="chat-openers">{options(OPENERS, "chat-opener")}</ul>
+              </div>
+            </div>
+
+            <div
+              ref={body}
+              className="chat-body"
+              data-lenis-prevent=""
+              onScroll={measure}
+              onWheel={letGo}
+              onTouchMove={letGo}
+              onPointerDown={(e) => {
+                if (e.target === e.currentTarget) letGo(); // the scroll bar
+              }}
+            >
+              <div ref={talk} className="chat-talk">
+                {turns.map((turn) => (
                   <section key={turn.id} data-turn="" className="chat-turn">
                     <p className="chat-question" dir="auto">
                       {turn.question}
@@ -375,13 +538,13 @@ export function ChatPanel({
                         <span className="sr-only">{c.waiting}</span>
                       </p>
                     ) : (
-                      turn.text && (
+                      turn.parts.length > 0 && (
                         <p className="chat-answer" dir="auto">
-                          {turn.text}
+                          <Words parts={turn.parts} />
                         </p>
                       )
                     )}
-                    {turn.state === "stopped" && <p className="text-xs text-muted">{c.stopped}</p>}
+                    {turn.state === "stopped" && <p className="chat-stopped">{c.stopped}</p>}
                     {turn.state === "failed" && (
                       <div role="alert" className="chat-failed">
                         <p>{c.faults[turn.fault ?? "net"]}</p>
@@ -390,15 +553,19 @@ export function ChatPanel({
                         </button>
                       </div>
                     )}
-                    {turn.state === "failed" && turn.fault === "down" && <div className="chat-extra">{extra("contact")}</div>}
+                    {turn.state === "failed" && turn.fault === "down" && (
+                      <div className="chat-extra">
+                        <Extra subject="contact" onLeave={onLeave} />
+                      </div>
+                    )}
                     {turn.state === "done" && (
                       <div className="chat-extra">
-                        {extra(turn.subject)}
+                        <Extra subject={turn.subject} onLeave={onLeave} />
                         {turn === last && (
                           <ul className="chat-next">
                             {turn.more && (
                               <li>
-                                <button type="button" className="chat-chip" onClick={() => ask(c.more)}>
+                                <button type="button" className="chat-chip" onClick={(e) => ask(c.more, e.currentTarget)}>
                                   {c.more}
                                 </button>
                               </li>
@@ -409,21 +576,25 @@ export function ChatPanel({
                       </div>
                     )}
                   </section>
-                ))
-              )}
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="chat-foot">
             <button
               type="button"
               className="chat-latest"
-              data-show={away && turns.length > 0}
+              data-show={away && talking}
               aria-label={c.latest}
-              onClick={() => body.current?.scrollTo({ top: body.current.scrollHeight, behavior: prefersReducedMotion() ? "instant" : "smooth" })}
+              onClick={() => {
+                follow.current = "end";
+                glide(end());
+              }}
             >
               <Icon d={icons.down} />
             </button>
+          </div>
+
+          <div className="chat-foot">
             <form className="chat-field" onSubmit={submit}>
               <textarea
                 ref={input}
@@ -439,28 +610,23 @@ export function ChatPanel({
                   if (!busy) setMood(e.target.value ? "listen" : "idle");
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
+                  if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  ask(draft.trim());
                 }}
               />
-              {busy ? (
-                <button
-                  key="stop"
-                  type="button"
-                  className="chat-send"
-                  aria-label={c.stop}
-                  title={c.stop}
-                  onClick={() => {
-                    running.current?.abort();
-                    focusField();
-                  }}
-                >
-                  <span aria-hidden="true" className="size-3 rounded-[3px] bg-current" />
-                </button>
-              ) : (
-                <button key="send" type="submit" className="chat-send" aria-label={c.send} title={c.send} disabled={!draft.trim()}>
-                  <Icon d={icons.up} />
-                </button>
-              )}
+              {/* One button for both, so that its icon can change from the arrow to the square. */}
+              <button
+                type="submit"
+                className="chat-send"
+                data-busy={busy}
+                aria-label={busy ? c.stop : c.send}
+                title={busy ? c.stop : c.send}
+                disabled={!busy && !draft.trim()}
+              >
+                <Icon d={icons.up} />
+                <span aria-hidden="true" />
+              </button>
             </form>
             <p className="chat-note">{c.note}</p>
           </div>
@@ -471,7 +637,7 @@ export function ChatPanel({
 
         {/* Screen readers hear each answer once, when it is complete. */}
         <p className="sr-only" role="status">
-          {last?.state === "done" ? last.text : ""}
+          {last?.state === "done" ? last.parts.join("") : ""}
         </p>
       </div>
     </>
