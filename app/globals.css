@@ -919,12 +919,12 @@ body {
   content: "";
   display: block;
   aspect-ratio: 1;
-  border-radius: inherit;
+  clip-path: circle(49%);
   background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M39.5 27 30.5 56M68 27 59 56' stroke='%23f1f3f8' stroke-width='11' stroke-linecap='round'/></svg>") center / 100% 100% no-repeat,
-    radial-gradient(ellipse 46% 30% at 30% 20%, rgb(120 128 145 / 0.42), transparent),
-    radial-gradient(circle at 34% 34%, transparent 52%, rgb(20 74 190 / 0.75) 82%),
-    #0c0e14;
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><radialGradient id='a'><stop stop-color='%23727a8c' stop-opacity='.65'/><stop offset='.5' stop-color='%23727a8c' stop-opacity='.3'/><stop offset='1' stop-color='%23727a8c' stop-opacity='0'/></radialGradient><ellipse cx='27' cy='20' rx='29' ry='14' fill='url(%23a)' transform='rotate(-37 27 20)'/><path d='M35.8 35 29.5 58.5M70.5 35 64.2 58.5' stroke='%23f1f3f8' stroke-width='12.5' stroke-linecap='round'/></svg>") center / 100% 100% no-repeat,
+    radial-gradient(circle closest-side, transparent 88%, rgb(120 140 180 / 0.24) 98%),
+    radial-gradient(circle at 44% 46%, transparent 57%, rgb(16 52 180 / 0.35) 67%, rgb(44 116 245 / 0.85) 73%),
+    linear-gradient(#14171f, #05070b 60%);
 }
 .orb-on .orb-slot::before {
   content: none;

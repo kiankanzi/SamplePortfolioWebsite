@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
-import type { Mood, Orb } from "@/components/chat/orb";
+import type { Act, Mood, Orb } from "@/components/chat/orb";
 import { useT } from "@/components/i18n";
 import { ASK_ASSISTANT } from "@/lib/ask-assistant";
 import { onReady } from "@/lib/ready";
@@ -43,7 +43,7 @@ export function ChatDock() {
     slot.current = el ?? home.current;
     if (slot.current) orb.current?.moveTo(slot.current);
   }, []);
-  const setMood = useCallback((mood: Mood) => orb.current?.setMood(mood), []);
+  const setMood = useCallback((mood: Mood, act?: Act) => orb.current?.setMood(mood, act), []);
 
   useEffect(() => {
     let gone = false;
@@ -81,6 +81,7 @@ export function ChatDock() {
           return;
         }
         setHint(true);
+        orb.current?.play("hop");
         hide = window.setTimeout(() => setHint(false), 7000);
       }, 3000);
     });
@@ -120,7 +121,10 @@ export function ChatDock() {
     from.current = null;
     refocus.current = false;
   }, [open]);
-  const onUnread = useCallback(() => setUnread(true), []);
+  const onUnread = useCallback(() => {
+    setUnread(true);
+    orb.current?.play("hop");
+  }, []);
 
   return (
     <div className="chat-dock" data-open={open}>
@@ -132,7 +136,10 @@ export function ChatDock() {
         aria-expanded={open}
         aria-label={unread ? `${c.open} (${c.unread})` : c.open}
         inert={open}
-        onPointerEnter={loadPanel}
+        onPointerEnter={(e) => {
+          void loadPanel();
+          if (e.pointerType === "mouse") orb.current?.play("hop");
+        }}
         onFocus={loadPanel}
         onClick={show}
       >
