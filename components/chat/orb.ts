@@ -63,8 +63,8 @@ float eyes(vec3 q) {
 }
 
 void main() {
-  vec2 p = (gl_FragCoord.xy * 2. - size) / size * 1.02;
-  float px = 2.04 / size;
+  vec2 p = (gl_FragCoord.xy * 2. - size) / size * 1.07; // the ball, 1.05 wide as seen from here, and a soft edge
+  float px = 2.14 / size;
   vec3 ro = vec3(0., 0., 4.6), rd = normalize(vec3(p * .976, -4.6));
   float b = dot(ro, rd);
   float edge = length(ro - rd * b); // closest approach to the centre, for a clean edge
@@ -114,6 +114,19 @@ function program(gl: WebGLRenderingContext) {
   return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
 }
 
+/* From one slot to the next along a curve. Out of the launcher it rises first and then moves
+   over; every other time it moves over first, which keeps it clear of the name in the header
+   and of the text. x, y and scale are where it comes from. */
+function flightPath(x: number, y: number, scale: number) {
+  const swift = (t: number) => 1 - (1 - t) ** 4;
+  const calm = (t: number) => (swift(t) + t * t * (3 - 2 * t)) / 2;
+  const [across, along] = y > 0 && scale < 1 ? [calm, swift] : [swift, calm];
+  return Array.from({ length: 25 }, (_, i) => {
+    const t = i / 24;
+    return { transform: `translate(${x * (1 - across(t))}px, ${y * (1 - along(t))}px) scale(${1 + (scale - 1) * (1 - calm(t))})` };
+  });
+}
+
 /* Seconds a mouse may lie still before the eyes go back to the centre of the screen. */
 const PATIENCE = 3;
 /* How quickly each part of the pose follows its target (springs without overshoot). */
@@ -156,6 +169,7 @@ export function createOrb(): Orb | null {
   let last = 0;
   let raf = 0;
   let flight: Animation | null = null;
+  let largest = 0; // while it flies: the larger of its two sizes, so that it stays sharp
 
   const draw = () => {
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -240,7 +254,7 @@ export function createOrb(): Orb | null {
     if (!width) return;
     measure();
     if (still) Object.assign(now, gaze()); // without motion it simply looks there
-    const px = Math.min(400, Math.round(width * Math.min(3, window.devicePixelRatio || 1)));
+    const px = Math.min(420, Math.round(Math.max(width, largest) * Math.min(3, window.devicePixelRatio || 1)));
     if (canvas.width !== px) canvas.width = canvas.height = px;
     draw(); // at once: sizing a canvas clears it
   };
@@ -276,6 +290,7 @@ export function createOrb(): Orb | null {
       if (canvas.parentElement === slot) return;
       const from = canvas.isConnected ? canvas.getBoundingClientRect() : null;
       flight?.cancel();
+      largest = still ? 0 : (from?.width ?? 0);
       slot.append(canvas);
       sizes.disconnect();
       sizes.observe(slot);
@@ -283,13 +298,14 @@ export function createOrb(): Orb | null {
       run();
       root.classList.add("orb-on");
       const to = canvas.getBoundingClientRect();
-      if (!from?.width || still) return;
+      if (!from?.width || !to.width || still) return;
       const x = from.left + from.width / 2 - to.left - to.width / 2;
       const y = from.top + from.height / 2 - to.top - to.height / 2;
-      flight = canvas.animate(
-        [{ transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` }, { transform: "none" }],
-        { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-      );
+      flight = canvas.animate(flightPath(x, y, from.width / to.width), { duration: 680 });
+      flight.onfinish = () => {
+        largest = 0;
+        fit();
+      };
     },
     setMood(next) {
       if (next === mood) return;
